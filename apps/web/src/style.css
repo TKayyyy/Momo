@@ -180,7 +180,7 @@
   border-bottom: 1px solid #e7e4e6;
 }
 
-.doc-table tbody tr:last-child > * {
+.doc-table tbody tr:last-child>* {
   border-bottom: 0;
 }
 
@@ -197,6 +197,7 @@
   0% {
     transform: translateX(-120%);
   }
+
   100% {
     transform: translateX(320%);
   }

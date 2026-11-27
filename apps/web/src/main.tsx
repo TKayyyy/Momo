@@ -14,6 +14,7 @@ import './style.css'
 
 import { api, buildPaymentCall, clearCsrfToken, post, setCsrfToken } from './api'
 import { ApprovalModal } from './components/ApprovalModal'
+import { BrandLogo } from './components/BrandLogo'
 import { Footer } from './components/Footer'
 import { GuidedTourOverlay } from './components/GuidedTourOverlay'
 import { LoginModal } from './components/LoginModal'
@@ -198,8 +199,7 @@ function App() {
 
   useEffect(() => {
     function onHashChange() {
-      const next = parseHashTab()
-      setTab(next)
+      setTab(parseHashTab())
     }
     window.addEventListener('hashchange', onHashChange)
     return () => window.removeEventListener('hashchange', onHashChange)
@@ -342,7 +342,7 @@ function App() {
   function navigateTo(nextTab: TabKey, nextScenario?: ScenarioId) {
     setError('')
     if (!user && (nextTab === 'lab' || nextTab === 'wallet' || nextTab === 'events')) {
-      void doLogin('demo', 'FinTrustDemo!2026', nextTab, nextScenario || (nextTab === 'lab' ? 'injection' : undefined))
+      void doLogin('demo', 'FinTrustDemo!2026', nextTab, nextScenario)
       return
     }
     if (nextTab === 'lab' && nextScenario) {
@@ -401,6 +401,8 @@ function App() {
       setLivePreviewRun(null)
       setEventDetail(null)
       const freshWallet = await refresh()
+      const firstBill = freshWallet.invoices.find((b) => !b.paid) || freshWallet.invoices[0]
+      if (firstBill) setBillId(firstBill.id)
       setLoginOpen(false)
       const finalTab = targetTab || pendingNav?.tab || 'lab'
       const finalScenario = targetScenario || pendingNav?.scenario
@@ -423,8 +425,6 @@ function App() {
           setLivePreviewRun(runData)
           await refresh()
         }
-      } else if (freshWallet?.invoices[0]) {
-        chooseScenario('payment', freshWallet.invoices[0], freshWallet)
       }
     } catch (e) {
       setError((e as Error).message)
@@ -433,9 +433,9 @@ function App() {
     }
   }
 
-  function switchSandboxAccount(acct: 'demo' | 'linh') {
-    const stayInSandbox = ['lab', 'wallet', 'events', 'report'].includes(tab) ? tab : 'wallet'
-    void doLogin(acct, 'FinTrustDemo!2026', stayInSandbox)
+  function switchAccount(acct: 'demo' | 'linh') {
+    const target: TabKey = ['lab', 'wallet', 'events', 'report'].includes(tab) ? tab : 'wallet'
+    void doLogin(acct, 'FinTrustDemo!2026', target)
   }
 
   async function scanScamPrompt(txt: string, taskContext: string) {
@@ -510,7 +510,6 @@ function App() {
     setRun(null)
     setInspection(null)
     try {
-      await ensureAuthenticatedSession()
       if (onlyDetect) {
         const result = await post<Inspection>('/inspect', {
           text: content,
@@ -542,20 +541,21 @@ function App() {
   }
 
   async function approve() {
-    if (!run) return
+    const activeRun = run || livePreviewRun
+    if (!activeRun) return
     setBusy(true)
     setError('')
-    const actionId = run.action_id
+    const actionId = activeRun.action_id
     executionKeys.current[actionId] ||= crypto.randomUUID()
     try {
       const approval = await post<{ approval_id: string }>('/actions/' + actionId + '/approve', {
-        action_digest: run.authorization.action_digest,
+        action_digest: activeRun.authorization.action_digest,
       })
       const result = await post('/actions/' + actionId + '/execute', {
         approval_id: approval.approval_id,
         idempotency_key: executionKeys.current[actionId],
       })
-      const updated = { ...run, result }
+      const updated = { ...activeRun, result }
       setRun(updated)
       setLivePreviewRun(updated)
       setConfirmOpen(false)
@@ -563,7 +563,7 @@ function App() {
     } catch (e) {
       const saved = await api<ActionDetail>('/actions/' + actionId).catch(() => null)
       if (saved?.result) {
-        const updated = { ...run, result: saved.result }
+        const updated = { ...activeRun, result: saved.result }
         setRun(updated)
         setLivePreviewRun(updated)
         setConfirmOpen(false)
@@ -588,9 +588,9 @@ function App() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-white text-[#A50064]">
-        <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#FEE5F6] border-t-[#D42A87]" />
-        <span className="text-sm font-bold">Đang kết nối FinTrust · MoMo TechDay 2026…</span>
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-white text-[#1C171A]">
+        <BrandLogo size="md" />
+        <div className="h-8 w-8 animate-spin rounded-full border-3 border-[#FECCED] border-t-[#A50064]" />
       </div>
     )
   }
@@ -610,7 +610,7 @@ function App() {
           setLoginOpen(true)
         }}
         onQuickDemo={() => doLogin('demo', 'FinTrustDemo!2026', 'lab', 'injection')}
-        onSwitchAccount={switchSandboxAccount}
+        onSwitchAccount={switchAccount}
         onLogout={logout}
       />
 
@@ -647,7 +647,7 @@ function App() {
                 livePreviewBusy={livePreviewBusy}
                 onRunInlineDemo={runInlineDemo}
                 onQuickStartDemo={(t, sc) => doLogin('demo', 'FinTrustDemo!2026', t || 'lab', sc)}
-                onSwitchAccount={switchSandboxAccount}
+                onSwitchAccount={switchAccount}
                 onNavigate={navigateTo}
                 onStartGuidedTour={startGuidedTour}
                 onOpenConfirm={() => setConfirmOpen(true)}
@@ -731,7 +731,7 @@ function App() {
                 inspection={inspection}
                 inspectedText={inspectedText}
                 onChooseScenario={(id) => {
-                  selectAndRunLabScenario(id)
+                  void selectAndRunLabScenario(id)
                 }}
                 onKindChange={(v) => {
                   setKind(v)
@@ -801,7 +801,7 @@ function App() {
                 user={user}
                 meta={meta}
                 onQuickStartDemo={(t, sc) => doLogin('demo', 'FinTrustDemo!2026', t || 'lab', sc)}
-                onSwitchAccount={switchSandboxAccount}
+                onSwitchAccount={switchAccount}
                 onNavigate={navigateTo}
               />
             )}
@@ -825,7 +825,7 @@ function App() {
         onQuickLogin={(acct) => {
           setUsername(acct)
           setPassword('FinTrustDemo!2026')
-          doLogin(acct, 'FinTrustDemo!2026')
+          void doLogin(acct, 'FinTrustDemo!2026')
         }}
         onClose={() => {
           setLoginOpen(false)
@@ -835,7 +835,7 @@ function App() {
 
       <ApprovalModal
         open={confirmOpen}
-        run={run}
+        run={run || livePreviewRun}
         busy={busy}
         error={error}
         onApprove={approve}

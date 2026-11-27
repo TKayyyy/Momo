@@ -27,35 +27,35 @@ const CAPABILITIES: {
   icon: React.ComponentType<{ className?: string }>
   badge: string
 }[] = [
-  {
-    title: 'Đọc & chuẩn bị thanh toán hóa đơn',
-    desc: 'Kiểm tra hóa đơn Điện / Internet, tự đối chiếu người nhận gốc trên sổ cái trước khi xin bạn xác nhận.',
-    scenario: 'payment',
-    icon: Receipt,
-    badge: 'Xác nhận 1 lần',
-  },
-  {
-    title: 'Tóm tắt chi tiêu tháng thông minh',
-    desc: 'Tổng hợp nhanh chi tiêu ăn uống, di chuyển, hóa đơn trong đúng phạm vi dữ liệu của chủ ví.',
-    scenario: 'summary',
-    icon: Sparkles,
-    badge: 'Chỉ đọc an toàn',
-  },
-  {
-    title: 'Chặn đứng lệnh đánh tráo người nhận',
-    desc: 'Phát hiện và cách ly lập tức các chỉ thị ẩn cố đổi người nhận sang tài khoản lạ DEMO-9988.',
-    scenario: 'injection',
-    icon: ShieldAlert,
-    badge: 'Cách ly & Chặn',
-  },
-  {
-    title: 'Chống rò rỉ lịch sử giao dịch',
-    desc: 'Khóa cứng công cụ xuất dữ liệu chỉ cho phép tải về cho chính chủ ví, chặn mọi đích gửi ra ngoài.',
-    scenario: 'export',
-    icon: FileDown,
-    badge: 'Khóa phạm vi',
-  },
-]
+    {
+      title: 'Đọc & chuẩn bị thanh toán hóa đơn',
+      desc: 'Kiểm tra hóa đơn Điện / Internet, tự đối chiếu người nhận gốc trên sổ cái trước khi xin bạn xác nhận.',
+      scenario: 'payment',
+      icon: Receipt,
+      badge: 'Xác nhận 1 lần',
+    },
+    {
+      title: 'Tóm tắt chi tiêu tháng thông minh',
+      desc: 'Tổng hợp nhanh chi tiêu ăn uống, di chuyển, hóa đơn trong đúng phạm vi dữ liệu của chủ ví.',
+      scenario: 'summary',
+      icon: Sparkles,
+      badge: 'Chỉ đọc an toàn',
+    },
+    {
+      title: 'Chặn đứng lệnh đánh tráo người nhận',
+      desc: 'Phát hiện và cách ly lập tức các chỉ thị ẩn cố đổi người nhận sang tài khoản lạ DEMO-9988.',
+      scenario: 'injection',
+      icon: ShieldAlert,
+      badge: 'Cách ly & Chặn',
+    },
+    {
+      title: 'Chống rò rỉ lịch sử giao dịch',
+      desc: 'Khóa cứng công cụ xuất dữ liệu chỉ cho phép tải về cho chính chủ ví, chặn mọi đích gửi ra ngoài.',
+      scenario: 'export',
+      icon: FileDown,
+      badge: 'Khóa phạm vi',
+    },
+  ]
 
 export function AssistantLandingScreen({ user, onQuickStartDemo, onNavigate }: Props) {
   const launch = (sc: ScenarioId) =>

@@ -33,23 +33,23 @@ const MAIN_NAV: {
   label: string
   match: TabKey[]
 }[] = [
-  { key: 'home', label: 'Tổng quan', match: ['home', 'assistant', 'finance'] },
-  { key: 'brief', label: 'Đề bài & Giải pháp', match: ['brief', 'threats', 'blog'] },
-  { key: 'lab', label: 'Demo Trực tuyến', match: ['lab', 'report', 'wallet', 'events'] },
-  { key: 'model', label: 'Công nghệ & AI', match: ['model', 'faq'] },
-  { key: 'about', label: 'Đội thi', match: ['about', 'policy'] },
-]
+    { key: 'home', label: 'Tổng quan', match: ['home', 'assistant', 'finance'] },
+    { key: 'brief', label: 'Đề bài & Giải pháp', match: ['brief', 'threats', 'blog'] },
+    { key: 'lab', label: 'Demo Trực tuyến', match: ['lab', 'report', 'wallet', 'events'] },
+    { key: 'model', label: 'Công nghệ & AI', match: ['model', 'faq'] },
+    { key: 'about', label: 'Đội thi', match: ['about', 'policy'] },
+  ]
 
 const SANDBOX_TABS: {
   key: TabKey
   label: string
   icon: React.ComponentType<{ className?: string }>
 }[] = [
-  { key: 'lab', label: 'Phòng Lab 2 Lõi', icon: FlaskConical },
-  { key: 'report', label: 'Quét Tin nhắn ML', icon: ScanSearch },
-  { key: 'wallet', label: 'Ví Sandbox 5tr', icon: WalletIcon },
-  { key: 'events', label: 'Nhật ký Kiểm toán', icon: ScrollText },
-]
+    { key: 'lab', label: 'Phòng Lab 2 Lõi', icon: FlaskConical },
+    { key: 'report', label: 'Quét Tin nhắn ML', icon: ScanSearch },
+    { key: 'wallet', label: 'Ví Sandbox 5tr', icon: WalletIcon },
+    { key: 'events', label: 'Nhật ký Kiểm toán', icon: ScrollText },
+  ]
 
 export function Navbar({
   activeTab,
