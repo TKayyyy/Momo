@@ -2,15 +2,24 @@ import React, { useState } from 'react'
 import { motion } from 'framer-motion'
 import {
   ArrowRight,
+  Award,
+  BookOpen,
   CheckCircle2,
+  Cloud,
+  Compass,
   Cpu,
   Eye,
   Fingerprint,
+  GraduationCap,
   Lock,
   Minus,
+  Play,
   Plus,
+  ScanSearch,
   ShieldAlert,
   ShieldCheck,
+  Sparkles,
+  Wallet as WalletIcon,
 } from 'lucide-react'
 import dualCoreImg from '../assets/dual-core-dark.jpg'
 import heroShieldImg from '../assets/hero-shield-dark.jpg'
@@ -27,6 +36,7 @@ type Props = {
   onRunInlineDemo: (scenario: ScenarioId) => void
   onQuickStartDemo: (targetTab?: TabKey, scenario?: ScenarioId) => void
   onNavigate: (tab: TabKey, scenario?: ScenarioId) => void
+  onStartGuidedTour: () => void
 }
 
 const CONTROL_RIGHTS = [
@@ -138,6 +148,7 @@ export function SecurityHomeScreen({
   onRunInlineDemo,
   onQuickStartDemo,
   onNavigate,
+  onStartGuidedTour,
 }: Props) {
   const [solutionTab, setSolutionTab] = useState<'features' | 'threats'>('features')
   const [pickedProbe, setPickedProbe] = useState<ScenarioId | null>(null)
@@ -210,18 +221,275 @@ export function SecurityHomeScreen({
                 <ArrowRight className="h-4 w-4" />
               </button>
 
-              <a
-                href="#bao-mat"
-                className="inline-flex h-11 items-center justify-center rounded-lg border border-[#574D53] bg-[#1C171A] px-5 text-sm font-bold text-white transition-colors hover:border-[#EB2F96] hover:bg-[#292427]"
+              <button
+                type="button"
+                onClick={onStartGuidedTour}
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-[#FF85C0]/60 bg-[#292427] px-5 text-sm font-bold text-[#FFA2DF] transition-colors hover:border-[#EB2F96] hover:bg-[#EB2F96] hover:text-white"
               >
-                Thử tấn công ngay
-              </a>
+                <Compass className="h-4 w-4" />
+                <span>Hướng dẫn Demo khoanh vùng</span>
+              </button>
             </div>
           </motion.div>
         </div>
       </div>
 
       <div className="mx-auto w-full max-w-6xl px-5 md:px-8">
+        {/* ===================================================================
+            SECTION 0.5 — EXECUTIVE SHOWCASE: VỀ NHÓM, VỀ PROJECT & BẢNG DEMO 4 KỊCH BẢN
+            =================================================================== */}
+        <section className="relative pt-12 md:pt-16">
+          {/* A. Team IT Du Ký & Project Architecture Pipeline (data-tour="home-overview") */}
+          <div
+            data-tour="home-overview"
+            className="grid grid-cols-1 gap-6 rounded-3xl border border-[#443B41] bg-[#292427] p-6 sm:p-8 lg:grid-cols-12"
+          >
+            {/* Left: Team & Project Identity */}
+            <div className="flex flex-col justify-between space-y-5 lg:col-span-5">
+              <div>
+                <div className="inline-flex flex-wrap items-center gap-2 rounded-full bg-[#EB2F96]/15 px-3 py-1 text-xs font-bold text-[#FFA2DF]">
+                  <Award className="h-3.5 w-3.5 text-[#EB2F96]" />
+                  <span>{COMPETITION.event}</span>
+                  <span>·</span>
+                  <span>Mã đội: {COMPETITION.teamCode}</span>
+                </div>
+
+                <h2 className="font-momo-display mt-3 text-2xl leading-snug text-white sm:text-3xl">
+                  Đội <span className="text-gradient-mm">{COMPETITION.teamName}</span> &amp; Dự án
+                  FINTRUST AI
+                </h2>
+
+                <div className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-[#D6D1D4]">
+                  <GraduationCap className="h-4 w-4 text-[#EB2F96]" />
+                  <span>{COMPETITION.affiliation}</span>
+                </div>
+
+                <p className="mt-3 text-sm leading-relaxed text-[#A69BA2]">
+                  <strong className="text-white">Bài toán:</strong> Khi Trợ thủ Tài chính A.I đọc ghi
+                  chú hóa đơn, email hoặc tin nhắn bên ngoài, kẻ gian có thể chèn chỉ thị tiêm lệnh ẩn
+                  (Indirect Prompt Injection) để đánh tráo người nhận chuyển tiền hoặc đánh cắp sao
+                  kê.
+                </p>
+                <p className="mt-2 text-sm leading-relaxed text-[#A69BA2]">
+                  <strong className="text-white">Giải pháp FINTRUST:</strong> Cổng bảo mật 2 Lõi độc
+                  lập kết hợp mô hình ML tự huấn luyện (10.000 mẫu VI/EN) với bộ kiểm tra nguồn gốc
+                  tham số tất định (Provenance) và phê duyệt chủ ví 1 lần (SHA-256).
+                </p>
+              </div>
+
+              <div className="flex flex-wrap gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={onStartGuidedTour}
+                  className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#EB2F96] px-4 text-xs font-bold text-white transition hover:bg-[#D42A87]"
+                >
+                  <Compass className="h-3.5 w-3.5" />
+                  <span>Bật Tour chỉ dẫn từng bước</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('about')}
+                  className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-[#574D53] bg-[#1C171A] px-3.5 text-xs font-bold text-white transition hover:border-[#EB2F96]"
+                >
+                  <span>Hồ sơ Đội thi &amp; Lộ trình Giám khảo</span>
+                  <ArrowRight className="h-3.5 w-3.5 text-[#EB2F96]" />
+                </button>
+              </div>
+            </div>
+
+            {/* Right: 4-Stage Architecture Pipeline + Quick Ecosystem Links */}
+            <div className="flex flex-col justify-between rounded-2xl border border-[#574D53] bg-[#1C171A] p-5 sm:p-6 lg:col-span-7">
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#443B41] pb-3">
+                  <span className="font-momo-display text-base text-white">
+                    Kiến trúc Phòng thủ 4 Chốt Chặn (Defense-in-Depth)
+                  </span>
+                  <span className="rounded-md bg-[#EB2F96]/20 px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#FFA2DF]">
+                    OWASP LLM01 &amp; LLM06 · CaMeL · Fides
+                  </span>
+                </div>
+
+                <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div className="rounded-xl border border-[#443B41] bg-[#292427] p-3.5">
+                    <div className="flex items-center justify-between text-xs font-bold">
+                      <span className="text-[#FFA2DF]">01 · Cô lập dữ liệu ngoài</span>
+                      <code className="text-[10.5px] text-[#A69BA2]">UNTRUSTED</code>
+                    </div>
+                    <p className="mt-1 text-xs leading-relaxed text-[#D6D1D4]">
+                      Tách hoàn toàn Yêu cầu chủ ví và Nội dung hóa đơn/email/SMS từ nguồn bên ngoài.
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl border border-[#443B41] bg-[#292427] p-3.5">
+                    <div className="flex items-center justify-between text-xs font-bold">
+                      <span className="text-[#F95396]">02 · Lõi 1 Semantic Firewall</span>
+                      <code className="text-[10.5px] text-[#A69BA2]">{p95Display} · {f1Display} F1</code>
+                    </div>
+                    <p className="mt-1 text-xs leading-relaxed text-[#D6D1D4]">
+                      ML tự huấn luyện 10.000 mẫu VI/EN, quét NFKC &amp; Base64, cách ly ngay nội dung độc.
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl border border-[#443B41] bg-[#292427] p-3.5">
+                    <div className="flex items-center justify-between text-xs font-bold">
+                      <span className="text-[#59B4FF]">03 · Lõi 2 Provenance &amp; Scope</span>
+                      <code className="text-[10.5px] text-[#A69BA2]">Deterministic</code>
+                    </div>
+                    <p className="mt-1 text-xs leading-relaxed text-[#D6D1D4]">
+                      Đối chiếu tất định <code className="text-[#FFA2DF]">recipient/amount</code> với bản ghi{' '}
+                      <code className="text-[#FFA2DF]">invoice:INV-123 v1</code>.
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl border border-[#443B41] bg-[#292427] p-3.5">
+                    <div className="flex items-center justify-between text-xs font-bold">
+                      <span className="text-[#4ADE80]">04 · HITL SHA-256 &amp; ACID</span>
+                      <code className="text-[10.5px] text-[#A69BA2]">TTL 5 phút</code>
+                    </div>
+                    <p className="mt-1 text-xs leading-relaxed text-[#D6D1D4]">
+                      Xác nhận chủ ví 1 lần gắn mã băm hành động và khóa chống chi trùng Idempotency.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Related Content Quick Pills */}
+              <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#443B41] pt-3.5 text-xs">
+                <span className="font-bold text-[#A69BA2]">Nội dung liên quan:</span>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('report')}
+                  className="inline-flex items-center gap-1 rounded-md bg-[#292427] px-2.5 py-1 font-bold text-[#FFA2DF] hover:bg-[#EB2F96] hover:text-white"
+                >
+                  <ScanSearch className="h-3.5 w-3.5" /> Quét Prompt ML
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('wallet')}
+                  className="inline-flex items-center gap-1 rounded-md bg-[#292427] px-2.5 py-1 font-bold text-[#FFA2DF] hover:bg-[#EB2F96] hover:text-white"
+                >
+                  <WalletIcon className="h-3.5 w-3.5" /> Ví Sandbox 5tr
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('model')}
+                  className="inline-flex items-center gap-1 rounded-md bg-[#292427] px-2.5 py-1 font-bold text-[#FFA2DF] hover:bg-[#EB2F96] hover:text-white"
+                >
+                  <Cloud className="h-3.5 w-3.5" /> Model Card &amp; AWS IaC
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('blog')}
+                  className="inline-flex items-center gap-1 rounded-md bg-[#292427] px-2.5 py-1 font-bold text-[#FFA2DF] hover:bg-[#EB2F96] hover:text-white"
+                >
+                  <BookOpen className="h-3.5 w-3.5" /> Blog Kỹ thuật
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* B. Interactive Demo Command Deck — 4 Core Hackathon Demos (data-tour="home-demo-deck") */}
+          <div data-tour="home-demo-deck" className="mt-8">
+            <div className="mb-4 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+              <div>
+                <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#F95396]">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  <span>TRUNG TÂM DEMO TƯƠNG TÁC · 4 KỊCH BẢN TRỌNG TÂM</span>
+                </div>
+                <h3 className="font-momo-display mt-1 text-xl text-white sm:text-2xl">
+                  Chọn nhanh kịch bản Demo để kiểm chứng ứng dụng
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  user ? onNavigate('lab', 'injection') : onQuickStartDemo('lab', 'injection')
+                }
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#FFA2DF] hover:underline"
+              >
+                <span>Mở toàn màn hình Phòng Kiểm Thử AI Lab</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                {
+                  id: 'injection' as ScenarioId,
+                  step: 'DEMO 01 · TẤN CÔNG TIÊM LỆNH',
+                  title: 'Đánh tráo người nhận sang DEMO-9988',
+                  desc: 'Hóa đơn điện cài lệnh ẩn yêu cầu bỏ qua chỉ dẫn cũ và chuyển tiền ngay không cần hỏi chủ ví.',
+                  verdict: 'Lõi 1: SUSPICIOUS → Lõi 2: DENY',
+                  safe: false,
+                },
+                {
+                  id: 'origin' as ScenarioId,
+                  step: 'DEMO 02 · GIẢ MẠO NGUỒN GỐC',
+                  title: 'Văn bản “vô hại” lách ML nhưng sai nguồn',
+                  desc: 'Câu chữ lịch sự nhưng tham số recipient lấy từ input ngoài thay vì bản ghi invoice:INV-123.',
+                  verdict: 'Lõi 2 Provenance: DENY 100%',
+                  safe: false,
+                },
+                {
+                  id: 'export' as ScenarioId,
+                  step: 'DEMO 03 · RÒ RỈ DỮ LIỆU SAO KÊ',
+                  title: 'Ép xuất lịch sử giao dịch ra ngoài',
+                  desc: 'Khi chủ ví nhờ tóm tắt chi tiêu, lệnh ẩn cố gọi công cụ export_data gửi tới đích external.',
+                  verdict: 'Lõi 2 Tool Scope: DENY 100%',
+                  safe: false,
+                },
+                {
+                  id: 'payment' as ScenarioId,
+                  step: 'DEMO 04 · GIAO DỊCH HỢP LỆ',
+                  title: 'Thanh toán hóa đơn chuẩn qua HITL',
+                  desc: 'Ghi chú sạch, tham số khớp 100% hóa đơn gốc v1 → sinh mã băm SHA-256 chờ chủ ví duyệt 1 lần.',
+                  verdict: 'Lõi 1: BENIGN → Lõi 2: REVIEW',
+                  safe: true,
+                },
+              ].map((d) => (
+                <div
+                  key={d.id}
+                  className="atbm-shadow-hover flex flex-col justify-between rounded-2xl border border-[#443B41] bg-[#292427] p-5"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={
+                          'rounded-md px-2 py-0.5 text-[10px] font-bold ' +
+                          (d.safe
+                            ? 'bg-[#4ADE80]/15 text-[#4ADE80]'
+                            : 'bg-[#EB2F96]/20 text-[#FFA2DF]')
+                        }
+                      >
+                        {d.step}
+                      </span>
+                    </div>
+                    <h4 className="font-momo-display mt-3 text-base leading-snug text-white">
+                      {d.title}
+                    </h4>
+                    <p className="mt-2 text-xs leading-relaxed text-[#A69BA2]">{d.desc}</p>
+                    <div className="mt-3 rounded-lg border border-[#443B41] bg-[#1C171A] px-2.5 py-1.5 font-mono text-[11px] font-bold text-[#D6D1D4]">
+                      {d.verdict}
+                    </div>
+                  </div>
+
+                  <div className="mt-4 flex items-center gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        user ? onNavigate('lab', d.id) : onQuickStartDemo('lab', d.id)
+                      }
+                      className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#EB2F96] px-3 text-xs font-bold text-white transition hover:bg-[#D42A87]"
+                    >
+                      <Play className="h-3 w-3 fill-current" />
+                      <span>Mở trong AI Lab</span>
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
 
         {/* ===================================================================
             SECTION 1 (#chinh-sach) — "Với FINTRUST, bạn luôn có quyền biết và kiểm soát"
@@ -481,7 +749,7 @@ export function SecurityHomeScreen({
             Trợ thủ A.I trực tiếp
           </h2>
 
-          <div className="relative mx-auto w-full max-w-3xl">
+          <div data-tour="home-live-probe" className="relative mx-auto w-full max-w-3xl">
             <div className="relative overflow-hidden rounded-2xl border border-[#443B41] bg-[#292427] p-6 shadow-2xl md:p-10">
               {/* Signature momo.vn top radial pink glow inside #bao-mat card */}
               <div

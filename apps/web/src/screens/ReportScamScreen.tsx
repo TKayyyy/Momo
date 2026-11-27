@@ -85,7 +85,7 @@ export function ReportScamScreen({
           ))}
         </div>
 
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+        <div data-tour="report-scanner" className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
           {/* Input Form */}
           <section className="rounded-2xl border border-[#443B41] bg-[#292427] p-6 lg:col-span-6">
             <h2 className="font-momo-display text-lg text-white">Nội dung cần kiểm tra</h2>

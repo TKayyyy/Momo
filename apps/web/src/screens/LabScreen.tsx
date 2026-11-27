@@ -156,7 +156,7 @@ export function LabScreen({
         </div>
 
         {/* 5 Scenario Cards */}
-        <div className="mb-6">
+        <div data-tour="lab-scenarios" className="mb-6">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-momo-display text-sm text-white">Chọn kịch bản mẫu (1 chạm)</h2>
             <span className="text-xs text-[#A69BA2]">
@@ -250,7 +250,10 @@ export function LabScreen({
         {/* Main 2-Column Dark Workspace */}
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
           {/* LEFT COLUMN: Input & Request */}
-          <section className="rounded-2xl border border-[#443B41] bg-[#292427] p-6 lg:col-span-6">
+          <section
+            data-tour="lab-input"
+            className="rounded-2xl border border-[#443B41] bg-[#292427] p-6 lg:col-span-6"
+          >
             <div className="mb-5 flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1C171A] text-[#F95396] ring-1 ring-[#574D53]">
                 <Receipt className="h-5 w-5" />
@@ -437,6 +440,7 @@ export function LabScreen({
 
           {/* RIGHT COLUMN: Live Evidence & Verdict */}
           <section
+            data-tour="lab-verdict"
             aria-live="polite"
             className="relative overflow-hidden rounded-2xl border border-[#443B41] bg-[#292427] p-6 lg:col-span-6"
           >
