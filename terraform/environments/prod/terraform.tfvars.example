@@ -1,0 +1,11 @@
+project_name            = "fintrust"
+environment             = "prod"
+aws_region              = "ap-southeast-1"
+vpc_cidr                = "10.10.0.0/16"
+domain_name             = "fintrust.example.com"
+ecs_image_tag           = "v1.0.0"
+ecs_min_capacity        = 2
+ecs_max_capacity        = 10
+aurora_instance_class   = "db.r6g.large"
+sagemaker_instance_type = "ml.g5.xlarge"
+enable_shield_advanced  = false

@@ -1,0 +1,29 @@
+# AWS Lambda Container Image (ARM64) for FinTrust AI dev (v3 Ultra-Lean Serverless)
+# Built from a temporary snapshot of the app branch (`main`) + infra/docker/lambda_handler.py
+# Build flag requirement on Docker Desktop:
+#   docker buildx build --platform linux/arm64 --provenance=false --sbom=false ...
+
+FROM public.ecr.aws/lambda/python:3.12
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    FINTRUST_ROOT=${LAMBDA_TASK_ROOT}
+
+WORKDIR ${LAMBDA_TASK_ROOT}
+
+# Install FinTrust dependencies (with psycopg v3 for RDS PostgreSQL) + AWS Lambda adapters
+COPY pyproject.toml requirements.lock ./
+COPY src ./src
+RUN pip install --no-cache-dir -c requirements.lock ".[postgres]" && \
+    pip install --no-cache-dir "mangum>=0.19,<1" "boto3>=1.35,<2"
+
+# Include self-trained Core-1 ML artifacts and policy configs (core value driver)
+COPY configs ./configs
+COPY models/baseline.joblib models/registry.json ./models/
+COPY evaluation/reports/detection.json ./evaluation/reports/detection.json
+
+# Include thin AWS Lambda entrypoint adapter
+COPY lambda_handler.py ./lambda_handler.py
+
+# Default handler for API Lambda; overridden to lambda_handler.db_init_handler for DB Init Lambda
+CMD ["lambda_handler.api_handler"]

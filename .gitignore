@@ -1,0 +1,31 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+*.tfvars
+!*.tfvars.example
+.terraformrc
+terraform.rc
+
+# Local caches / leftover artifacts from switching branches
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+apps/
+src/
+tests/
+var/
+
+# Editor / Draw.io temporary backups
+*.bkp
+.$*.bkp
+.DS_Store
+Thumbs.db

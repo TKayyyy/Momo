@@ -1,0 +1,19 @@
+# Copy to terraform.tfvars (gitignored) before running terraform plan / apply
+
+project_name     = "fintrust"
+environment      = "dev"
+aws_region       = "us-east-1"
+lambda_image_tag = "v0.1.0"
+
+# Set to true to enforce API Gateway Native Cognito JWT Authorizer (matches v3 diagram).
+# Temporarily set to false ONLY if smoke-testing the unrefactored main branch (cookie auth).
+enable_cognito_jwt_authorizer = true
+
+# Amazon Bedrock inference profile in us-east-1 (Nova Lite is fast & very low cost)
+bedrock_model_id = "us.amazon.nova-lite-v1:0"
+
+# Password seeded for demo/linh accounts (must meet Cognito policy: >=10 chars, upper/lower/digit/symbol)
+demo_password = "FinTrustDemo!2026"
+
+# Recommended: put your email to get AWS Budgets alerts at $5 / $10 / $15
+budget_alert_emails = ["your-email@example.com"]
