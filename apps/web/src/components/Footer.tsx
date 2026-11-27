@@ -11,63 +11,56 @@ type Props = {
 
 export function Footer({ meta, onSelectTab }: Props) {
   return (
-    <footer className="mt-auto border-t border-[#EAECEF] bg-[#F8F9FB] text-[#4B5563]">
+    <footer className="mt-auto border-t border-white/10 bg-[#1C171A] text-[#F5F4F5]">
       <div className="mx-auto max-w-6xl px-5 py-12 md:px-8">
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
-          {/* Column 1: Brand & Team */}
-          <div className="space-y-4">
-            <BrandLogo size="sm" />
-            <p className="text-xs leading-relaxed text-[#4B5563]">
-              Sản phẩm dự thi <strong className="text-[#18191B]">{COMPETITION.event}</strong> của{' '}
-              <strong className="text-[#18191B]">
-                Đội {COMPETITION.teamName} ({COMPETITION.teamCode})
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-12">
+          {/* Brand & Contest Identity */}
+          <div className="space-y-4 lg:col-span-5">
+            <BrandLogo theme="dark" />
+            <p className="max-w-md text-xs leading-relaxed text-[#CFC6CC]">
+              Sản phẩm dự thi <strong className="text-white">{COMPETITION.event}</strong> với chủ đề{' '}
+              <strong className="text-[#FFA2DF]">
+                {COMPETITION.theme} ({COMPETITION.subtheme})
               </strong>{' '}
-              — {COMPETITION.affiliation}.
+              — thực hiện bởi <strong className="text-white">Đội {COMPETITION.teamName}</strong> (
+              <code className="text-[#CDF711]">{COMPETITION.teamCode}</code>),{' '}
+              {COMPETITION.affiliation}.
             </p>
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#F6D5E8] bg-[#FFF5F9] px-3 py-1.5 text-[11px] font-semibold text-[#A50064]">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/6 px-3 py-1.5 text-[11px] font-semibold text-[#CDF711]">
               <Lock className="h-3.5 w-3.5 shrink-0" />
-              <span>Môi trường Sandbox · 100% tiền giả lập</span>
+              <span>Sandbox trực tuyến · Tài khoản dùng thử: demo / linh (FinTrustDemo!2026)</span>
             </div>
           </div>
 
-          {/* Column 2: Giải pháp & Sản phẩm */}
-          <div>
-            <h3 className="mb-3.5 text-xs font-bold tracking-wider text-[#18191B] uppercase">
-              Giải pháp &amp; Sản phẩm
+          {/* Streamlined Sitemap */}
+          <div className="lg:col-span-2">
+            <h3 className="mb-3 text-xs font-bold tracking-wider text-white uppercase">
+              Khám phá
             </h3>
-            <ul className="space-y-2.5 text-[13px]">
+            <ul className="space-y-2 text-[13px] text-[#CFC6CC]">
               <li>
                 <button
                   type="button"
                   onClick={() => onSelectTab('home')}
-                  className="transition-colors hover:text-[#A50064]"
+                  className="transition-colors hover:text-[#FFA2DF]"
                 >
-                  Trang chủ An toàn Bảo mật
+                  Tổng quan sản phẩm
                 </button>
               </li>
               <li>
                 <button
                   type="button"
-                  onClick={() => onSelectTab('assistant')}
-                  className="transition-colors hover:text-[#A50064]"
+                  onClick={() => onSelectTab('brief')}
+                  className="transition-colors hover:text-[#FFA2DF]"
                 >
-                  Trợ thủ Tài chính AI
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onSelectTab('finance')}
-                  className="transition-colors hover:text-[#A50064]"
-                >
-                  Tài chính &amp; Ví Trả Sau
+                  Đề bài &amp; 3 Chủ đề AI
                 </button>
               </li>
               <li>
                 <button
                   type="button"
                   onClick={() => onSelectTab('model')}
-                  className="transition-colors hover:text-[#A50064]"
+                  className="transition-colors hover:text-[#FFA2DF]"
                 >
                   Công nghệ &amp; Model Card
                 </button>
@@ -76,145 +69,101 @@ export function Footer({ meta, onSelectTab }: Props) {
                 <button
                   type="button"
                   onClick={() => onSelectTab('about')}
-                  className="transition-colors hover:text-[#A50064]"
+                  className="transition-colors hover:text-[#FFA2DF]"
                 >
-                  Đội {COMPETITION.teamName} &amp; TechDay 2026
+                  Đội thi {COMPETITION.teamName}
                 </button>
               </li>
             </ul>
           </div>
 
-          {/* Column 3: Trải nghiệm & Cảnh giác */}
-          <div>
-            <h3 className="mb-3.5 text-xs font-bold tracking-wider text-[#18191B] uppercase">
-              Trải nghiệm &amp; Cảnh giác
+          {/* Direct Demo Links */}
+          <div className="lg:col-span-2">
+            <h3 className="mb-3 text-xs font-bold tracking-wider text-white uppercase">
+              Dùng thử ngay
             </h3>
-            <ul className="space-y-2.5 text-[13px]">
+            <ul className="space-y-2 text-[13px] text-[#CFC6CC]">
               <li>
                 <button
                   type="button"
                   onClick={() => onSelectTab('lab')}
-                  className="font-bold text-[#A50064] transition-colors hover:text-[#D82D8B]"
+                  className="font-bold text-[#CDF711] transition-colors hover:underline"
                 >
-                  Phòng Kiểm Thử AI Lab
+                  Phòng Lab 2 Lõi
                 </button>
               </li>
               <li>
                 <button
                   type="button"
                   onClick={() => onSelectTab('report')}
-                  className="transition-colors hover:text-[#A50064]"
+                  className="transition-colors hover:text-[#FFA2DF]"
                 >
-                  Quét Tin nhắn &amp; Hóa đơn
+                  Quét Tin nhắn ML
                 </button>
               </li>
               <li>
                 <button
                   type="button"
                   onClick={() => onSelectTab('wallet')}
-                  className="transition-colors hover:text-[#A50064]"
+                  className="transition-colors hover:text-[#FFA2DF]"
                 >
-                  Ví Sandbox &amp; Hóa đơn
+                  Ví Sandbox 5.000.000₫
                 </button>
               </li>
               <li>
                 <button
                   type="button"
                   onClick={() => onSelectTab('events')}
-                  className="transition-colors hover:text-[#A50064]"
+                  className="transition-colors hover:text-[#FFA2DF]"
                 >
                   Nhật ký Kiểm toán
                 </button>
               </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onSelectTab('threats')}
-                  className="transition-colors hover:text-[#A50064]"
-                >
-                  5 Tình huống Lừa đảo AI
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onSelectTab('blog')}
-                  className="transition-colors hover:text-[#A50064]"
-                >
-                  Cẩm nang &amp; Blog
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onSelectTab('faq')}
-                  className="transition-colors hover:text-[#A50064]"
-                >
-                  Hỏi đáp thường gặp
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onSelectTab('policy')}
-                  className="transition-colors hover:text-[#A50064]"
-                >
-                  Điều khoản &amp; Quyền riêng tư
-                </button>
-              </li>
             </ul>
           </div>
 
-          {/* Column 4: Live System Info Card */}
-          <div>
-            <h3 className="mb-3.5 text-xs font-bold tracking-wider text-[#18191B] uppercase">
-              Thông số Hệ thống
+          {/* Live Runtime Telemetry */}
+          <div className="lg:col-span-3">
+            <h3 className="mb-3 text-xs font-bold tracking-wider text-white uppercase">
+              Trạng thái Máy chủ
             </h3>
-            <div className="space-y-2.5 rounded-2xl border border-[#EAECEF] bg-white p-4 text-xs shadow-2xs">
+            <div className="space-y-2 rounded-2xl border border-white/12 bg-white/5 p-3.5 text-xs">
               <div className="flex items-center justify-between">
-                <span className="text-[#71717A]">Phiên bản</span>
-                <span className="font-mono font-bold text-[#18191B]">v{meta?.version || '0.1.0'}</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-[#71717A]">Lõi 1 ML</span>
-                <span className="rounded-full bg-[#ECFDF5] px-2 py-0.5 text-[11px] font-bold text-[#047857]">
-                  {meta?.detector.ready ? 'Sẵn sàng' : 'Đang nạp'} · {meta?.detector.backend || 'baseline'}
+                <span className="text-[#A69BA2]">Lõi 1 ML</span>
+                <span className="rounded-full bg-[#CDF711]/15 px-2 py-0.5 text-[11px] font-bold text-[#CDF711]">
+                  {meta?.detector.ready ? 'READY' : 'LOADING'} · {meta?.detector.backend || 'baseline'}
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-[#71717A]">Lõi 2 Policy</span>
-                <span className="font-mono font-semibold text-[#A50064]">
+                <span className="text-[#A69BA2]">Lõi 2 Policy</span>
+                <code className="font-semibold text-[#FFA2DF]">
                   {meta?.policy_revision || 'policy-v1'}
+                </code>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-[#A69BA2]">Kiểm thử tự động</span>
+                <span className="inline-flex items-center gap-1 font-bold text-[#34D399]">
+                  <Award className="h-3.5 w-3.5" /> 66/66 PASS
                 </span>
               </div>
-              <div className="border-t border-[#F3F4F6] pt-2 text-[11px] text-[#71717A]">
-                AWS IaC: <span className="font-semibold text-[#18191B]">dev · staging · prod</span>
+              <div className="flex items-center gap-1.5 border-t border-white/10 pt-2 text-[11px] text-[#CFC6CC]">
+                <Cloud className="h-3.5 w-3.5 text-[#60A5FA]" />
+                <span>AWS Terraform IaC · CloudFront + Lambda</span>
               </div>
             </div>
-
-            <ul className="mt-3.5 space-y-1.5 text-[11.5px] text-[#4B5563]">
-              <li className="flex items-center gap-2">
-                <ShieldCheck className="h-3.5 w-3.5 text-[#D82D8B]" />
-                <span>OWASP LLM01 / LLM06:2025 &amp; NIST AI 600-1</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <Cloud className="h-3.5 w-3.5 text-[#1D4ED8]" />
-                <span>CaMeL · Fides · AWS GenAI Security Lens</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <Award className="h-3.5 w-3.5 text-[#047857]" />
-                <span>66/66 ca kiểm thử bảo mật tự động đạt</span>
-              </li>
-            </ul>
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-[#EAECEF] pt-6 text-xs text-[#71717A] sm:flex-row">
-          <div>
-            © 2026 MoMo | FINTRUST · Đội {COMPETITION.teamName} ({COMPETITION.teamCode}) · {COMPETITION.event}
+        <div className="mt-9 flex flex-col items-start justify-between gap-2 border-t border-white/10 pt-5 text-xs text-[#A69BA2] sm:flex-row sm:items-center">
+          <div className="inline-flex items-center gap-1.5">
+            <ShieldCheck className="h-3.5 w-3.5 text-[#CDF711]" />
+            <span>
+              © 2026 FinTrust · Đội {COMPETITION.teamName} ({COMPETITION.teamCode}) · MoMo TechDay
+              2026
+            </span>
           </div>
           <div>
-            Giao diện minh họa trải nghiệm an toàn tài chính · Không phải ứng dụng thanh toán thật.
+            Môi trường thử nghiệm học thuật &amp; cuộc thi · 100% số dư và hóa đơn giả lập.
           </div>
         </div>
       </div>

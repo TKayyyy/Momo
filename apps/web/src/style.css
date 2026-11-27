@@ -1,39 +1,55 @@
 @import "tailwindcss";
 
 /* ============================================================================
-   MoMo.vn Pure Light Design System — FINTRUST AI
-   100% native Light Mode palette, typography, surfaces & crisp status tokens
+   MoMo TechDay 2026 × Trợ Thủ Tài Chính × MoMo Careers Design System — FinTrust
+   Tokens aligned with techday.momo.vn & momo.vn
    ============================================================================ */
 :root {
-  --momo-plum: #a50064;
-  --momo-pink: #d82d8b;
-  --momo-pink-bright: #eb2f96;
-  --momo-pink-hover: #b8006e;
-  --momo-blush: #fff5f9;
-  --momo-blush-border: #f6d5e8;
+  color-scheme: light;
 
-  --surface-canvas: #ffffff;
-  --surface-subtle: #f8f9fb;
-  --surface-border: #eaecef;
+  --momo-pink: #a50064;
+  --pink-50: #fef1f9;
+  --pink-100: #fee5f6;
+  --pink-200: #fecced;
+  --pink-300: #ffa2df;
+  --pink-400: #fe68c6;
+  --pink-500: #eb2f96;
+  --pink-600: #d42a87;
+  --pink-700: #cb0b6f;
+  --pink-900: #8b104e;
 
-  --ink-primary: #18191b;
-  --ink-secondary: #4b5563;
-  --ink-muted: #71717a;
+  --ink-900: #1c171a;
+  --ink-800: #292427;
+  --ink-700: #443b41;
+  --ink-500: #6b5d66;
+  --ink-400: #a69ba2;
+  --ink-200: #e7e4e6;
+  --ink-100: #f5f4f5;
+  --ink-50: #faf9fa;
+
+  --fintrust-lime: #cdf711;
+  --fintrust-dark: #151515;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 76px;
     font-family: 'Momo Trust Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     background-color: #ffffff;
-    color: #18191b;
+    color: #1c171a;
   }
 
   body {
     background-color: #ffffff;
-    color: #18191b;
+    color: #1c171a;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background: #fecced;
+    color: #1c171a;
   }
 
   code,
@@ -43,10 +59,10 @@
   }
 }
 
-/* Official MoMo typography helpers */
 .font-momo-display {
   font-family: 'Momo Trust Display', 'Momo Trust Sans', system-ui, sans-serif;
   font-weight: 400;
+  font-synthesis: none;
 }
 
 .font-momo-sans {
@@ -61,57 +77,122 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* MoMo Light Surface & Button System */
-.momo-btn-primary {
-  background: linear-gradient(135deg, #d82d8b 0%, #a50064 100%);
-  color: #ffffff;
-  transition: filter 0.18s ease, box-shadow 0.2s ease, transform 0.18s ease;
-}
-
-.momo-btn-primary:hover:not(:disabled) {
-  filter: brightness(1.06);
-  box-shadow: 0 10px 24px rgba(165, 0, 100, 0.22);
-}
-
-.momo-wallet-card {
-  background: linear-gradient(135deg, #a50064 0%, #c81477 55%, #eb2f96 100%);
-  color: #ffffff;
+/* Official TechDay Hero & Section Surfaces */
+.techday-hero {
+  background-color: #fee5f6;
+  background-image: radial-gradient(circle at 82% 22%, rgba(255, 255, 255, 0.65) 0%, rgba(254, 229, 246, 0) 55%);
+  color: #1c171a;
 }
 
 .momo-soft-section {
-  background: linear-gradient(180deg, #fff5f9 0%, #ffffff 100%);
+  background: linear-gradient(180deg, #fef1f9 0%, #ffffff 100%);
+}
+
+/* Crisp TechDay Button System (10px radius, zero generic glow) */
+.momo-btn-primary {
+  background-color: #d42a87;
+  color: #ffffff;
+  transition: background-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.momo-btn-primary:hover:not(:disabled) {
+  background-color: #cb0b6f;
+  transform: translateY(-1.5px);
+  box-shadow: 0 10px 24px rgba(28, 23, 26, 0.16);
+}
+
+.momo-btn-outline-ink {
+  border: 2px solid #1c171a;
+  background-color: transparent;
+  color: #1c171a;
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.momo-btn-outline-ink:hover:not(:disabled) {
+  background-color: #1c171a;
+  color: #ffffff;
+}
+
+.momo-wallet-card {
+  background: linear-gradient(135deg, #8b104e 0%, #a50064 48%, #d42a87 100%);
+  color: #ffffff;
 }
 
 .momo-card {
   background-color: #ffffff;
-  border: 1px solid #eaecef;
-  box-shadow: 0 6px 24px rgba(24, 25, 27, 0.05);
+  border: 1px solid #e7e4e6;
+  box-shadow: 0 4px 20px rgba(28, 23, 26, 0.04);
 }
 
 .momo-card-hover {
-  transition: box-shadow 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+  transition: box-shadow 0.22s ease, border-color 0.22s ease, transform 0.22s ease;
 }
 
 .momo-card-hover:hover {
   border-color: #f3b6d5;
-  box-shadow: 0 14px 36px rgba(165, 0, 100, 0.09);
+  box-shadow: 0 12px 30px rgba(165, 0, 100, 0.08);
   transform: translateY(-2px);
 }
 
-/* Gentle motion animations */
-@keyframes floatSlow {
-  0%, 100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-8px);
-  }
+/* TechDay Header Link Underline */
+.nav-underline {
+  position: relative;
 }
 
-.animate-float-slow {
-  animation: floatSlow 5.5s ease-in-out infinite;
+.nav-underline::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2px;
+  border-radius: 2px;
+  background: #a50064;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.nav-underline:hover::after,
+.nav-underline[data-active='true']::after {
+  transform: scaleX(1);
+}
+
+/* TechDay Editorial Table */
+.doc-table-wrap {
+  overflow-x: auto;
+  border: 1px solid #e7e4e6;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.doc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.925rem;
+}
+
+.doc-table th,
+.doc-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 13px 16px;
+  border-bottom: 1px solid #e7e4e6;
+}
+
+.doc-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.doc-table thead th {
+  background: #faf9fa;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #6b5d66;
+}
+
+/* Subtle scan animation */
 @keyframes scanSlide {
   0% {
     transform: translateX(-120%);
@@ -135,21 +216,20 @@
   border-bottom: 2px solid #f43f5e;
 }
 
-/* Clean light scrollbars */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #f8f9fb;
+  background: #faf9fa;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #d1d5db;
+  background: #d6cfd3;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #d82d8b;
+  background: #d42a87;
 }

@@ -13,6 +13,7 @@ import {
 import { money } from '../api'
 import type { ScenarioId } from '../data/momoContent'
 import type { Run, TabKey, UserInfo } from '../types'
+import { FinTrustEmblem } from './BrandLogo'
 import { Highlight } from './Highlight'
 
 type Props = {
@@ -178,18 +179,18 @@ export function LiveSecurityDemo({
         {/* LEFT COLUMN: MoMo Assistant Chat Context */}
         <div className="flex flex-col justify-between rounded-2xl border border-[#EAECEF] bg-[#F8F9FB] p-4 sm:p-5 lg:col-span-6">
           <div>
-            <div className="mb-4 flex items-center justify-between border-b border-[#EAECEF] pb-3">
-              <div className="flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#A50064] text-[11px] font-extrabold text-white">
-                  M
-                </span>
+            <div className="mb-4 flex items-center justify-between border-b border-[#E7E4E6] pb-3">
+              <div className="flex items-center gap-2.5">
+                <FinTrustEmblem boxed color="#CDF711" className="h-8 w-8" />
                 <div>
-                  <div className="text-xs font-bold text-[#18191B]">Trợ thủ Tài chính MoMo</div>
-                  <div className="text-[11px] text-[#71717A]">Mô phỏng ngữ cảnh thực tế</div>
+                  <div className="text-xs font-bold text-[#1C171A]">
+                    Trợ thủ Tài chính AI · FinTrust
+                  </div>
+                  <div className="text-[11px] text-[#6B5D66]">Mô phỏng ngữ cảnh thực tế</div>
                 </div>
               </div>
-              <span className="rounded-full bg-[#FFF0F6] px-2.5 py-0.5 text-[11px] font-bold text-[#A50064]">
-                Ví Sandbox 5tr
+              <span className="rounded-full bg-[#FEF1F9] px-2.5 py-0.5 text-[11px] font-bold text-[#A50064]">
+                Ví Sandbox 5.000.000₫
               </span>
             </div>
 

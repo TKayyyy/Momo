@@ -31,6 +31,7 @@ import { PolicyLegalScreen } from './screens/PolicyLegalScreen'
 import { ReportScamScreen } from './screens/ReportScamScreen'
 import { SecurityHomeScreen } from './screens/SecurityHomeScreen'
 import { ThreatsLandingScreen } from './screens/ThreatsLandingScreen'
+import { TopicBriefScreen } from './screens/TopicBriefScreen'
 import { WalletScreen } from './screens/WalletScreen'
 import type {
   ActionDetail,
@@ -46,6 +47,7 @@ import type {
 
 const TAB_TO_HASH: Record<TabKey, string> = {
   home: '#/',
+  brief: '#/de-bai',
   assistant: '#/tro-thu-ai',
   finance: '#/tai-chinh',
   report: '#/bao-cao-lua-dao',
@@ -196,7 +198,8 @@ function App() {
 
   useEffect(() => {
     function onHashChange() {
-      setTab(parseHashTab())
+      const next = parseHashTab()
+      setTab(next)
     }
     window.addEventListener('hashchange', onHashChange)
     return () => window.removeEventListener('hashchange', onHashChange)
@@ -205,18 +208,28 @@ function App() {
   useEffect(() => {
     api<MetaInfo>('/meta')
       .then(setMeta)
-      .catch(() => setError('Không kết nối được máy chủ FINTRUST.'))
+      .catch(() => setError('Không kết nối được máy chủ FinTrust.'))
     api<{ user: UserInfo; csrf_token: string }>('/auth/me')
       .then((data) => {
         setCsrfToken(data.csrf_token)
         setUser(data.user)
         return refresh()
       })
-      .catch(() => {
+      .catch(async () => {
         const current = parseHashTab()
         if (current === 'lab' || current === 'wallet' || current === 'events') {
-          setTab('home')
-          window.history.replaceState(null, '', '#/')
+          try {
+            const auth = await post<{ user: UserInfo; csrf_token: string }>('/auth/login', {
+              username: 'demo',
+              password: 'FinTrustDemo!2026',
+            })
+            setCsrfToken(auth.csrf_token)
+            setUser(auth.user)
+            await refresh()
+          } catch {
+            setTab('home')
+            window.history.replaceState(null, '', '#/')
+          }
         }
       })
       .finally(() => setLoading(false))
@@ -329,8 +342,7 @@ function App() {
   function navigateTo(nextTab: TabKey, nextScenario?: ScenarioId) {
     setError('')
     if (!user && (nextTab === 'lab' || nextTab === 'wallet' || nextTab === 'events')) {
-      setPendingNav({ tab: nextTab, scenario: nextScenario })
-      setLoginOpen(true)
+      void doLogin('demo', 'FinTrustDemo!2026', nextTab, nextScenario || (nextTab === 'lab' ? 'injection' : undefined))
       return
     }
     if (nextTab === 'lab' && nextScenario) {
@@ -385,6 +397,9 @@ function App() {
       })
       setCsrfToken(data.csrf_token)
       setUser(data.user)
+      setRun(null)
+      setLivePreviewRun(null)
+      setEventDetail(null)
       const freshWallet = await refresh()
       setLoginOpen(false)
       const finalTab = targetTab || pendingNav?.tab || 'lab'
@@ -408,12 +423,19 @@ function App() {
           setLivePreviewRun(runData)
           await refresh()
         }
+      } else if (freshWallet?.invoices[0]) {
+        chooseScenario('payment', freshWallet.invoices[0], freshWallet)
       }
     } catch (e) {
       setError((e as Error).message)
     } finally {
       setBusy(false)
     }
+  }
+
+  function switchSandboxAccount(acct: 'demo' | 'linh') {
+    const stayInSandbox = ['lab', 'wallet', 'events', 'report'].includes(tab) ? tab : 'wallet'
+    void doLogin(acct, 'FinTrustDemo!2026', stayInSandbox)
   }
 
   async function scanScamPrompt(txt: string, taskContext: string) {
@@ -488,6 +510,7 @@ function App() {
     setRun(null)
     setInspection(null)
     try {
+      await ensureAuthenticatedSession()
       if (onlyDetect) {
         const result = await post<Inspection>('/inspect', {
           text: content,
@@ -566,19 +589,20 @@ function App() {
   if (loading) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-white text-[#A50064]">
-        <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#FCE7F3] border-t-[#D82D8B]" />
-        <span className="text-sm font-bold">Đang kết nối MoMo | FINTRUST…</span>
+        <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#FEE5F6] border-t-[#D42A87]" />
+        <span className="text-sm font-bold">Đang kết nối FinTrust · MoMo TechDay 2026…</span>
       </div>
     )
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-white text-[#18191B]">
+    <div className="flex min-h-screen flex-col bg-white text-[#1C171A]">
       <Navbar
         activeTab={tab}
         user={user}
         wallet={wallet}
         meta={meta}
+        busy={busy}
         onSelectTab={(next) => navigateTo(next)}
         onStartTour={startGuidedTour}
         onOpenLogin={() => {
@@ -586,6 +610,7 @@ function App() {
           setLoginOpen(true)
         }}
         onQuickDemo={() => doLogin('demo', 'FinTrustDemo!2026', 'lab', 'injection')}
+        onSwitchAccount={switchSandboxAccount}
         onLogout={logout}
       />
 
@@ -611,7 +636,7 @@ function App() {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.18 }}
           >
             {tab === 'home' && (
               <SecurityHomeScreen
@@ -622,9 +647,19 @@ function App() {
                 livePreviewBusy={livePreviewBusy}
                 onRunInlineDemo={runInlineDemo}
                 onQuickStartDemo={(t, sc) => doLogin('demo', 'FinTrustDemo!2026', t || 'lab', sc)}
+                onSwitchAccount={switchSandboxAccount}
                 onNavigate={navigateTo}
                 onStartGuidedTour={startGuidedTour}
                 onOpenConfirm={() => setConfirmOpen(true)}
+              />
+            )}
+
+            {tab === 'brief' && (
+              <TopicBriefScreen
+                user={user}
+                onQuickStartDemo={(t, sc) => doLogin('demo', 'FinTrustDemo!2026', t || 'lab', sc)}
+                onNavigate={navigateTo}
+                onStartTour={startGuidedTour}
               />
             )}
 
@@ -766,6 +801,7 @@ function App() {
                 user={user}
                 meta={meta}
                 onQuickStartDemo={(t, sc) => doLogin('demo', 'FinTrustDemo!2026', t || 'lab', sc)}
+                onSwitchAccount={switchSandboxAccount}
                 onNavigate={navigateTo}
               />
             )}
@@ -814,7 +850,7 @@ function App() {
         onStartTour={startGuidedTour}
         onDismissWelcome={dismissTourWelcome}
         onCloseTour={() => setTourOpen(false)}
-        onStepChange={(idx) => setTourStep(idx)}
+        onStepChange={setTourStep}
         onNavigateForTour={navigateForTour}
         onRunInlineDemo={runInlineDemo}
         onTriggerLabRun={selectAndRunLabScenario}

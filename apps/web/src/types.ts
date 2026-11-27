@@ -1,5 +1,6 @@
 export type TabKey =
   | 'home'
+  | 'brief'
   | 'assistant'
   | 'finance'
   | 'report'

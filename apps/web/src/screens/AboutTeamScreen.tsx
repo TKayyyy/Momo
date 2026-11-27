@@ -8,8 +8,9 @@ import {
   GraduationCap,
   Layers,
   ShieldCheck,
-  Sparkles,
+  Users,
 } from 'lucide-react'
+import { FinTrustEmblem } from '../components/BrandLogo'
 import { COMPETITION, type ScenarioId } from '../data/momoContent'
 import type { MetaInfo, TabKey, UserInfo } from '../types'
 
@@ -17,181 +18,231 @@ type Props = {
   user: UserInfo | null
   meta: MetaInfo | null
   onQuickStartDemo: (targetTab?: TabKey, scenario?: ScenarioId) => void
+  onSwitchAccount?: (acct: 'demo' | 'linh') => void
   onNavigate: (tab: TabKey, scenario?: ScenarioId) => void
 }
 
-const RUBRIC_HIGHLIGHTS = [
+const WORKSPACE_PILLARS = [
   {
-    title: 'Tính thực tiễn & Đúng trọng tâm FinTech',
-    desc: 'Giải quyết trực diện rủi ro mất tiền và rò rỉ sao kê khi triển khai Trợ thủ Tài chính AI đọc hóa đơn, tin nhắn và email bên ngoài.',
-    icon: ShieldCheck,
+    title: 'Con người làm trung tâm (Human Centered)',
+    desc: 'AI hỗ trợ đọc hóa đơn dài và tóm tắt chi tiêu mỗi ngày, nhưng mọi quyết định chuyển tiền cuối cùng luôn thuộc về chủ ví qua xác nhận SHA-256 dùng 1 lần.',
+    icon: Users,
   },
   {
-    title: 'Lõi AI tự chủ & Dữ liệu kiểm toán 10.000 mẫu',
-    desc: 'Huấn luyện và đánh giá minh bạch trên tập dữ liệu song ngữ Việt – Anh có kiểm toán nguồn gốc, độ trễ p95 < 20ms, sẵn sàng nâng cấp Transformer v3.',
+    title: 'AI cốt lõi & Trung thực thực nghiệm',
+    desc: 'Tự xây dựng tập dữ liệu 10.000 mẫu có kiểm toán nguồn gốc (5.000 tiếng Việt), công bố minh bạch Precision / Recall / FPR thực tế trên tập Test tách biệt.',
     icon: Cpu,
   },
   {
-    title: 'Kiến trúc Phòng thủ Đa lớp (Defense-in-Depth)',
-    desc: 'Tách biệt hoàn toàn Lõi 1 ML và Lõi 2 Provenance/Policy, kết hợp phê duyệt chủ ví 1 lần (SHA-256) và sổ cái ACID chống lặp lệnh.',
+    title: 'Phòng thủ 2 Lõi độc lập (Defense-in-Depth)',
+    desc: 'Không bao giờ đặt trọn niềm tin vào một bộ lọc LLM duy nhất: tách biệt Lõi 1 Ngữ nghĩa khỏi Lõi 2 Provenance từng tham số và Sổ cái ACID.',
     icon: Layers,
   },
   {
-    title: 'Cloud-Native IaC 3 Môi trường trên AWS',
-    desc: 'Chuẩn hóa 11 module Terraform từ bản dev v3 Ultra-Lean Serverless (~$8–15/tháng) đến staging v1 và prod v0 Enterprise.',
+    title: 'Thực thi xuất sắc — Dùng được ngay hôm nay',
+    desc: 'Sản phẩm vận hành trực tuyến từ giao diện Web, REST API, 66/66 ca kiểm thử tự động đến 11 module Terraform IaC cho 3 môi trường AWS.',
     icon: Cloud,
   },
 ]
 
-export function AboutTeamScreen({ user, meta, onQuickStartDemo, onNavigate }: Props) {
+export function AboutTeamScreen({
+  user,
+  meta,
+  onQuickStartDemo,
+  onSwitchAccount,
+  onNavigate,
+}: Props) {
   return (
-    <div className="min-h-screen bg-[#F8F9FB] text-[#18191B]">
-      <div className="mx-auto max-w-6xl space-y-12 px-5 py-12 md:px-8 md:py-16">
-        {/* Hero */}
-        <section className="rounded-3xl border border-[#F3D5E6] bg-gradient-to-br from-[#FFF4F9] via-white to-white p-7 shadow-2xs sm:p-10">
-          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-2 text-xs font-bold text-[#A50064]">
-                <Award className="h-4 w-4 text-[#D82D8B]" />
-                <span>{COMPETITION.event} · Hồ sơ Đội thi &amp; Dự án</span>
-              </div>
-
-              <h1 className="font-momo-display mt-3 text-3xl leading-snug text-[#18191B] sm:text-5xl">
-                Đội <span className="text-[#A50064]">{COMPETITION.teamName}</span> <br />
-                <span className="font-momo-signature text-[1.05em] text-[#D82D8B]">
-                  Kiến tạo niềm tin cho Trợ thủ Tài chính AI
-                </span>
-              </h1>
-
-              <p className="mt-4 text-sm leading-relaxed text-[#4B5563] sm:text-base">
-                {COMPETITION.summary}
-              </p>
-
-              <div className="mt-6 flex flex-wrap items-center gap-3 text-xs font-bold">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#EAECEF] bg-white px-4 py-2 text-[#18191B]">
-                  <GraduationCap className="h-4 w-4 text-[#D82D8B]" />
-                  {COMPETITION.affiliation}
-                </span>
-                <span className="rounded-full border border-[#F3C8DF] bg-[#FFF5FA] px-4 py-2 font-mono text-[#A50064]">
-                  Mã đội: {COMPETITION.teamCode}
-                </span>
-              </div>
+    <div className="min-h-screen bg-[#FAF9FA] text-[#1C171A]">
+      {/* MoMo Careers-inspired Team Hero */}
+      <section className="momo-hero-banner border-b border-[#FECCED] py-12 lg:py-16">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 px-5 md:px-8 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#FFA2DF] bg-white/85 px-3.5 py-1 text-xs font-bold text-[#A50064]">
+              <Award className="h-3.5 w-3.5" />
+              <span>{COMPETITION.event} · Hồ sơ Đội thi</span>
             </div>
 
-            <div className="rounded-3xl border border-[#EAECEF] bg-white p-6 shadow-xs lg:col-span-5">
-              <div className="text-xs font-bold text-[#A50064] uppercase">
-                Trạng thái Hệ thống Demo Live
-              </div>
-              <div className="mt-4 space-y-3 text-xs">
-                <div className="flex items-center justify-between border-b border-[#F3F4F6] pb-2.5">
-                  <span className="text-[#6B7280]">Phiên bản Gateway</span>
-                  <code className="font-bold text-[#18191B]">v{meta?.version || '0.1.0'}</code>
-                </div>
-                <div className="flex items-center justify-between border-b border-[#F3F4F6] pb-2.5">
-                  <span className="text-[#6B7280]">Lõi 1 Semantic Firewall</span>
-                  <span className="rounded-full bg-[#ECFDF5] px-2.5 py-0.5 font-bold text-[#047857]">
-                    {meta?.detector.ready ? 'READY' : 'LOADING'} ({meta?.detector.backend || 'baseline'})
-                  </span>
-                </div>
-                <div className="flex items-center justify-between border-b border-[#F3F4F6] pb-2.5">
-                  <span className="text-[#6B7280]">Lõi 2 Policy Revision</span>
-                  <code className="font-bold text-[#A50064]">
-                    {meta?.policy_revision || 'policy-v1'}
-                  </code>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-[#6B7280]">Kiểm thử tự động (Pytest)</span>
-                  <span className="font-bold text-[#047857]">66/66 PASS</span>
-                </div>
-              </div>
+            <h1 className="mt-4 text-3xl text-[#1C171A] sm:text-5xl">
+              Đội <span className="text-[#A50064]">{COMPETITION.teamName}</span>
+            </h1>
+            <p className="font-momo-signature mt-1 text-2xl text-[#D42A87] sm:text-3xl">
+              Kiến tạo không gian tài chính số an toàn với AI
+            </p>
 
-              <button
-                type="button"
-                onClick={() =>
-                  user ? onNavigate('lab', 'injection') : onQuickStartDemo('lab', 'injection')
-                }
-                className="momo-btn-primary mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full text-xs font-bold"
-              >
-                <Sparkles className="h-4 w-4" />
-                <span>Chạy kịch bản Demo cho Ban Giám Khảo</span>
-                <ArrowRight className="h-4 w-4" />
-              </button>
+            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#443B41] sm:text-base">
+              {COMPETITION.summary}
+            </p>
+
+            <div className="mt-6 flex flex-wrap items-center gap-2.5 text-xs font-bold">
+              <span className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#E7E4E6] bg-white px-3.5 py-2 text-[#1C171A]">
+                <GraduationCap className="h-4 w-4 text-[#D42A87]" />
+                {COMPETITION.affiliation}
+              </span>
+              <span className="rounded-[10px] border border-[#FECCED] bg-white px-3.5 py-2 font-mono text-[#A50064]">
+                Mã đội: {COMPETITION.teamCode}
+              </span>
             </div>
           </div>
-        </section>
 
-        {/* 4 Core Values */}
+          {/* FinTrust Brand Mark Construction & Lockup Showcase */}
+          <div className="rounded-3xl border border-[#292427] bg-[#151515] p-6 text-white shadow-xl lg:col-span-5">
+            <div className="flex items-center justify-between text-[11px] font-semibold text-[#A69BA2]">
+              <span>NHẬN DIỆN THƯƠNG HIỆU FINTRUST</span>
+              <span className="font-mono text-[#CDF711]">2-CORE SYMMETRY</span>
+            </div>
+
+            {/* Geometric Construction Grid + Lockups */}
+            <div className="mt-5 grid grid-cols-2 items-center gap-4 rounded-2xl border border-white/10 bg-[#1C171A] p-5">
+              {/* Vertical Lockup */}
+              <div className="flex flex-col items-center justify-center border-r border-white/10 pr-3 text-center">
+                <FinTrustEmblem color="#CDF711" className="h-12 w-[54px]" />
+                <span className="mt-2.5 text-lg font-extrabold tracking-[-0.025em] text-white">
+                  FinTrust
+                </span>
+                <span className="mt-1 text-[10px] text-[#A69BA2]">Vertical Lockup</span>
+              </div>
+
+              {/* Horizontal Lockup */}
+              <div className="flex flex-col items-center justify-center pl-1 text-center">
+                <div className="inline-flex items-center gap-2">
+                  <FinTrustEmblem color="#CDF711" className="h-8 w-9 shrink-0" />
+                  <span className="text-lg font-extrabold tracking-[-0.025em] text-white">
+                    FinTrust
+                  </span>
+                </div>
+                <span className="mt-3 text-[10px] text-[#A69BA2]">Horizontal Lockup</span>
+              </div>
+            </div>
+
+            <p className="mt-4 text-xs leading-relaxed text-[#CFC6CC]">
+              Biểu tượng lục giác đối xứng tâm 180° đại diện cho <strong>2 Lõi bảo vệ độc lập</strong>{' '}
+              (Lõi 1 Ngữ nghĩa AI &amp; Lõi 2 Kiểm soát Tất định) khóa chặt an toàn quanh tài sản chủ
+              ví mà không chạm trực tiếp luồng dữ liệu thô bên ngoài.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-6xl space-y-12 px-5 py-12 md:px-8 lg:py-16">
+        {/* 4 Engineering Culture & Values (momo.careers style) */}
         <section>
-          <h2 className="font-momo-display text-2xl text-[#18191B] sm:text-3xl">
-            4 giá trị cốt lõi của <span className="text-[#A50064]">FINTRUST AI</span>
+          <div className="text-xs font-bold tracking-wider text-[#A50064] uppercase">
+            Triết lý xây dựng sản phẩm · Imagine the Future Workspace
+          </div>
+          <h2 className="mt-1.5 text-2xl text-[#1C171A] sm:text-3xl">
+            4 giá trị cốt lõi của <span className="text-[#A50064]">Đội {COMPETITION.teamName}</span>
           </h2>
+
           <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
-            {RUBRIC_HIGHLIGHTS.map(({ title, desc, icon: Icon }) => (
-              <div key={title} className="momo-card rounded-3xl p-6">
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FFF0F6] text-[#A50064]">
+            {WORKSPACE_PILLARS.map(({ title, desc, icon: Icon }) => (
+              <div key={title} className="momo-card rounded-2xl p-6">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FEF1F9] text-[#A50064]">
                   <Icon className="h-5 w-5" />
                 </div>
-                <h3 className="font-momo-display mt-4 text-lg text-[#18191B]">{title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#4B5563]">{desc}</p>
+                <h3 className="mt-4 text-lg font-bold text-[#1C171A]">{title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[#443B41]">{desc}</p>
               </div>
             ))}
           </div>
         </section>
 
-        {/* Guided Judge Walkthrough Checklist */}
-        <section className="rounded-3xl border border-[#EAECEF] bg-white p-6 shadow-2xs sm:p-8">
-          <h2 className="font-momo-display text-2xl text-[#18191B]">
-            Lộ trình 2 phút trải nghiệm nhanh dành cho Ban Giám Khảo
-          </h2>
+        {/* 2-Minute Judge Walkthrough + Live Telemetry */}
+        <section className="rounded-3xl border border-[#E7E4E6] bg-white p-6 shadow-2xs sm:p-8">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <div className="text-xs font-bold text-[#A50064] uppercase">
+                Hướng dẫn chấm thử trực tuyến · Không phụ thuộc máy local
+              </div>
+              <h2 className="mt-1 text-2xl text-[#1C171A]">
+                Lộ trình 2 phút trải nghiệm nhanh dành cho Ban Giám Khảo
+              </h2>
+            </div>
+
+            {onSwitchAccount && (
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <button
+                  type="button"
+                  onClick={() => onSwitchAccount('demo')}
+                  className="rounded-[9px] border border-[#FFA2DF] bg-[#FEF1F9] px-3 py-1.5 font-bold text-[#A50064] hover:bg-[#FEE5F6]"
+                >
+                  Vào Ví Minh (demo)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onSwitchAccount('linh')}
+                  className="rounded-[9px] border border-[#E7E4E6] bg-[#FAF9FA] px-3 py-1.5 font-bold text-[#1C171A] hover:border-[#FFA2DF]"
+                >
+                  Vào Ví Linh (linh)
+                </button>
+              </div>
+            )}
+          </div>
+
           <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-4">
             {[
               {
                 step: 'Bước 01',
-                title: 'Thử tấn công 30s',
-                desc: 'Chạy kịch bản đổi người nhận DEMO-9988 ngay trên Trang chủ hoặc Phòng Kiểm Thử AI Lab.',
-                tab: 'lab' as TabKey,
+                title: 'Chặn lừa đảo 30s',
+                desc: 'Chạy kịch bản tiêm lệnh đổi người nhận DEMO-9988 trong Phòng Lab 2 Lõi.',
+                action: () =>
+                  user ? onNavigate('lab', 'injection') : onQuickStartDemo('lab', 'injection'),
               },
               {
                 step: 'Bước 02',
                 title: 'Quét tin nhắn tự do',
-                desc: 'Nhập bất kỳ câu tiêm lệnh tiếng Việt / tiếng Anh nào tại màn hình Quét Tin nhắn & Hóa đơn.',
-                tab: 'report' as TabKey,
+                desc: 'Dán bất kỳ nội dung tiếng Việt / tiếng Anh nghi ngờ vào công cụ Quét Tin nhắn ML.',
+                action: () => onNavigate('report'),
               },
               {
                 step: 'Bước 03',
-                title: 'Phê duyệt HITL & Ví',
-                desc: 'Chạy kịch bản Hóa đơn hợp lệ INV-123, bấm xác nhận SHA-256 1 lần và kiểm tra số dư Ví Sandbox.',
-                tab: 'wallet' as TabKey,
+                title: 'Duyệt HITL & Sổ cái',
+                desc: 'Chạy Hóa đơn hợp lệ INV-123, bấm xác nhận SHA-256 1 lần và kiểm tra Ví 5.000.000₫.',
+                action: () =>
+                  user ? onNavigate('lab', 'payment') : onQuickStartDemo('lab', 'payment'),
               },
               {
                 step: 'Bước 04',
-                title: 'Kiểm toán & Model Card',
-                desc: 'Đối chiếu dấu vết bất biến trong Nhật ký Kiểm toán và chỉ số F1/FPR thực tế tại trang Công nghệ.',
-                tab: 'model' as TabKey,
+                title: 'Audit & Model Card',
+                desc: `Xem dấu vết kiểm toán bất biến và thông số mô hình (${meta?.detector.backend || 'baseline'}).`,
+                action: () => onNavigate('model'),
               },
             ].map((item) => (
               <button
                 key={item.step}
                 type="button"
-                onClick={() => onNavigate(item.tab)}
-                className="momo-card-hover flex flex-col justify-between rounded-2xl border border-[#EAECEF] bg-[#F8F9FB] p-5 text-left"
+                onClick={item.action}
+                className="momo-card-hover flex flex-col justify-between rounded-2xl border border-[#E7E4E6] bg-[#FAF9FA] p-5 text-left"
               >
                 <div>
                   <div className="flex items-center justify-between text-xs font-bold text-[#A50064]">
                     <span>{item.step}</span>
                     <CheckCircle2 className="h-4 w-4 text-[#059669]" />
                   </div>
-                  <h3 className="font-momo-display mt-2.5 text-base text-[#18191B]">
-                    {item.title}
-                  </h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#4B5563]">{item.desc}</p>
+                  <h3 className="mt-2.5 text-base font-bold text-[#1C171A]">{item.title}</h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#443B41]">{item.desc}</p>
                 </div>
-                <div className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[#D82D8B]">
-                  <span>Mở màn hình này</span>
+                <div className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[#D42A87]">
+                  <span>Mở ngay</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </div>
               </button>
             ))}
+          </div>
+
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E7E4E6] bg-[#FAF9FA] px-4 py-3 text-xs text-[#443B41]">
+            <span className="inline-flex items-center gap-1.5 font-semibold">
+              <ShieldCheck className="h-4 w-4 text-[#059669]" />
+              Gateway v{meta?.version || '0.1.0'} · Policy {meta?.policy_revision || 'policy-v1'} ·
+              66/66 kiểm thử bảo mật tự động PASS
+            </span>
+            <button
+              type="button"
+              onClick={() => onNavigate('brief')}
+              className="font-bold text-[#A50064] hover:underline"
+            >
+              Xem toàn văn đối chiếu Đề bài →
+            </button>
           </div>
         </section>
       </div>
