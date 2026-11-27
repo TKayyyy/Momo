@@ -11,8 +11,8 @@ type Props = {
 
 export function Footer({ meta, onSelectTab }: Props) {
   return (
-    <footer className="mt-auto bg-[#242628] text-[#C9CBCF]">
-      <div className="mx-auto max-w-[1180px] px-4 py-12 sm:px-6">
+    <footer className="mt-auto border-t border-[#292427] bg-[#1C171A] text-[#C9CBCF]">
+      <div className="mx-auto max-w-6xl px-5 py-12 md:px-8">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
           {/* Column 1: Brand & Team */}
           <div className="space-y-3.5">

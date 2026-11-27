@@ -8,53 +8,21 @@ type Props = {
 export function MoMoSquareMark({ className = 'h-9 w-9' }: { className?: string }) {
   return (
     <svg
+      width="72"
+      height="72"
+      viewBox="0 0 72 72"
+      fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 64 64"
       aria-label="MoMo"
       className={className}
     >
-      <rect width="64" height="64" rx="14" fill="#A50064" />
-      <g
-        fill="none"
-        stroke="#FFFFFF"
-        strokeWidth="4.9"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M12 27V19a5 5 0 0 1 10 0v8m0-8a5 5 0 0 1 10 0v8" />
-        <circle cx="46.2" cy="21" r="6" />
-        <path d="M12 50.5v-8a5 5 0 0 1 10 0v8m0-8a5 5 0 0 1 10 0v8" />
-        <circle cx="46.2" cy="44.5" r="6" />
-      </g>
-    </svg>
-  )
-}
-
-export function FinTrustShieldMark({ className = 'h-7 w-7' }: { className?: string }) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 36 36"
-      aria-hidden="true"
-      className={className}
-    >
-      <defs>
-        <linearGradient id="ftShieldFill" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#FF4DA6" />
-          <stop offset="100%" stopColor="#A50064" />
-        </linearGradient>
-      </defs>
       <path
-        d="M18 3.5 30 8.5v8.8c0 7.4-5 12.8-12 15.2C11 30.1 6 24.7 6 17.3V8.5L18 3.5Z"
-        fill="url(#ftShieldFill)"
+        d="M0 8a8 8 0 0 1 8-8h56a8 8 0 0 1 8 8v56a8 8 0 0 1-8 8H8a8 8 0 0 1-8-8V8Z"
+        fill="#A50064"
       />
       <path
-        d="m13 18.2 3.3 3.3 6.8-7"
-        fill="none"
-        stroke="#FFFFFF"
-        strokeWidth="2.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+        d="M51.859 10c-6.22 0-11.353 5.035-11.353 11.353 0 6.22 5.035 11.353 11.353 11.353 6.22 0 11.353-5.034 11.353-11.353C63.212 15.133 58.177 10 51.86 10Zm0 16.19a4.845 4.845 0 0 1-4.837-4.837 4.845 4.845 0 0 1 4.837-4.837 4.845 4.845 0 0 1 4.837 4.837 4.845 4.845 0 0 1-4.837 4.838ZM28.758 10a8.636 8.636 0 0 0-5.134 1.678C22.242 10.592 20.464 10 18.49 10 13.752 10 10 13.85 10 18.49v14.216h6.516V18.49c0-1.086.888-1.875 1.876-1.875 1.085 0 1.875.888 1.875 1.875v14.216h6.516V18.49c0-1.086.889-1.875 1.876-1.875 1.086 0 1.876.888 1.876 1.875v14.216h6.515V18.59C37.248 13.85 33.496 10 28.758 10ZM51.859 37.643c-6.22 0-11.353 5.035-11.353 11.353 0 6.22 5.035 11.353 11.353 11.353 6.22 0 11.353-5.035 11.353-11.353A11.292 11.292 0 0 0 51.86 37.643Zm0 16.092a4.845 4.845 0 0 1-4.837-4.838 4.845 4.845 0 0 1 4.837-4.837 4.845 4.845 0 0 1 4.837 4.837c0 2.764-2.171 4.838-4.837 4.838ZM28.758 37.643a8.636 8.636 0 0 0-5.134 1.678c-1.382-1.086-3.16-1.678-5.134-1.678-4.738 0-8.49 3.85-8.49 8.49v14.216h6.516V46.034c0-1.086.888-1.876 1.876-1.876 1.085 0 1.875.889 1.875 1.876v14.217h6.516V46.034c0-1.086.889-1.876 1.876-1.876 1.086 0 1.876.889 1.876 1.876v14.217h6.515V46.133c.198-4.739-3.554-8.49-8.292-8.49Z"
+        fill="#fff"
       />
     </svg>
   )
@@ -63,37 +31,27 @@ export function FinTrustShieldMark({ className = 'h-7 w-7' }: { className?: stri
 export function BrandLogo({ variant = 'light', size = 'md' }: Props) {
   const isDark = variant === 'dark'
   const markSize = size === 'sm' ? 'h-8 w-8' : 'h-9 w-9'
-  const shieldSize = size === 'sm' ? 'h-6 w-6' : 'h-7 w-7'
 
   return (
-    <div className="inline-flex shrink-0 items-center gap-3 select-none whitespace-nowrap">
-      <MoMoSquareMark className={`${markSize} shrink-0 shadow-xs`} />
+    <div className="inline-flex shrink-0 items-center select-none whitespace-nowrap">
+      <MoMoSquareMark className={`${markSize} mr-3 shrink-0`} />
 
-      <span
-        aria-hidden="true"
-        className={isDark ? 'h-7 w-px bg-white/25' : 'h-7 w-px bg-[#D4D4D8]'}
-      />
-
-      <div className="inline-flex items-center gap-2">
-        <FinTrustShieldMark className={`${shieldSize} shrink-0`} />
-        <div className="flex flex-col leading-none">
-          <span
-            className={
-              'text-[16px] font-black tracking-[-0.02em] ' +
-              (isDark ? 'text-white' : 'text-[#D82D8B]')
-            }
-          >
-            FINTRUST
-          </span>
-          <span
-            className={
-              'mt-0.5 text-[10.5px] font-bold tracking-[0.01em] ' +
-              (isDark ? 'text-[#FFA2DF]' : 'text-[#A50064]')
-            }
-          >
-            An toàn A.I
-          </span>
-        </div>
+      <div
+        className={
+          'relative flex items-center pl-3 after:absolute after:left-0 after:h-8 after:w-[1px] after:content-[""] ' +
+          (isDark ? 'after:bg-white/25' : 'after:bg-[#D6D1D4]')
+        }
+      >
+        <span
+          className={
+            'font-momo-display tracking-[-0.01em] ' +
+            (size === 'sm' ? 'text-[17px]' : 'text-[20px]') +
+            ' ' +
+            (isDark ? 'text-white' : 'text-[#EB2F96]')
+          }
+        >
+          FINTRUST
+        </span>
       </div>
     </div>
   )

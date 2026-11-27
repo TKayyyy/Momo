@@ -1,103 +1,184 @@
 @import "tailwindcss";
 
-@theme {
-  /* Official MoMo.vn mobase Design System Tokens */
-  --color-momo-50: #fef1f9;
-  --color-momo-100: #fee5f6;
-  --color-momo-200: #fecced;
-  --color-momo-300: #ffa2df;
-  --color-momo-400: #fe68c6;
-  --color-momo-500: #eb2f96;
-  --color-momo-600: #d42a87;
-  --color-momo-700: #cb0b6f;
-  --color-momo-800: #a50064;
-  --color-momo-900: #8b104e;
+/* ============================================================================
+   MoMo.vn Official Design Tokens (--mobase-*) + FINTRUST AI
+   Extracted directly from momo.vn & momo.vn/an-toan-bao-mat stylesheets
+   ============================================================================ */
+:root {
+  --pinkmomo: #a50064;
+  --pink: #eb2f96;
+  --pink-hover: #d42a87;
+  --pink-light: #f9b5c3;
 
-  --color-momo-dark: #0f1012;
-  --color-momo-blue: #1b74f5;
-  --color-momo-purple: #9937e6;
-  --color-momo-green: #16a34a;
-  --color-momo-red: #e41e29;
-
-  --font-sans: "Be Vietnam Pro", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+  --mobase-gray-50: #faf9fa;
+  --mobase-gray-100: #f5f4f5;
+  --mobase-gray-200: #e7e4e6;
+  --mobase-gray-300: #d6d1d4;
+  --mobase-gray-400: #a69ba2;
+  --mobase-gray-500: #796b73;
+  --mobase-gray-600: #574d53;
+  --mobase-gray-700: #443b41;
+  --mobase-gray-800: #292427;
+  --mobase-gray-900: #1c171a;
 }
 
 @layer base {
   html {
-    font-family: var(--font-sans);
     scroll-behavior: smooth;
+    font-family: 'Momo Trust Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: #121212;
   }
+
   body {
-    margin: 0;
-    background-color: #ffffff;
-    color: #18191b;
+    color: #1c171a;
+    background-color: #faf9fa;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
-  code, pre {
-    font-family: var(--font-mono);
+
+  code,
+  pre,
+  .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
 }
 
-/* 1:1 momo.vn/an-toan-bao-mat pure obsidian cinema dark */
-.momo-dark-hero {
-  background-color: #0f1012;
-  background-image:
-    radial-gradient(560px 420px at 72% 48%, rgba(235, 47, 150, 0.14), transparent 70%),
-    radial-gradient(420px 300px at 12% 85%, rgba(165, 0, 100, 0.08), transparent 70%);
+/* Official MoMo Display, Sans & Signature type utilities */
+.font-momo-display {
+  font-family: 'Momo Trust Display', 'Momo Trust Sans', system-ui, sans-serif;
+  font-weight: 400;
 }
 
-/* 1:1 momo.vn/tro-thu-tai-chinh signature blush-lavender hero */
+.font-momo-sans {
+  font-family: 'Momo Trust Sans', system-ui, sans-serif;
+}
+
+.font-momo-signature {
+  font-family: 'Momo Signature', cursive;
+}
+
+/* Exact momo.vn/an-toan-bao-mat shimmering pink-to-pearl gradient text */
+@keyframes textShine {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.text-gradient-mm {
+  display: inline-block;
+  background: linear-gradient(to right, #f95396 56%, #f5bbd7 60%, #f5bbd7 64%, #f95396 68%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-size: 400% auto;
+  animation: textShine 2.5s ease-in-out infinite;
+}
+
+/* Exact momo.vn/tro-thu-tai-chinh AI gradient text */
+.ai-gradient {
+  display: inline-block;
+  background: linear-gradient(243.08deg, #ffffff -8.28%, #ff1fc3 45.86%, #6f42ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.ai-gradient-on-light {
+  display: inline-block;
+  background: linear-gradient(243.08deg, #a50064 0%, #eb2f96 52%, #5b2cb6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Exact momo.vn/an-toan-bao-mat hero viewport height & dark radial glow */
+.atbm-h-screen {
+  min-height: calc(100vh - 88px);
+}
+
+.bg-gradient-radial-mm {
+  background: radial-gradient(50% 100% at 50% 0%, rgba(235, 47, 150, 0.45) 0%, rgba(235, 47, 150, 0) 100%);
+}
+
+.atbm-shadow-hover {
+  transition: box-shadow 0.3s ease, border-color 0.3s ease, transform 0.25s ease;
+}
+
+.atbm-shadow-hover:hover {
+  border-color: rgba(235, 47, 150, 0.55);
+  box-shadow: 0 12px 36px rgba(235, 47, 150, 0.14);
+}
+
+/* Light surfaces for Assistant / Sandbox screens */
 .momo-hero-bg {
-  background:
-    radial-gradient(640px 400px at 82% 24%, rgba(235, 47, 150, 0.14), transparent 68%),
-    radial-gradient(480px 340px at 14% 86%, rgba(171, 85, 243, 0.11), transparent 68%),
-    linear-gradient(130deg, #fff2f8 0%, #f6f2ff 58%, #ffffff 100%);
-}
-
-.momo-security-bg {
-  background:
-    radial-gradient(560px 320px at 92% 10%, rgba(235, 47, 150, 0.2), transparent 65%),
-    radial-gradient(460px 300px at 6% 90%, rgba(27, 116, 245, 0.16), transparent 65%),
-    linear-gradient(135deg, #0f1012 0%, #1c1020 52%, #111827 100%);
-}
-
-.momo-card-grad {
-  background: linear-gradient(130deg, #a50064 0%, #cb0b6f 48%, #eb2f96 86%, #fe68c6 100%);
+  background: linear-gradient(155deg, #fff2f8 0%, #fdebf4 50%, #ffffff 100%);
 }
 
 .momo-btn-grad {
-  background: linear-gradient(135deg, #d82d8b 0%, #cb0b6f 55%, #a50064 100%);
-}
-.momo-btn-grad:hover:not(:disabled) {
-  background: linear-gradient(135deg, #c11e77 0%, #a50064 55%, #8b104e 100%);
+  background: linear-gradient(135deg, #eb2f96 0%, #a50064 100%);
 }
 
-/* Evidence text span highlight */
-.evidence-highlight mark {
-  background: #fee5f6;
-  color: #a50064;
-  border-bottom: 2px solid #eb2f96;
-  padding: 1px 5px;
-  border-radius: 5px;
-  font-weight: 700;
+.momo-btn-grad:hover {
+  background: linear-gradient(135deg, #d42a87 0%, #8b104e 100%);
 }
 
+.momo-card-grad {
+  background: linear-gradient(135deg, #a50064 0%, #d42a87 58%, #eb2f96 100%);
+}
+
+/* Tabular financial numbers */
 .tnum {
   font-variant-numeric: tabular-nums;
 }
 
+/* Gentle floating motion for 3D hero visual */
 @keyframes floatSlow {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-10px); }
-}
-.animate-float-slow {
-  animation: floatSlow 5.2s ease-in-out infinite;
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
 }
 
-@keyframes scanSweep {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(220%); }
+.animate-float-slow {
+  animation: floatSlow 5.5s ease-in-out infinite;
 }
-.animate-scan {
-  animation: scanSweep 2.6s ease-in-out infinite;
+
+/* Highlighted evidence span styling (both dark & light contexts) */
+.evidence-highlight mark {
+  background: rgba(235, 47, 150, 0.22);
+  color: #eb2f96;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-weight: 700;
+  border: 1px solid rgba(235, 47, 150, 0.45);
+}
+
+.evidence-highlight-dark mark {
+  background: rgba(249, 83, 150, 0.28);
+  color: #ffb3d9;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-weight: 700;
+  border: 1px solid rgba(249, 83, 150, 0.6);
+}
+
+/* Subtle custom scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #1c171a;
+}
+::-webkit-scrollbar-thumb {
+  background: #574d53;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #eb2f96;
 }

@@ -1,12 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import {
-  ChevronDown,
-  FlaskConical,
-  LogOut,
-  ScrollText,
-  Sparkles,
-  Wallet as WalletIcon,
-} from 'lucide-react'
+import { ChevronDown, FlaskConical, LogOut, ScrollText, Wallet as WalletIcon } from 'lucide-react'
 import { money } from '../api'
 import type { MetaInfo, TabKey, UserInfo, Wallet } from '../types'
 import { BrandLogo } from './BrandLogo'
@@ -31,29 +24,25 @@ const PRIMARY_LINKS: { key: TabKey; label: string; short: string }[] = [
 const SANDBOX_ITEMS: {
   key: TabKey
   label: string
-  short: string
   desc: string
   icon: React.ComponentType<{ className?: string }>
 }[] = [
   {
     key: 'lab',
     label: 'Phòng Kiểm Thử AI Lab',
-    short: 'AI Lab',
-    desc: 'Chạy thử Prompt Injection & kiểm tra Lõi 1 / Lõi 2',
+    desc: 'Chạy thử Prompt Injection & kiểm tra 2 Lõi bảo vệ',
     icon: FlaskConical,
   },
   {
     key: 'wallet',
     label: 'Ví Sandbox & Hóa đơn',
-    short: 'Ví & Hóa đơn',
     desc: 'Số dư 5.000.000₫, hóa đơn có phiên bản & sổ cái ACID',
     icon: WalletIcon,
   },
   {
     key: 'events',
     label: 'Nhật ký Audit Trail',
-    short: 'Audit Trail',
-    desc: 'Truy vết quyết định bảo mật & mã băm SHA-256',
+    desc: 'Truy vết hành động & mã băm SHA-256',
     icon: ScrollText,
   },
 ]
@@ -62,7 +51,6 @@ export function Navbar({
   activeTab,
   user,
   wallet,
-  meta,
   onSelectTab,
   onOpenLogin,
   onQuickDemo,
@@ -70,7 +58,7 @@ export function Navbar({
 }: Props) {
   const [sandboxOpen, setSandboxOpen] = useState(false)
   const [accountOpen, setAccountOpen] = useState(false)
-  const sandboxRef = useRef<HTMLDivElement>(null)
+  const sandboxRef = useRef<HTMLLIElement>(null)
   const accountRef = useRef<HTMLDivElement>(null)
 
   const inSandbox = activeTab === 'lab' || activeTab === 'wallet' || activeTab === 'events'
@@ -89,156 +77,162 @@ export function Navbar({
   }, [])
 
   return (
-    <header className="sticky top-0 z-50 bg-white shadow-[0_1px_0_0_rgba(0,0,0,0.07)]">
-      {/* Main 64px MoMo-faithful single-line Topbar */}
-      <div className="mx-auto flex h-16 max-w-[1180px] items-center gap-6 px-4 sm:px-6">
-        {/* Left: Authentic MoMo | FINTRUST brand lockup */}
+    <header className="sticky top-0 z-50 w-full flex-none bg-white shadow-[0_2px_8px_rgba(0,0,0,0.06)]">
+      {/* 1:1 momo.vn/an-toan-bao-mat 64px header */}
+      <nav
+        aria-label="Điều hướng chính"
+        className="mx-auto flex min-h-[64px] max-w-6xl items-center px-5 md:px-8"
+      >
+        {/* Left: Official MoMo 36x36 | FINTRUST */}
         <button
           type="button"
           onClick={() => onSelectTab('home')}
-          className="shrink-0 text-left transition-opacity hover:opacity-90 focus:outline-none"
+          className="flex-none text-left transition-opacity hover:opacity-85 focus:outline-none"
         >
           <BrandLogo variant="light" />
         </button>
 
-        {/* Center-Left: Strictly single-line MoMo links (zero wrapping) */}
-        <nav aria-label="Điều hướng chính" className="hidden items-center gap-5 lg:flex xl:gap-7">
-          {PRIMARY_LINKS.map(({ key, label }) => {
-            const active = activeTab === key
-            return (
+        {/* Center-left: exact momo.vn/an-toan-bao-mat h-8 rounded-md px-3 text-sm font-bold */}
+        <div className="hidden items-center lg:ml-4 lg:flex xl:ml-6">
+          <ul className="flex list-none items-center space-x-1">
+            {PRIMARY_LINKS.map(({ key, label }) => {
+              const active = activeTab === key
+              return (
+                <li key={key}>
+                  <button
+                    type="button"
+                    onClick={() => onSelectTab(key)}
+                    className={
+                      'inline-flex h-8 items-center justify-center whitespace-nowrap rounded-md px-3 text-sm font-bold transition-colors ' +
+                      (active
+                        ? 'bg-[#FEF1F9] text-[#EB2F96]'
+                        : 'text-[#1C171A] hover:bg-[#F5F4F5]')
+                    }
+                  >
+                    {label}
+                  </button>
+                </li>
+              )
+            })}
+
+            {/* Sandbox Dropdown */}
+            <li
+              ref={sandboxRef}
+              className="relative"
+              onMouseEnter={() => setSandboxOpen(true)}
+              onMouseLeave={() => setSandboxOpen(false)}
+            >
               <button
-                key={key}
                 type="button"
-                onClick={() => onSelectTab(key)}
+                onClick={() => setSandboxOpen((v) => !v)}
+                aria-expanded={sandboxOpen}
                 className={
-                  'relative whitespace-nowrap py-2 text-[14px] font-bold transition-colors ' +
-                  (active ? 'text-[#D82D8B]' : 'text-[#262626] hover:text-[#D82D8B]')
+                  'inline-flex h-8 items-center justify-center gap-1 whitespace-nowrap rounded-md px-3 text-sm font-bold transition-colors ' +
+                  (inSandbox
+                    ? 'bg-[#FEF1F9] text-[#EB2F96]'
+                    : 'text-[#1C171A] hover:bg-[#F5F4F5]')
                 }
               >
-                {label}
-                {active && (
-                  <span className="absolute inset-x-0 -bottom-[14px] h-[3px] rounded-full bg-[#D82D8B]" />
-                )}
+                <span>Sandbox</span>
+                <ChevronDown
+                  className={
+                    'h-3.5 w-3.5 transition-transform duration-150 ' +
+                    (sandboxOpen ? 'rotate-180' : '')
+                  }
+                />
               </button>
-            )
-          })}
 
-          {/* MoMo-style Sandbox dropdown */}
-          <div
-            ref={sandboxRef}
-            className="relative"
-            onMouseEnter={() => setSandboxOpen(true)}
-            onMouseLeave={() => setSandboxOpen(false)}
-          >
-            <button
-              type="button"
-              onClick={() => setSandboxOpen((v) => !v)}
-              aria-expanded={sandboxOpen}
-              className={
-                'relative inline-flex items-center gap-1 whitespace-nowrap py-2 text-[14px] font-bold transition-colors ' +
-                (inSandbox ? 'text-[#D82D8B]' : 'text-[#262626] hover:text-[#D82D8B]')
-              }
-            >
-              <span>Sandbox</span>
-              <ChevronDown
-                className={
-                  'h-4 w-4 transition-transform duration-150 ' + (sandboxOpen ? 'rotate-180' : '')
-                }
-              />
-              {inSandbox && (
-                <span className="absolute inset-x-0 -bottom-[14px] h-[3px] rounded-full bg-[#D82D8B]" />
-              )}
-            </button>
-
-            {sandboxOpen && (
-              <div className="absolute left-0 top-full w-[310px] pt-2">
-                <div className="rounded-2xl border border-[#ECECEF] bg-white p-2 shadow-[0_14px_40px_rgba(0,0,0,0.12)]">
-                  {SANDBOX_ITEMS.map(({ key, label, desc, icon: Icon }) => {
-                    const active = activeTab === key
-                    return (
-                      <button
-                        key={key}
-                        type="button"
-                        onClick={() => {
-                          setSandboxOpen(false)
-                          onSelectTab(key)
-                        }}
-                        className={
-                          'flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition ' +
-                          (active ? 'bg-[#FFF0F6]' : 'hover:bg-[#FAFAFA]')
-                        }
-                      >
-                        <div
+              {sandboxOpen && (
+                <div className="absolute left-0 top-full w-[300px] pt-2">
+                  <div className="rounded-xl border border-[#E7E4E6] bg-white p-2 shadow-[0_16px_40px_rgba(0,0,0,0.12)]">
+                    {SANDBOX_ITEMS.map(({ key, label, desc, icon: Icon }) => {
+                      const active = activeTab === key
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          onClick={() => {
+                            setSandboxOpen(false)
+                            onSelectTab(key)
+                          }}
                           className={
-                            'mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ' +
-                            (active
-                              ? 'bg-[#D82D8B] text-white'
-                              : 'bg-[#FFF0F6] text-[#A50064]')
+                            'flex w-full items-start gap-3 rounded-lg px-3 py-2.5 text-left transition-colors ' +
+                            (active ? 'bg-[#FEF1F9]' : 'hover:bg-[#F5F4F5]')
                           }
                         >
-                          <Icon className="h-4.5 w-4.5" />
-                        </div>
-                        <div>
                           <div
                             className={
-                              'text-[13.5px] font-bold ' +
-                              (active ? 'text-[#A50064]' : 'text-[#18191B]')
+                              'mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ' +
+                              (active
+                                ? 'bg-[#EB2F96] text-white'
+                                : 'bg-[#FEF1F9] text-[#A50064]')
                             }
                           >
-                            {label}
+                            <Icon className="h-4 w-4" />
                           </div>
-                          <div className="mt-0.5 text-[11.5px] leading-snug text-[#61646B]">
-                            {desc}
+                          <div>
+                            <div
+                              className={
+                                'text-[13.5px] font-bold ' +
+                                (active ? 'text-[#A50064]' : 'text-[#1C171A]')
+                              }
+                            >
+                              {label}
+                            </div>
+                            <div className="mt-0.5 text-[11.5px] leading-snug text-[#796B73]">
+                              {desc}
+                            </div>
                           </div>
-                        </div>
-                      </button>
-                    )
-                  })}
+                        </button>
+                      )
+                    })}
+                  </div>
                 </div>
-              </div>
-            )}
-          </div>
+              )}
+            </li>
 
-          <button
-            type="button"
-            onClick={() => onSelectTab('model')}
-            className={
-              'relative whitespace-nowrap py-2 text-[14px] font-bold transition-colors ' +
-              (activeTab === 'model' ? 'text-[#D82D8B]' : 'text-[#262626] hover:text-[#D82D8B]')
-            }
-          >
-            Công nghệ
-            {activeTab === 'model' && (
-              <span className="absolute inset-x-0 -bottom-[14px] h-[3px] rounded-full bg-[#D82D8B]" />
-            )}
-          </button>
-        </nav>
+            <li>
+              <button
+                type="button"
+                onClick={() => onSelectTab('model')}
+                className={
+                  'inline-flex h-8 items-center justify-center whitespace-nowrap rounded-md px-3 text-sm font-bold transition-colors ' +
+                  (activeTab === 'model'
+                    ? 'bg-[#FEF1F9] text-[#EB2F96]'
+                    : 'text-[#1C171A] hover:bg-[#F5F4F5]')
+                }
+              >
+                Công nghệ
+              </button>
+            </li>
+          </ul>
+        </div>
 
-        {/* Right: Single-line Wallet chip (if logged in) + Crisp MoMo Magenta CTA */}
-        <div className="ml-auto flex shrink-0 items-center gap-2.5">
+        {/* Right: Clean MoMo CTA (exact h-8 rounded-md bg-[#EB2F96] px-3.5 text-sm font-bold) */}
+        <div className="ml-auto flex flex-nowrap items-center space-x-2.5">
           {user ? (
             <div ref={accountRef} className="relative hidden sm:block">
               <button
                 type="button"
                 onClick={() => setAccountOpen((v) => !v)}
-                className="inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-full border border-[#E5E7EB] bg-[#FAFAFA] pl-1.5 pr-3 text-[12.5px] font-bold text-[#18191B] transition hover:border-[#F2A8D0] hover:bg-[#FFF7FB]"
+                className="inline-flex h-8 items-center gap-2 whitespace-nowrap rounded-md border border-[#E7E4E6] bg-[#FAF9FA] px-2.5 text-xs font-bold text-[#1C171A] transition-colors hover:bg-[#F5F4F5]"
               >
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#A50064] text-[11px] font-extrabold text-white">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#A50064] text-[10px] font-bold text-white">
                   {user.name[0]}
                 </span>
-                <span className="tnum font-extrabold text-[#A50064]">
+                <span className="tnum font-bold text-[#A50064]">
                   {wallet ? money(wallet.balance) : user.name}
                 </span>
-                <ChevronDown className="h-3.5 w-3.5 text-[#797D86]" />
+                <ChevronDown className="h-3.5 w-3.5 text-[#796B73]" />
               </button>
 
               {accountOpen && (
-                <div className="absolute right-0 top-full mt-2 w-60 rounded-2xl border border-[#ECECEF] bg-white p-2 shadow-[0_14px_40px_rgba(0,0,0,0.12)]">
-                  <div className="border-b border-[#F2F2F3] px-3 py-2">
-                    <div className="text-xs font-extrabold text-[#18191B]">{user.name}</div>
+                <div className="absolute right-0 top-full mt-2 w-56 rounded-xl border border-[#E7E4E6] bg-white p-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.12)]">
+                  <div className="border-b border-[#F5F4F5] px-3 py-2">
+                    <div className="text-xs font-bold text-[#1C171A]">{user.name}</div>
                     {wallet && (
                       <div className="tnum mt-0.5 text-xs font-bold text-[#A50064]">
-                        Số dư Sandbox: {money(wallet.balance)}
+                        {money(wallet.balance)}
                       </div>
                     )}
                   </div>
@@ -249,10 +243,10 @@ export function Navbar({
                         setAccountOpen(false)
                         onSelectTab('wallet')
                       }}
-                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-bold text-[#303236] hover:bg-[#FFF0F6] hover:text-[#A50064]"
+                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-bold text-[#1C171A] hover:bg-[#F5F4F5]"
                     >
-                      <WalletIcon className="h-4 w-4 text-[#D82D8B]" />
-                      Ví &amp; Hóa đơn ACID
+                      <WalletIcon className="h-3.5 w-3.5 text-[#EB2F96]" />
+                      Ví &amp; Hóa đơn
                     </button>
                     <button
                       type="button"
@@ -260,10 +254,10 @@ export function Navbar({
                         setAccountOpen(false)
                         onSelectTab('events')
                       }}
-                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-bold text-[#303236] hover:bg-[#FFF0F6] hover:text-[#A50064]"
+                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-bold text-[#1C171A] hover:bg-[#F5F4F5]"
                     >
-                      <ScrollText className="h-4 w-4 text-[#D82D8B]" />
-                      Nhật ký Audit Trail
+                      <ScrollText className="h-3.5 w-3.5 text-[#EB2F96]" />
+                      Nhật ký Audit
                     </button>
                     <button
                       type="button"
@@ -271,10 +265,10 @@ export function Navbar({
                         setAccountOpen(false)
                         onLogout()
                       }}
-                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-bold text-[#E41E29] hover:bg-[#FFF1F2]"
+                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-bold text-[#E41E29] hover:bg-[#FFF1F2]"
                     >
-                      <LogOut className="h-4 w-4" />
-                      Đăng xuất Sandbox
+                      <LogOut className="h-3.5 w-3.5" />
+                      Đăng xuất
                     </button>
                   </div>
                 </div>
@@ -284,40 +278,27 @@ export function Navbar({
             <button
               type="button"
               onClick={onOpenLogin}
-              className="hidden h-9 items-center whitespace-nowrap rounded-lg border border-[#E4E5E7] bg-white px-3.5 text-[13px] font-bold text-[#262626] transition hover:border-[#D82D8B] hover:text-[#A50064] sm:inline-flex"
+              className="hidden h-8 items-center justify-center whitespace-nowrap rounded-md px-3 text-sm font-bold text-[#1C171A] transition-colors hover:bg-[#F5F4F5] sm:inline-flex"
             >
               Đăng nhập
             </button>
           )}
 
-          {/* Signature MoMo solid magenta single-line CTA button */}
           <button
             type="button"
             onClick={() => (user ? onSelectTab('lab') : onQuickDemo())}
-            className={
-              'inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-4 text-[13px] font-bold text-white shadow-xs transition ' +
-              (activeTab === 'lab'
-                ? 'bg-[#A50064] ring-2 ring-[#FFA2DF]'
-                : 'bg-[#D82D8B] hover:bg-[#B0006D]')
-            }
+            className="inline-flex h-8 shrink-0 items-center justify-center whitespace-nowrap rounded-md bg-[#EB2F96] px-3.5 text-sm font-bold text-white transition-colors hover:bg-[#D42A87]"
           >
-            <Sparkles className="h-3.5 w-3.5 shrink-0" />
-            <span>{user ? 'AI Lab Demo' : 'Thử Demo ngay'}</span>
-            {meta?.detector.ready && (
-              <span
-                className="ml-0.5 h-2 w-2 shrink-0 rounded-full bg-[#4ADE80]"
-                title="Lõi 1 ML đang sẵn sàng"
-              />
-            )}
+            {user ? 'Phòng Kiểm Thử AI' : 'Thử Demo AI'}
           </button>
         </div>
-      </div>
+      </nav>
 
-      {/* Clean Sandbox Sub-Navigation Ribbon when inside Lab / Wallet / Audit */}
+      {/* Clean Sandbox sub-bar when operating inside Lab / Wallet / Audit */}
       {inSandbox && user && (
-        <div className="border-t border-[#F2F2F3] bg-[#FAFAFA]">
-          <div className="mx-auto flex max-w-[1180px] items-center justify-between gap-4 overflow-x-auto px-4 py-2 sm:px-6">
-            <div className="flex items-center gap-2">
+        <div className="border-t border-[#E7E4E6] bg-[#FAF9FA]">
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 overflow-x-auto px-5 py-2 md:px-8">
+            <div className="flex items-center gap-1.5">
               {SANDBOX_ITEMS.map(({ key, label, icon: Icon }) => {
                 const active = activeTab === key
                 return (
@@ -326,10 +307,10 @@ export function Navbar({
                     type="button"
                     onClick={() => onSelectTab(key)}
                     className={
-                      'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-bold transition ' +
+                      'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-bold transition-colors ' +
                       (active
-                        ? 'bg-[#A50064] text-white shadow-xs'
-                        : 'bg-white text-[#494B50] ring-1 ring-[#E4E5E7] hover:text-[#A50064] hover:ring-[#F2A8D0]')
+                        ? 'bg-[#EB2F96] text-white'
+                        : 'text-[#574D53] hover:bg-[#E7E4E6]/60 hover:text-[#1C171A]')
                     }
                   >
                     <Icon className="h-3.5 w-3.5" />
@@ -338,13 +319,13 @@ export function Navbar({
                 )
               })}
             </div>
-            <div className="hidden shrink-0 items-center gap-2 text-xs text-[#61646B] md:flex">
-              <span>Phiên Sandbox:</span>
-              <strong className="text-[#18191B]">{user.name}</strong>
+            <div className="hidden shrink-0 items-center gap-2 text-xs text-[#796B73] md:flex">
+              <span>{user.name}</span>
+              <span>·</span>
               <button
                 type="button"
                 onClick={onLogout}
-                className="ml-1 font-bold text-[#A50064] hover:underline"
+                className="font-bold text-[#A50064] hover:underline"
               >
                 Đăng xuất
               </button>
@@ -353,10 +334,10 @@ export function Navbar({
         </div>
       )}
 
-      {/* Tablet & Mobile compact horizontal strip */}
+      {/* Compact mobile bar */}
       <nav
         aria-label="Điều hướng rút gọn"
-        className="flex items-center gap-1.5 overflow-x-auto border-t border-[#F2F2F3] bg-white px-3 py-1.5 lg:hidden"
+        className="flex items-center gap-1 overflow-x-auto border-t border-[#F5F4F5] bg-white px-4 py-1.5 lg:hidden"
       >
         {[
           ...PRIMARY_LINKS,
@@ -372,10 +353,10 @@ export function Navbar({
               type="button"
               onClick={() => onSelectTab(key)}
               className={
-                'shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold transition ' +
+                'shrink-0 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-bold transition-colors ' +
                 (active
-                  ? 'bg-[#FFF0F6] text-[#A50064] ring-1 ring-[#F2A8D0]'
-                  : 'text-[#494B50] hover:bg-[#F5F5F7]')
+                  ? 'bg-[#FEF1F9] text-[#EB2F96]'
+                  : 'text-[#574D53] hover:bg-[#F5F4F5]')
               }
             >
               {short}

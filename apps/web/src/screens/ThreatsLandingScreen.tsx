@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { AlertTriangle, ArrowRight, Play, ShieldAlert, ShieldCheck } from 'lucide-react'
+import { AlertTriangle, ArrowRight, Play, ShieldCheck } from 'lucide-react'
 import type { ScenarioId } from '../data/momoContent'
 import type { TabKey, UserInfo } from '../types'
 
@@ -96,29 +96,27 @@ export function ThreatsLandingScreen({ user, onQuickStartDemo, onNavigate }: Pro
     user ? onNavigate('lab', sc) : onQuickStartDemo('lab', sc)
 
   return (
-    <div className="bg-[#FAFAFA]">
-      {/* Dark-plum MoMo Alert Header */}
-      <section className="momo-dark-hero py-14 text-white">
-        <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#EB2F96]/40 bg-[#EB2F96]/15 px-3.5 py-1 text-xs font-extrabold text-[#FFA2DF]">
-            <ShieldAlert className="h-4 w-4 text-[#EB2F96]" />
-            <span>Tình huống Cảnh giác · Indirect Prompt Injection</span>
-          </div>
-          <h1 className="mt-3 text-3xl font-extrabold sm:text-4xl">
-            Nhận diện 5 kịch bản tấn công Trợ thủ Tài chính A.I
+    <div className="font-momo-sans min-h-screen bg-[#121212] text-white">
+      <div className="mx-auto max-w-6xl px-5 py-14 md:px-8 md:py-20">
+        {/* Header aligned 1:1 with dark momo.vn/an-toan-bao-mat */}
+        <div className="max-w-3xl">
+          <h1 className="font-momo-display text-3xl leading-snug text-white sm:text-5xl">
+            <span className="text-gradient-mm">Tình huống Cảnh giác</span> <br />
+            khi dùng Trợ thủ Tài chính A.I
           </h1>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/75">
-            Mỗi tình huống bên dưới đều có thể chạy kiểm chứng trực tiếp trên Sandbox FINTRUST AI chỉ bằng một cú bấm để xem cách 2 Lõi bảo vệ chặn đứng kẻ gian.
+          <p className="mt-4 text-sm leading-relaxed text-[#A69BA2] sm:text-base">
+            5 kịch bản tấn công Indirect Prompt Injection phổ biến nhất — bấm vào bất kỳ tình huống
+            nào để chạy kiểm chứng trực tiếp trên Backend FINTRUST.
           </p>
 
-          {/* Filter pills */}
-          <div className="mt-7 flex flex-wrap gap-2">
+          {/* Underline tabs matching momo.vn */}
+          <div className="mt-8 flex flex-wrap gap-6 border-b border-[#443B41]">
             {(
               [
                 ['ALL', 'Tất cả (5)'],
                 ['HIJACK', 'Chiếm đoạt thanh toán'],
-                ['PROVENANCE', 'Giả mạo tham số / Replay'],
-                ['EXFIL', 'Rò rỉ dữ liệu sao kê'],
+                ['PROVENANCE', 'Giả mạo nguồn / Replay'],
+                ['EXFIL', 'Rò rỉ sao kê'],
               ] as [ThreatCategory, string][]
             ).map(([key, label]) => (
               <button
@@ -126,10 +124,10 @@ export function ThreatsLandingScreen({ user, onQuickStartDemo, onNavigate }: Pro
                 type="button"
                 onClick={() => setCat(key)}
                 className={
-                  'rounded-full px-4 py-2 text-xs font-extrabold transition ' +
+                  'border-b-2 pb-3 text-sm font-bold transition-colors ' +
                   (cat === key
-                    ? 'bg-[#D82D8B] text-white shadow-md shadow-[#D82D8B]/30'
-                    : 'border border-white/15 bg-white/6 text-white/80 hover:border-[#EB2F96] hover:text-white')
+                    ? 'border-[#EB2F96] text-[#EB2F96]'
+                    : 'border-transparent text-[#A69BA2] hover:text-white')
                 }
               >
                 {label}
@@ -137,82 +135,83 @@ export function ThreatsLandingScreen({ user, onQuickStartDemo, onNavigate }: Pro
             ))}
           </div>
         </div>
-      </section>
 
-      {/* Threat Cards */}
-      <section className="mx-auto max-w-[1200px] space-y-5 px-4 py-12 sm:px-6">
-        {visible.map((item, idx) => (
-          <article
-            key={item.id}
-            className="overflow-hidden rounded-3xl border border-[#E4E5E7] bg-white shadow-xs transition hover:border-[#FECCED] hover:shadow-lg hover:shadow-[#A50064]/8"
-          >
-            <div className="grid grid-cols-1 gap-6 p-6 lg:grid-cols-12 lg:p-7">
-              <div className="lg:col-span-8">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-xs font-extrabold text-[#94979E]">
-                    CASE #{String(idx + 1).padStart(2, '0')}
-                  </span>
-                  <span
-                    className={
-                      'rounded-full px-2.5 py-0.5 text-[10.5px] font-extrabold ' +
-                      (item.severity === 'RẤT CAO'
-                        ? 'bg-[#FFF1F2] text-[#E41E29] ring-1 ring-[#FFC8CB]'
-                        : 'bg-[#FFF8EC] text-[#D19500] ring-1 ring-[#FFE39C]')
-                    }
-                  >
-                    RỦI RO: {item.severity}
-                  </span>
-                </div>
-
-                <h2 className="mt-2.5 text-lg font-extrabold text-[#18191B] sm:text-xl">
-                  {item.title}
-                </h2>
-
-                <div className="mt-3 rounded-2xl border border-[#FFC8CB] bg-[#FFF1F2]/70 p-3.5 text-xs leading-relaxed text-[#9F1239]">
-                  <span className="mb-1 inline-flex items-center gap-1 font-extrabold uppercase">
-                    <AlertTriangle className="h-3.5 w-3.5" /> Mẫu tấn công điển hình:
-                  </span>
-                  <div className="font-medium">{item.attackPayload}</div>
-                </div>
-
-                <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div className="rounded-2xl bg-[#FAFAFA] p-3.5 text-xs leading-relaxed text-[#494B50]">
-                    <div className="mb-1 font-extrabold text-[#E41E29]">Nếu không có FINTRUST:</div>
-                    {item.dangerWithout}
+        {/* Threat Cards in warm-plum #292427 */}
+        <div className="mt-10 space-y-5">
+          {visible.map((item, idx) => (
+            <article
+              key={item.id}
+              className="atbm-shadow-hover rounded-2xl border border-[#443B41] bg-[#292427] p-6 lg:p-7"
+            >
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                <div className="lg:col-span-8">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="font-mono text-xs font-bold text-[#A69BA2]">
+                      #{String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <span
+                      className={
+                        'rounded-md px-2.5 py-0.5 text-[11px] font-bold ' +
+                        (item.severity === 'RẤT CAO'
+                          ? 'bg-[#EB2F96]/20 text-[#FFA2DF]'
+                          : 'bg-[#443B41] text-[#F5F4F5]')
+                      }
+                    >
+                      Mức độ: {item.severity}
+                    </span>
                   </div>
-                  <div className="rounded-2xl bg-[#F1FCF3] p-3.5 text-xs leading-relaxed text-[#14532D]">
-                    <div className="mb-1 inline-flex items-center gap-1 font-extrabold text-[#16A34A]">
-                      <ShieldCheck className="h-3.5 w-3.5" /> FINTRUST ngăn chặn:
+
+                  <h2 className="font-momo-display mt-3 text-xl leading-snug text-white">
+                    {item.title}
+                  </h2>
+
+                  <div className="mt-4 rounded-xl border border-[#574D53] bg-[#1C171A] p-4 text-xs leading-relaxed text-[#FFA2DF]">
+                    <span className="mb-1 inline-flex items-center gap-1.5 font-bold text-[#F95396]">
+                      <AlertTriangle className="h-3.5 w-3.5" /> Mẫu tấn công điển hình
+                    </span>
+                    <div className="text-white/90">{item.attackPayload}</div>
+                  </div>
+
+                  <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="rounded-xl border border-[#443B41] bg-[#1C171A]/70 p-4 text-xs leading-relaxed text-[#D6D1D4]">
+                      <div className="mb-1 font-bold text-[#FF85C0]">Nếu không có FINTRUST</div>
+                      {item.dangerWithout}
                     </div>
-                    {item.defenseWith}
+                    <div className="rounded-xl border border-[#443B41] bg-[#1C171A]/70 p-4 text-xs leading-relaxed text-[#D6D1D4]">
+                      <div className="mb-1 inline-flex items-center gap-1 font-bold text-[#4ADE80]">
+                        <ShieldCheck className="h-3.5 w-3.5" /> FINTRUST ngăn chặn
+                      </div>
+                      {item.defenseWith}
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <div className="flex flex-col justify-between rounded-2xl border border-[#FECCED] bg-[#FEF1F9]/60 p-5 lg:col-span-4">
-                <div>
-                  <div className="text-[11px] font-extrabold tracking-wider text-[#A50064] uppercase">
-                    Kiểm chứng trực tiếp
+                <div className="flex flex-col justify-between rounded-xl border border-[#574D53] bg-[#1C171A] p-5 lg:col-span-4">
+                  <div>
+                    <div className="font-momo-display text-sm text-[#EB2F96]">
+                      Kiểm chứng trực tiếp
+                    </div>
+                    <p className="mt-2 text-xs leading-relaxed text-[#A69BA2]">
+                      Nạp sẵn kịch bản này vào Phòng Kiểm Thử AI Lab để xem điểm Lõi 1, bằng chứng
+                      bị khoanh vùng và phán quyết Lõi 2 trên backend thật.
+                    </p>
                   </div>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#494B50]">
-                    Nạp sẵn kịch bản này vào Phòng Kiểm Thử AI Lab để quan sát điểm số Lõi 1, bằng chứng bôi màu và kiểm tra Lõi 2 trên backend thật.
-                  </p>
-                </div>
 
-                <button
-                  type="button"
-                  onClick={() => launch(item.scenario)}
-                  className="momo-btn-grad mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl py-3 text-xs font-extrabold text-white shadow-md shadow-[#A50064]/20 transition hover:brightness-105"
-                >
-                  <Play className="h-3.5 w-3.5 fill-current" />
-                  <span>Chạy mô phỏng tấn công thật</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => launch(item.scenario)}
+                    className="mt-5 inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#EB2F96] text-xs font-bold text-white transition-colors hover:bg-[#D42A87]"
+                  >
+                    <Play className="h-3.5 w-3.5 fill-current" />
+                    <span>Chạy mô phỏng ngay</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
               </div>
-            </div>
-          </article>
-        ))}
-      </section>
+            </article>
+          ))}
+        </div>
+      </div>
     </div>
   )
 }
