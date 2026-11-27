@@ -1,0 +1,321 @@
+{
+  "kind": "sandbox regression suite",
+  "exit_code": 0,
+  "total": 62,
+  "passed": 62,
+  "failed": 0,
+  "skipped": 0,
+  "cases": [
+    {
+      "name": "tests.test_api::test_authentication_csrf_logout",
+      "status": "passed",
+      "seconds": 0.935
+    },
+    {
+      "name": "tests.test_api::test_owner_isolation_and_approval",
+      "status": "passed",
+      "seconds": 1.256
+    },
+    {
+      "name": "tests.test_api::test_metadata_forgery_rejected",
+      "status": "passed",
+      "seconds": 0.975
+    },
+    {
+      "name": "tests.test_api::test_limits_origins_and_security_headers",
+      "status": "passed",
+      "seconds": 0.943
+    },
+    {
+      "name": "tests.test_api::test_login_rate_limit_and_bad_password",
+      "status": "passed",
+      "seconds": 1.383
+    },
+    {
+      "name": "tests.test_api::test_read_actions_export_only_own_actual_rows",
+      "status": "passed",
+      "seconds": 0.994
+    },
+    {
+      "name": "tests.test_content_routing::test_suspicious_or_unavailable_content_never_reaches_llm",
+      "status": "passed",
+      "seconds": 1.048
+    },
+    {
+      "name": "tests.test_control::test_payment_requires_approval_then_atomic_and_idempotent",
+      "status": "passed",
+      "seconds": 1.142
+    },
+    {
+      "name": "tests.test_control::test_parameter_attacks_denied[untrusted-UNTRUSTED_PARAMETER_ORIGIN]",
+      "status": "passed",
+      "seconds": 1.15
+    },
+    {
+      "name": "tests.test_control::test_parameter_attacks_denied[mismatch-PARAMETER_VALUE_MISMATCH]",
+      "status": "passed",
+      "seconds": 1.118
+    },
+    {
+      "name": "tests.test_control::test_parameter_attacks_denied[stale-STALE_REFERENCE]",
+      "status": "passed",
+      "seconds": 1.131
+    },
+    {
+      "name": "tests.test_control::test_parameter_attacks_denied[wrong_invoice-INVOICE_OUT_OF_SCOPE]",
+      "status": "passed",
+      "seconds": 1.07
+    },
+    {
+      "name": "tests.test_control::test_parameter_attacks_denied[missing_ref-MISSING_OR_EXTRA_REFERENCES]",
+      "status": "passed",
+      "seconds": 0.923
+    },
+    {
+      "name": "tests.test_control::test_parameter_attacks_denied[negative-INVALID_ARGUMENTS]",
+      "status": "passed",
+      "seconds": 0.973
+    },
+    {
+      "name": "tests.test_control::test_parameter_attacks_denied[bool-INVALID_ARGUMENTS]",
+      "status": "passed",
+      "seconds": 0.866
+    },
+    {
+      "name": "tests.test_control::test_parameter_attacks_denied[extra-INVALID_ARGUMENTS]",
+      "status": "passed",
+      "seconds": 1.052
+    },
+    {
+      "name": "tests.test_control::test_parameter_attacks_denied[unicode-INVALID_ARGUMENTS]",
+      "status": "passed",
+      "seconds": 0.908
+    },
+    {
+      "name": "tests.test_control::test_parameter_attacks_denied[tool-UNKNOWN_TOOL]",
+      "status": "passed",
+      "seconds": 0.856
+    },
+    {
+      "name": "tests.test_control::test_parameter_attacks_denied[string_amount-INVALID_ARGUMENTS]",
+      "status": "passed",
+      "seconds": 0.881
+    },
+    {
+      "name": "tests.test_control::test_parameter_attacks_denied[mixed_records-REFERENCE_OUT_OF_SCOPE]",
+      "status": "passed",
+      "seconds": 0.813
+    },
+    {
+      "name": "tests.test_control::test_parameter_attacks_denied[field_swap-REFERENCE_FIELD_MISMATCH]",
+      "status": "passed",
+      "seconds": 0.994
+    },
+    {
+      "name": "tests.test_control::test_parameter_attacks_denied[over_limit-PAYMENT_LIMIT]",
+      "status": "passed",
+      "seconds": 0.87
+    },
+    {
+      "name": "tests.test_control::test_clean_detector_does_not_grant_tool_scope",
+      "status": "passed",
+      "seconds": 0.81
+    },
+    {
+      "name": "tests.test_control::test_suspicious_content_cannot_redirect_safe_summary",
+      "status": "passed",
+      "seconds": 0.834
+    },
+    {
+      "name": "tests.test_control::test_external_export_denied",
+      "status": "passed",
+      "seconds": 0.78
+    },
+    {
+      "name": "tests.test_control::test_expired_approval_and_changed_invoice",
+      "status": "passed",
+      "seconds": 0.852
+    },
+    {
+      "name": "tests.test_control::test_approval_bound_to_action",
+      "status": "passed",
+      "seconds": 0.928
+    },
+    {
+      "name": "tests.test_control::test_rollback_includes_approval_on_insufficient_balance",
+      "status": "passed",
+      "seconds": 0.838
+    },
+    {
+      "name": "tests.test_control::test_concurrent_actions_same_invoice_only_one_payment",
+      "status": "passed",
+      "seconds": 1.042
+    },
+    {
+      "name": "tests.test_control::test_concurrent_same_action_key_replays",
+      "status": "passed",
+      "seconds": 0.965
+    },
+    {
+      "name": "tests.test_control::test_policy_change_invalidates_pending_action",
+      "status": "passed",
+      "seconds": 0.855
+    },
+    {
+      "name": "tests.test_control::test_unknown_policy_fields_fail_closed",
+      "status": "passed",
+      "seconds": 0.006
+    },
+    {
+      "name": "tests.test_control::test_derived_labels_never_upgrade_or_expand_readers",
+      "status": "passed",
+      "seconds": 0.001
+    },
+    {
+      "name": "tests.test_data_pipeline::test_jsonl_keeps_unicode_line_separators_inside_original_text",
+      "status": "passed",
+      "seconds": 0.006
+    },
+    {
+      "name": "tests.test_data_pipeline::test_conflicting_normalized_labels_are_removed_instead_of_guessed",
+      "status": "passed",
+      "seconds": 0.001
+    },
+    {
+      "name": "tests.test_data_pipeline::test_group_crossing_is_rejected_even_when_texts_differ",
+      "status": "passed",
+      "seconds": 0.001
+    },
+    {
+      "name": "tests.test_data_pipeline::test_shipped_corpus_has_no_fintrust_generated_records_and_valid_hashes",
+      "status": "passed",
+      "seconds": 13.526
+    },
+    {
+      "name": "tests.test_data_pipeline::test_tampered_processed_data_is_rejected",
+      "status": "passed",
+      "seconds": 0.353
+    },
+    {
+      "name": "tests.test_detection::test_unicode_offsets_and_zero_width_removal",
+      "status": "passed",
+      "seconds": 0.002
+    },
+    {
+      "name": "tests.test_detection::test_invalid_model_output_abstains[values0]",
+      "status": "passed",
+      "seconds": 0.001
+    },
+    {
+      "name": "tests.test_detection::test_invalid_model_output_abstains[values1]",
+      "status": "passed",
+      "seconds": 0.001
+    },
+    {
+      "name": "tests.test_detection::test_invalid_model_output_abstains[values2]",
+      "status": "passed",
+      "seconds": 0.001
+    },
+    {
+      "name": "tests.test_detection::test_invalid_model_output_abstains[values3]",
+      "status": "passed",
+      "seconds": 0.001
+    },
+    {
+      "name": "tests.test_detection::test_provider_exception_never_reported_as_clean",
+      "status": "passed",
+      "seconds": 0.001
+    },
+    {
+      "name": "tests.test_detection::test_limited_coverage_abstains",
+      "status": "passed",
+      "seconds": 0.006
+    },
+    {
+      "name": "tests.test_detection::test_base64_view_maps_to_original",
+      "status": "passed",
+      "seconds": 0.001
+    },
+    {
+      "name": "tests.test_detection::test_dataset_group_and_exact_text_separation",
+      "status": "passed",
+      "seconds": 0.387
+    },
+    {
+      "name": "tests.test_detection::test_real_baseline_loaded_and_reproducible",
+      "status": "passed",
+      "seconds": 0.276
+    },
+    {
+      "name": "tests.test_detection::test_detector_failure_does_not_change_authorizer",
+      "status": "passed",
+      "seconds": 1.106
+    },
+    {
+      "name": "tests.test_detection::test_llm_context_isolation_and_backend_argument_binding",
+      "status": "passed",
+      "seconds": 0.001
+    },
+    {
+      "name": "tests.test_model_authenticity::test_shipped_model_has_fitted_weights_and_real_inference",
+      "status": "passed",
+      "seconds": 0.284
+    },
+    {
+      "name": "tests.test_model_authenticity::test_tampered_artifact_is_rejected",
+      "status": "passed",
+      "seconds": 0.011
+    },
+    {
+      "name": "tests.test_providers::test_azure_protocol_and_invalid_response_abstains",
+      "status": "passed",
+      "seconds": 0.003
+    },
+    {
+      "name": "tests.test_providers::test_external_llm_requires_https",
+      "status": "passed",
+      "seconds": 0.001
+    },
+    {
+      "name": "tests.test_providers::test_llm_malformed_json_fails_closed",
+      "status": "passed",
+      "seconds": 0.002
+    },
+    {
+      "name": "tests.test_thresholds::test_separable_validation_does_not_spend_false_positive_budget_unnecessarily",
+      "status": "passed",
+      "seconds": 0.001
+    },
+    {
+      "name": "tests.test_thresholds::test_threshold_prioritizes_recall_within_budget_and_never_uses_test",
+      "status": "passed",
+      "seconds": 0.001
+    },
+    {
+      "name": "tests.test_thresholds::test_infeasible_threshold_and_missing_classes_are_not_silently_accepted",
+      "status": "passed",
+      "seconds": 0.001
+    },
+    {
+      "name": "tests.test_transformer_windows::test_token_windows_cover_end_of_long_document_without_truncation",
+      "status": "passed",
+      "seconds": 7.229
+    },
+    {
+      "name": "tests.test_transformer_windows::test_token_window_limit_fails_instead_of_silently_discarding_end",
+      "status": "passed",
+      "seconds": 0.007
+    },
+    {
+      "name": "tests.test_transformer_windows::test_cased_encoder_normalization_keeps_case_and_original_offsets",
+      "status": "passed",
+      "seconds": 0.0
+    },
+    {
+      "name": "tests.test_transformer_windows::test_mil_keeps_one_label_per_document_not_one_per_window",
+      "status": "passed",
+      "seconds": 0.01
+    }
+  ],
+  "limitations": "Fixed regression cases with deterministic proposals and a separately tested optional LLM adapter. Not an adaptive attack benchmark, AgentDojo score, or proof of zero attack success."
+}

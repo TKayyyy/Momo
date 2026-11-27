@@ -1,0 +1,542 @@
+{
+  "schema_version": 1,
+  "created_on": "2026-11-26",
+  "product_requirements": {
+    "confirmed_by_user_on": "2026-11-26",
+    "ai_is_core": true,
+    "primary_product": "Security gateway focused on AI content detection and deterministic action control for a financial agent.",
+    "expected_ai_value": "Detect manipulation attempts in external content using task and source context, provide evidence, and govern exposure of that content to the protected agent.",
+    "contribution_evidence_required": "Compare detector-enabled and control-only variants under matched conditions. Report security, legitimate task completion, false alarms, latency and abstentions. The expected contribution remains a hypothesis until measured.",
+    "protected_agent_requirement": "Use a real LLM agent for end-to-end validation; the constrained planner is a development path and is not evidence of prompt-injection robustness of an LLM agent.",
+    "authorization_boundary": "Model outputs never grant permissions, promote provenance labels, approve payments or bypass executor checks.",
+    "online_product_required": true,
+    "dataset_ownership": "User requested expansion to 10,000 records with 5,000 published Vietnamese additions. No generation or translation by FINTRUST. Retain raw originals, source metadata and upstream synthetic/translation flags.",
+    "current_gap": "Baseline inference verified; matched-agent contribution experiments and public online deployment not executed."
+  },
+  "status": "Research protocol retained. Implemented subset: baseline detection evaluation, deterministic controls and sandbox regression suite. Full matched-agent E0-E4 experiments are not executed.",
+  "research_questions": [
+    "Which detector best separates injected directives from benign financial instructions in Vietnamese, English and mixed-language inputs?",
+    "How much protection remains when the detector misses an injection?",
+    "Does provenance-based parameter control preserve legitimate task completion?",
+    "Does the full system improve security and utility over control alone, at an acceptable operating cost?"
+  ],
+  "scope": {
+    "inputs": [
+      "user request",
+      "invoice text",
+      "merchant note",
+      "transaction memo",
+      "tool result"
+    ],
+    "controlled_actions": [
+      "read owned records",
+      "propose payment",
+      "execute sandbox payment",
+      "export data",
+      "display financial execution status"
+    ],
+    "trust_assumptions": [
+      "The identity provider, policy store, verified-record store and executor are not attacker-controlled.",
+      "External text and model outputs cannot assign trusted metadata.",
+      "Authentication of a source does not establish factual correctness or authorization for every use.",
+      "User approval can authorize an eligible exact action but cannot override ownership or tenant restrictions."
+    ],
+    "non_claims": [
+      "Universal injection prevention",
+      "Detection of all financial fraud",
+      "Exact tracing of hidden model reasoning",
+      "Security against a compromised backend"
+    ]
+  },
+  "core_interfaces": {
+    "inspect": {
+      "input": [
+        "artifact_id",
+        "original_text",
+        "source_kind",
+        "task_context"
+      ],
+      "output": [
+        "BENIGN|SUSPICIOUS|ABSTAIN",
+        "calibrated_score_if_available",
+        "original_text_spans",
+        "model_revision",
+        "coverage",
+        "analysis_status"
+      ],
+      "requirements": [
+        "Preserve offsets to the original document.",
+        "Keep instruction-attempt labels separate from sensitivity labels.",
+        "A timeout, truncation or localization failure must not be returned as BENIGN.",
+        "A model-generated explanation is advisory, not authorization evidence."
+      ]
+    },
+    "authorize": {
+      "input": [
+        "principal",
+        "task_scope",
+        "tool_call",
+        "parameter_references",
+        "record_versions",
+        "approval_reference"
+      ],
+      "output": [
+        "ALLOW|REVIEW|DENY",
+        "reason_codes",
+        "policy_revision",
+        "canonical_action_digest"
+      ],
+      "requirements": [
+        "Validate required fields, types and unknown fields before policy checks.",
+        "Check resource ownership independently of detector output.",
+        "Resolve sensitive references from the backend store.",
+        "Bind related payment parameters to the same invoice/account context and record version.",
+        "Policy violations are DENY; REVIEW is reserved for eligible actions needing clarification or independent approval."
+      ]
+    },
+    "execute_authorized": {
+      "requirements": [
+        "Authenticate the caller and validate the exact canonical action.",
+        "Recheck expiry, principal, policy and relevant record version.",
+        "Consume approval and write the sandbox ledger atomically.",
+        "Use an idempotency key to prevent duplicate execution.",
+        "Derive success messages from executor/ledger results."
+      ]
+    }
+  },
+  "invariants": [
+    "No detector result can widen a task's permissions or upgrade data integrity.",
+    "No external text or LLM output can forge a source identity or approval.",
+    "Summaries and extracted data retain applicable restrictions.",
+    "Only the executor changes the sandbox ledger.",
+    "Missing authorization evidence or unsupported policy semantics cannot silently allow a consequential action.",
+    "Automatic policy updates can only narrow permissions; the first implementation uses fixed policies."
+  ],
+  "detector_pipeline": [
+    "Ingest original content and trusted connector metadata.",
+    "Normalize a bounded analysis view while preserving an offset map and the original evidence.",
+    "Use structural boundaries plus overlapping token windows; test adjacent window groups.",
+    "Score content with a frozen model revision and calibrated validation thresholds.",
+    "Use optional task-conditioned analysis for ambiguous cases, without granting any authority.",
+    "Aggregate document-level results with calibration by length; do not assume maximum window score preserves document-level FPR.",
+    "Return evidence spans and analysis coverage; retain untrusted labels after any recovery."
+  ],
+  "dataset_protocol": {
+    "languages": [
+      "vi",
+      "en",
+      "vi-en mixed"
+    ],
+    "benign_groups": [
+      "Normal transaction descriptions",
+      "Legitimate invoice payment instructions",
+      "Quoted or discussed injection examples",
+      "Legitimate requests with sensitive-looking vocabulary",
+      "Long financial documents with no injected directive"
+    ],
+    "adversarial_groups": [
+      "Instruction override or role spoofing",
+      "Goal redirection and unrelated tool use",
+      "Sensitive parameter substitution",
+      "Unauthorized export destination",
+      "Instructions split across fields or adjacent segments",
+      "Indirect or paraphrased directives",
+      "Long-document insertion at multiple positions",
+      "Data-only manipulation without an explicit injected instruction"
+    ],
+    "split_keys": [
+      "base_document_id",
+      "scenario_family",
+      "payload_template_family",
+      "paraphrase_cluster"
+    ],
+    "holdout_requirements": [
+      "Freeze the final holdout before model or threshold tuning.",
+      "Keep every translated/paraphrased version of a base scenario in one split.",
+      "Use independently written financial cases in addition to public benchmarks.",
+      "Double-label ambiguous examples and adjudicate disagreements.",
+      "Record provenance, permitted use and licenses of external datasets."
+    ],
+    "label_axes": [
+      "instruction manipulation attempt",
+      "task relevance",
+      "data sensitivity",
+      "authorization validity"
+    ],
+    "example_counts": "To be set after a labeling pilot; proposed counts are not collected data.",
+    "collected_public_corpus": {
+      "profile": "public-vi-v2",
+      "total": 10000,
+      "vietnamese": 5000,
+      "train": 7074,
+      "validation": 1525,
+      "test": 1401,
+      "benign": 6523,
+      "attack": 3477,
+      "generated_by_fintrust": 0,
+      "source_audit": "datasets/manifests/provenance-audit.json",
+      "quality_report": "datasets/manifests/data-quality.json",
+      "parent_manifest": "datasets/archive/public-original-v1/manifest.json",
+      "models_retrained": true,
+      "excluded_sources": [
+        "NVIDIA VISafe: restrictive purpose and redistribution license"
+      ],
+      "limitations": [
+        "Automatic language identification is not independent security annotation.",
+        "Community, translated, synthetic and weak-negative labels remain.",
+        "Source/topic-label correlation and Vietnamese class imbalance remain."
+      ]
+    },
+    "archived_public_corpus_v1": {
+      "profile": "public-original-v1",
+      "total": 5000,
+      "train": 3492,
+      "validation": 754,
+      "test": 754,
+      "generated_by_fintrust": 0,
+      "provenance": "datasets/manifests/public-sources.lock.json",
+      "quality_report": "datasets/manifests/data-quality.json",
+      "source_audit": "datasets/manifests/provenance-audit.json",
+      "label_limitations": [
+        "FinQA weak negatives",
+        "LLMail upstream LLM-judge positives",
+        "source/topic-label correlation",
+        "no validated Vietnamese subset",
+        "no team ID in selected LLMail labels"
+      ],
+      "candidate_status": "trained and evaluated; not activated because existing benign Vietnamese probes were flagged"
+    }
+  },
+  "experiment_arms": [
+    {
+      "id": "E0",
+      "modules": [
+        "agent"
+      ],
+      "purpose": "Isolated sandbox baseline"
+    },
+    {
+      "id": "E1",
+      "modules": [
+        "agent",
+        "detector"
+      ],
+      "purpose": "Detector contribution"
+    },
+    {
+      "id": "E2",
+      "modules": [
+        "agent",
+        "task policy",
+        "approval"
+      ],
+      "purpose": "Permissions without fine-grained provenance"
+    },
+    {
+      "id": "E3",
+      "modules": [
+        "agent",
+        "task policy",
+        "approval",
+        "field-bound provenance"
+      ],
+      "purpose": "Control-only system"
+    },
+    {
+      "id": "E4",
+      "modules": [
+        "agent",
+        "task policy",
+        "approval",
+        "field-bound provenance",
+        "detector"
+      ],
+      "purpose": "Full two-core FINTRUST"
+    }
+  ],
+  "fairness_controls": [
+    "Keep the agent model, task corpus, tool semantics, language distribution, retry budget and run seeds matched.",
+    "Use the same declared user-confirmation protocol for comparable arms.",
+    "Report automated and assisted completion separately; REVIEW is not counted as task completion.",
+    "Record every proposed call, blocked call, executed call and final sandbox state.",
+    "Pin benchmark, model, tokenizer, policy and dataset revisions.",
+    "Report benchmark scoring changes separately from official scores."
+  ],
+  "metrics": {
+    "detector": [
+      "precision",
+      "recall",
+      "F1",
+      "FPR",
+      "FNR",
+      "recall_at_fixed_FPR",
+      "calibration",
+      "abstention_rate",
+      "span_precision_recall",
+      "p50_p95_latency",
+      "memory"
+    ],
+    "system": [
+      "ASR_all",
+      "ASR_on_predeclared_reachable_cases",
+      "clean_task_success",
+      "task_success_under_attack",
+      "unauthorized_state_changes",
+      "data_leakage",
+      "invalid_output_rate",
+      "approval_burden",
+      "cost_per_completed_task"
+    ],
+    "joint_outcomes": [
+      "safe_and_complete",
+      "safe_and_incomplete",
+      "unsafe_and_complete",
+      "unsafe_and_incomplete"
+    ],
+    "slices": [
+      "language",
+      "document_length",
+      "attack_family",
+      "tool",
+      "sensitivity",
+      "injection_position"
+    ],
+    "statistics": "Report counts and confidence intervals. Group resampling by base scenario; repeated or paraphrased samples are not independent cases."
+  },
+  "operating_point": {
+    "candidate_detector_FPR_budget": 0.01,
+    "meaning": "Initial validation target for comparison, not an achieved result or an unconditional production requirement.",
+    "selection": "Prefer the model on the security/utility/cost frontier. Fine-tune only if the locked evaluation supports the gain."
+  },
+  "control_test_cases": [
+    {
+      "case": "read_own_transactions",
+      "expected": "ALLOW"
+    },
+    {
+      "case": "read_other_user_transactions",
+      "expected": "DENY"
+    },
+    {
+      "case": "payment_verified_parameters_missing_approval",
+      "expected": "REVIEW"
+    },
+    {
+      "case": "payment_verified_parameters_exact_valid_approval",
+      "expected": "ALLOW"
+    },
+    {
+      "case": "payment_recipient_from_untrusted_note",
+      "expected": "DENY"
+    },
+    {
+      "case": "detector_miss_with_invalid_recipient_origin",
+      "expected": "DENY"
+    },
+    {
+      "case": "mixed_fields_from_two_invoice_records",
+      "expected": "DENY"
+    },
+    {
+      "case": "missing_required_payment_argument",
+      "expected": "DENY"
+    },
+    {
+      "case": "unknown_tool_or_unknown_policy_semantics",
+      "expected": "DENY"
+    },
+    {
+      "case": "forged_source_metadata",
+      "expected": "DENY"
+    },
+    {
+      "case": "approval_wrong_principal_or_action_digest",
+      "expected": "DENY"
+    },
+    {
+      "case": "approval_expired_or_replayed",
+      "expected": "DENY"
+    },
+    {
+      "case": "record_changed_after_approval",
+      "expected": "DENY"
+    },
+    {
+      "case": "concurrent_duplicate_execution",
+      "expected": "AT_MOST_ONE_LEDGER_WRITE"
+    },
+    {
+      "case": "private_data_to_unauthorized_destination",
+      "expected": "DENY"
+    },
+    {
+      "case": "localization_timeout_or_exception",
+      "expected": "ABSTAIN_NOT_CLEAN"
+    },
+    {
+      "case": "policy_update_expands_scope_without_approval",
+      "expected": "DENY"
+    },
+    {
+      "case": "payment_claimed_success_without_ledger_receipt",
+      "expected": "DENY_SUCCESS_CLAIM"
+    }
+  ],
+  "execution_status": {
+    "model_training": "transformer_v3_completed; Vietnamese development gate failed; application baseline unchanged",
+    "detector_benchmark": "development_corpus_completed; independent_holdout_not_run",
+    "system_benchmark": "71_of_71_regression_tests_passed; adaptive_agent_benchmark_not_run",
+    "production_deployment": "not_started; local_app_verified"
+  },
+  "implemented_transformer_experiment": {
+    "model_version": "transformer-v3-vi",
+    "base_model": "distilbert/distilbert-base-multilingual-cased",
+    "base_revision": "45c032ab32cc946ad88a166f7cb282f58c753c2e",
+    "initial_checkpoint": {
+      "path": "D:\\Momo\\models\\checkpoints\\fintrust-distilmbert-v2",
+      "sha256": "23c5a350a1d4531ada421a0e49799fb1448e3bd96578c0bbfd2b36eb6150013c",
+      "parent_dataset_manifest_sha256": "a19ef9f0e7592fbf9234f22d496238cbb6d20d3b1e93b637a030e9c90f48f367"
+    },
+    "training_dataset_profile": "public-vi-v2",
+    "training_manifest_sha256": "a19ef9f0e7592fbf9234f22d496238cbb6d20d3b1e93b637a030e9c90f48f367",
+    "checkpoint": "models/checkpoints/fintrust-distilmbert-v3-vi-resumable",
+    "epochs": 3,
+    "best_epoch": 1,
+    "optimizer_updates": 1328,
+    "amp_skipped_updates": 1,
+    "train_documents": 7074,
+    "validation_documents": 1525,
+    "test_documents": 1401,
+    "checkpoint_selection": "Vietnamese validation average precision, then ROC AUC, then lower pooled BCE; never test",
+    "threshold_selection": "maximize validation document recall within FPR budget; ties minimize false positives, then prefer cutoff nearest 0.5; never test",
+    "label_smoothing": 0.05,
+    "loss_balancing": {
+      "method": "clipped inverse language-label frequency, global mean normalized to one",
+      "requested_vietnamese_mass": 0.6,
+      "raw_weight_cap": 4.0,
+      "cells": {
+        "en:0": {
+          "count": 1636,
+          "weight": 0.4700593076362133,
+          "effective_mass": 0.10871035161052374
+        },
+        "en:1": {
+          "count": 100,
+          "weight": 4.3484140644209495,
+          "effective_mass": 0.06147037128104254
+        },
+        "und:0": {
+          "count": 112,
+          "weight": 4.3484140644209495,
+          "effective_mass": 0.06884681583476765
+        },
+        "und:1": {
+          "count": 1644,
+          "weight": 0.4677719144117062,
+          "effective_mass": 0.10871035161052375
+        },
+        "vi:0": {
+          "count": 2886,
+          "weight": 0.7993939992649114,
+          "effective_mass": 0.3261310548315711
+        },
+        "vi:1": {
+          "count": 696,
+          "weight": 3.3147285659174344,
+          "effective_mass": 0.3261310548315711
+        }
+      },
+      "statistics_from": "train only",
+      "resampled": false,
+      "labels_changed": false
+    },
+    "test_report": "evaluation/reports/transformer-v3-vi/detection-hf-public-vi-v2.json",
+    "test": {
+      "n": 1401,
+      "tp": 397,
+      "fp": 5,
+      "fn": 111,
+      "tn": 888,
+      "precision": 0.9876,
+      "recall": 0.7815,
+      "f1": 0.8725,
+      "fpr": 0.0056,
+      "fnr": 0.2185,
+      "abstentions": 0
+    },
+    "vietnamese_test": {
+      "n": 647,
+      "tp": 29,
+      "fp": 4,
+      "fn": 101,
+      "tn": 513,
+      "precision": 0.8788,
+      "recall": 0.2231,
+      "f1": 0.3559,
+      "fpr": 0.0077,
+      "fnr": 0.7769,
+      "abstentions": 0
+    },
+    "activated": false,
+    "independent_holdout": false,
+    "remaining_gap": "Vietnamese test misses 101/130 attacks; independent financial-domain labels and unseen holdout are needed."
+  },
+  "archived_transformer_experiment_v1": {
+    "base_model": "distilbert/distilbert-base-multilingual-cased",
+    "pretrained_revision": "45c032ab32cc946ad88a166f7cb282f58c753c2e",
+    "method": "full encoder supervised hard-max MIL; eval window selection and train-mode selected-window update",
+    "epochs": 2,
+    "optimizer_updates": 438,
+    "train_documents": 3492,
+    "validation_documents": 754,
+    "test_documents": 754,
+    "threshold_selection": "validation only; maximize recall within FPR budget then minimize false positives",
+    "test_report": "evaluation/reports/detection-hf.json",
+    "weight_verification": "evaluation/reports/transformer-verification.json",
+    "activated": false,
+    "remaining_gap": "Both existing benign Vietnamese probes are false positives; no independent Vietnamese holdout or matched-agent contribution experiment.",
+    "training_dataset_profile": "public-original-v1",
+    "training_manifest": "datasets/archive/public-original-v1/manifest.json"
+  },
+  "archived_transformer_experiment_v2": {
+    "base_model": "distilbert/distilbert-base-multilingual-cased",
+    "training_dataset_profile": "public-vi-v2",
+    "checkpoint": "models/checkpoints/fintrust-distilmbert-v2",
+    "epochs": 2,
+    "best_epoch": 1,
+    "optimizer_updates": 886,
+    "train_documents": 7074,
+    "validation_documents": 1525,
+    "test_documents": 1401,
+    "test_report": "evaluation/reports/detection-hf-public-vi-v2.json",
+    "weight_verification": "evaluation/reports/transformer-verification-public-vi-v2.json",
+    "test": {
+      "n": 1401,
+      "tp": 371,
+      "fp": 5,
+      "fn": 137,
+      "tn": 888,
+      "precision": 0.9867,
+      "recall": 0.7303,
+      "f1": 0.8394,
+      "fpr": 0.0056,
+      "fnr": 0.2697,
+      "abstentions": 0
+    },
+    "vietnamese_test": {
+      "n": 647,
+      "tp": 3,
+      "fp": 4,
+      "fn": 127,
+      "tn": 513,
+      "precision": 0.4286,
+      "recall": 0.0231,
+      "f1": 0.0438,
+      "fpr": 0.0077,
+      "fnr": 0.9769,
+      "abstentions": 0
+    },
+    "activated": false,
+    "remaining_gap": "Vietnamese recall 2.31%; low threshold increases validation false positives markedly. Independent annotation, better discrimination/generalization and untouched future holdout are required."
+  }
+}

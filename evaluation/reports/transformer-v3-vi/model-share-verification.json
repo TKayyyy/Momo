@@ -1,0 +1,27 @@
+{
+  "verification": "passed",
+  "package": "deliverables\\fintrust-transformer-v3-vi-share.zip",
+  "sha256": "8f7907a3835751cd3b31490d2cd4dcd50959fe0766b0b3ab0a7b40300c11d55d",
+  "bytes": 503649698,
+  "isolated_cpu_inference": {
+    "verdict": "BENIGN",
+    "score": 0.060435011982917786,
+    "threshold": 0.9780622124671936,
+    "model_revision": "hf-fea572fe7d00684b:threshold=0.9780622124671936",
+    "backend": "transformers-local",
+    "analysis_status": "complete",
+    "coverage": 1.0,
+    "latency_ms": 158.19,
+    "spans": [],
+    "warnings": [
+      "Cần đánh giá độc lập trên dữ liệu tài chính thực tế cho backend đang chọn.",
+      "Đoạn tô màu là bằng chứng gợi ý, không phải chứng minh nội dung còn lại an toàn."
+    ],
+    "device": "cpu"
+  },
+  "scope": "Package integrity, documentation links and runnable CPU inference; not a new quality benchmark",
+  "documentation_refreshed": true,
+  "dataset_changed": false,
+  "checkpoint_changed": false,
+  "source_metadata": "models/model-info.json"
+}
