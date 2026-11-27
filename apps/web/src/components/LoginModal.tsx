@@ -1,5 +1,6 @@
 import React from 'react'
-import { Lock, ShieldCheck, UserCheck, X } from 'lucide-react'
+import { Lock, UserCheck, X } from 'lucide-react'
+import { BrandLogo } from './BrandLogo'
 
 type Props = {
   open: boolean
@@ -45,16 +46,11 @@ export function LoginModal({
           >
             <X className="h-4 w-4" />
           </button>
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-xs">
-              <ShieldCheck className="h-5 w-5" />
-            </div>
+          <div className="space-y-2.5">
+            <BrandLogo variant="dark" size="sm" />
             <div>
-              <div className="text-[11px] font-bold tracking-wider text-white/80 uppercase">
-                MoMo TechDay 2026 · Sandbox
-              </div>
               <h2 id="login-modal-title" className="text-lg font-extrabold">
-                Đăng nhập ví trải nghiệm
+                Đăng nhập ví trải nghiệm Sandbox
               </h2>
             </div>
           </div>

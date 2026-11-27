@@ -2,6 +2,7 @@ import React from 'react'
 import { Award, Cloud, Lock, ShieldCheck } from 'lucide-react'
 import { COMPETITION } from '../data/momoContent'
 import type { MetaInfo, TabKey } from '../types'
+import { BrandLogo } from './BrandLogo'
 
 type Props = {
   meta: MetaInfo | null
@@ -11,19 +12,11 @@ type Props = {
 export function Footer({ meta, onSelectTab }: Props) {
   return (
     <footer className="mt-auto bg-[#242628] text-[#C9CBCF]">
-      <div className="mx-auto max-w-[1240px] px-4 py-12 sm:px-6">
+      <div className="mx-auto max-w-[1180px] px-4 py-12 sm:px-6">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
           {/* Column 1: Brand & Team */}
-          <div className="space-y-3">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#D42A87] to-[#A50064] text-white">
-                <ShieldCheck className="h-5 w-5" />
-              </div>
-              <div>
-                <div className="text-base font-extrabold text-white">FINTRUST AI</div>
-                <div className="text-[11px] text-[#FF9DBE]">Financial Agent Security Gateway</div>
-              </div>
-            </div>
+          <div className="space-y-3.5">
+            <BrandLogo variant="dark" size="sm" />
             <p className="text-xs leading-relaxed text-[#A8ABB2]">
               Sản phẩm dự thi <strong className="text-white">{COMPETITION.event}</strong> của{' '}
               <strong className="text-white">Đội {COMPETITION.teamName} ({COMPETITION.teamCode})</strong> —{' '}
