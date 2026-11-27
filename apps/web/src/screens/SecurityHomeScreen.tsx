@@ -149,20 +149,21 @@ export function SecurityHomeScreen({
 
   return (
     <div className="font-momo-sans min-h-screen bg-[#121212] text-white">
-      <div className="mx-auto w-full max-w-6xl px-5 md:px-8">
-        {/* ===================================================================
-            HERO — 1:1 momo.vn/an-toan-bao-mat (#121212, Momo Trust Display, 3D Shield)
-            =================================================================== */}
+      {/* ===================================================================
+          FULL-BLEED HERO — Always 1:1 momo.vn/an-toan-bao-mat (#121212 + 3D Shield)
+          in BOTH Light Mode and Dark Mode!
+          =================================================================== */}
+      <div className="keep-dark w-full border-b border-[#292427] bg-[#121212] text-white">
         <div
           id="hero-section"
-          className="atbm-h-screen relative flex flex-col items-center justify-center md:grid md:grid-cols-2 md:gap-6"
+          className="atbm-h-screen relative mx-auto flex w-full max-w-6xl flex-col items-center justify-center px-5 md:grid md:grid-cols-2 md:gap-6 md:px-8"
         >
           {/* Right on desktop: 3D glossy hot-pink glass shield */}
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7 }}
-            className="studio-3d-frame relative aspect-square w-full max-w-[430px] shrink-0 overflow-hidden md:order-2 md:mx-auto md:max-w-[500px]"
+            className="relative aspect-square w-full max-w-[430px] shrink-0 overflow-hidden md:order-2 md:mx-auto md:max-w-[500px]"
           >
             <img
               src={heroShieldImg}
@@ -218,6 +219,9 @@ export function SecurityHomeScreen({
             </div>
           </motion.div>
         </div>
+      </div>
+
+      <div className="mx-auto w-full max-w-6xl px-5 md:px-8">
 
         {/* ===================================================================
             SECTION 1 (#chinh-sach) — "Với FINTRUST, bạn luôn có quyền biết và kiểm soát"

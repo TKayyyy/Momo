@@ -17,10 +17,16 @@ import { Footer } from './components/Footer'
 import { LoginModal } from './components/LoginModal'
 import { Navbar } from './components/Navbar'
 import type { ScenarioId } from './data/momoContent'
+import { AboutTeamScreen } from './screens/AboutTeamScreen'
 import { AssistantLandingScreen } from './screens/AssistantLandingScreen'
+import { BlogScreen } from './screens/BlogScreen'
 import { EventsScreen } from './screens/EventsScreen'
+import { FaqScreen } from './screens/FaqScreen'
+import { FinanceHubScreen } from './screens/FinanceHubScreen'
 import { LabScreen } from './screens/LabScreen'
 import { ModelScreen } from './screens/ModelScreen'
+import { PolicyLegalScreen } from './screens/PolicyLegalScreen'
+import { ReportScamScreen } from './screens/ReportScamScreen'
 import { SecurityHomeScreen } from './screens/SecurityHomeScreen'
 import { ThreatsLandingScreen } from './screens/ThreatsLandingScreen'
 import { WalletScreen } from './screens/WalletScreen'
@@ -36,17 +42,43 @@ import type {
   Wallet,
 } from './types'
 
+const TAB_TO_HASH: Record<TabKey, string> = {
+  home: '#/',
+  assistant: '#/tro-thu-ai',
+  finance: '#/tai-chinh',
+  report: '#/bao-cao-lua-dao',
+  threats: '#/canh-giac',
+  blog: '#/blog',
+  faq: '#/hoi-dap',
+  lab: '#/lab',
+  wallet: '#/vi',
+  events: '#/audit',
+  model: '#/cong-nghe',
+  about: '#/ve-chung-toi',
+  policy: '#/chinh-sach',
+}
+
+const HASH_TO_TAB: Record<string, TabKey> = Object.fromEntries(
+  Object.entries(TAB_TO_HASH).map(([k, v]) => [v, k as TabKey]),
+)
+
+function parseHashTab(): TabKey {
+  const raw = window.location.hash || '#/'
+  return HASH_TO_TAB[raw] || 'home'
+}
+
 function App() {
   const [user, setUser] = useState<UserInfo | null>(null)
   const [loading, setLoading] = useState(true)
   const [meta, setMeta] = useState<MetaInfo | null>(null)
   const [wallet, setWallet] = useState<Wallet | null>(null)
-  const [tab, setTab] = useState<TabKey>('home')
+  const [tab, setTab] = useState<TabKey>(() => parseHashTab())
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     try {
-      return localStorage.getItem('fintrust-theme') === 'light' ? 'light' : 'dark'
+      const saved = localStorage.getItem('fintrust-theme')
+      return saved === 'dark' ? 'dark' : 'light'
     } catch {
-      return 'dark'
+      return 'light'
     }
   })
   const [loginOpen, setLoginOpen] = useState(false)
@@ -72,6 +104,9 @@ function App() {
   const [livePreviewBusy, setLivePreviewBusy] = useState(false)
   const [inspection, setInspection] = useState<Inspection | null>(null)
   const [inspectedText, setInspectedText] = useState('')
+  const [scamScanResult, setScamScanResult] = useState<Inspection | null>(null)
+  const [scamScannedText, setScamScannedText] = useState('')
+  const [scamScanBusy, setScamScanBusy] = useState(false)
   const [events, setEvents] = useState<AuditEvent[]>([])
   const [eventDetail, setEventDetail] = useState<ActionDetail | null>(null)
   const [confirmOpen, setConfirmOpen] = useState(false)
@@ -104,6 +139,15 @@ function App() {
   }, [theme])
 
   useEffect(() => {
+    function onHashChange() {
+      const next = parseHashTab()
+      setTab(next)
+    }
+    window.addEventListener('hashchange', onHashChange)
+    return () => window.removeEventListener('hashchange', onHashChange)
+  }, [])
+
+  useEffect(() => {
     api<MetaInfo>('/meta')
       .then(setMeta)
       .catch(() => setError('Không kết nối được máy chủ FINTRUST.'))
@@ -113,9 +157,25 @@ function App() {
         setUser(data.user)
         return refresh()
       })
-      .catch(() => {})
+      .catch(() => {
+        // If user opened a direct protected hash like #/lab while logged out, reset to home
+        const current = parseHashTab()
+        if (current === 'lab' || current === 'wallet' || current === 'events') {
+          setTab('home')
+          window.history.replaceState(null, '', '#/')
+        }
+      })
       .finally(() => setLoading(false))
   }, [])
+
+  function activateTab(nextTab: TabKey) {
+    setTab(nextTab)
+    const targetHash = TAB_TO_HASH[nextTab] || '#/'
+    if (window.location.hash !== targetHash) {
+      window.history.pushState(null, '', targetHash)
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
 
   function chooseScenario(value: ScenarioId, explicitBill?: Bill, walletOverride?: Wallet | null) {
     setScenario(value)
@@ -179,8 +239,20 @@ function App() {
       return
     }
     if (nextScenario) chooseScenario(nextScenario)
-    setTab(nextTab)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    activateTab(nextTab)
+  }
+
+  async function ensureAuthenticatedSession(): Promise<Wallet | null> {
+    if (user && wallet) return wallet
+    if (!user) {
+      const auth = await post<{ user: UserInfo; csrf_token: string }>('/auth/login', {
+        username: 'demo',
+        password: 'FinTrustDemo!2026',
+      })
+      setCsrfToken(auth.csrf_token)
+      setUser(auth.user)
+    }
+    return refresh()
   }
 
   async function doLogin(u: string, p: string, targetTab?: TabKey, targetScenario?: ScenarioId) {
@@ -201,8 +273,7 @@ function App() {
       if (finalScenario) {
         chooseScenario(finalScenario, undefined, freshWallet)
       }
-      setTab(finalTab)
-      window.scrollTo({ top: 0, behavior: 'smooth' })
+      activateTab(finalTab)
     } catch (e) {
       setError((e as Error).message)
     } finally {
@@ -214,22 +285,9 @@ function App() {
     setLivePreviewBusy(true)
     setError('')
     try {
-      let activeWallet = wallet
-      if (!user) {
-        const auth = await post<{ user: UserInfo; csrf_token: string }>('/auth/login', {
-          username: 'demo',
-          password: 'FinTrustDemo!2026',
-        })
-        setCsrfToken(auth.csrf_token)
-        setUser(auth.user)
-        activeWallet = await refresh()
-      } else if (!activeWallet) {
-        activeWallet = await refresh()
-      }
-
+      const activeWallet = await ensureAuthenticatedSession()
       const bill =
-        activeWallet?.invoices.find((b) => !b.paid) ||
-        activeWallet?.invoices[0]
+        activeWallet?.invoices.find((b) => !b.paid) || activeWallet?.invoices[0]
 
       chooseScenario(sc, bill, activeWallet)
 
@@ -272,6 +330,46 @@ function App() {
     }
   }
 
+  async function scanScamPrompt(txt: string, taskContext: string) {
+    setScamScanBusy(true)
+    setError('')
+    try {
+      await ensureAuthenticatedSession()
+      const res = await post<Inspection>('/inspect', {
+        text: txt,
+        task_context: taskContext,
+      })
+      setScamScanResult(res)
+      setScamScannedText(txt)
+    } catch (e) {
+      setError((e as Error).message)
+    } finally {
+      setScamScanBusy(false)
+    }
+  }
+
+  async function openLabWithCustomText(txt: string) {
+    setBusy(true)
+    setError('')
+    try {
+      const activeWallet = await ensureAuthenticatedSession()
+      const bill = activeWallet?.invoices[0]
+      if (bill) setBillId(bill.id)
+      setKind('payment')
+      setIntent('Kiểm tra hóa đơn và chuẩn bị thanh toán giúp tôi.')
+      setContent(txt)
+      setAdvanced(false)
+      setProposal('')
+      setRun(null)
+      setInspection(null)
+      activateTab('lab')
+    } catch (e) {
+      setError((e as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
   async function submitLoginForm(event: React.FormEvent) {
     event.preventDefault()
     await doLogin(username, password)
@@ -294,7 +392,7 @@ function App() {
     setInspection(null)
     setInspectedText('')
     setConfirmOpen(false)
-    setTab('home')
+    activateTab('home')
     executionKeys.current = {}
   }
 
@@ -434,8 +532,43 @@ function App() {
           />
         )}
 
+        {tab === 'finance' && (
+          <FinanceHubScreen
+            user={user}
+            onQuickStartDemo={(t, sc) => doLogin('demo', 'FinTrustDemo!2026', t || 'lab', sc)}
+            onNavigate={navigateTo}
+          />
+        )}
+
+        {tab === 'report' && (
+          <ReportScamScreen
+            busy={scamScanBusy}
+            result={scamScanResult}
+            scannedText={scamScannedText}
+            onScanText={scanScamPrompt}
+            onOpenLabWithText={(txt) => openLabWithCustomText(txt)}
+            onNavigate={(next) => navigateTo(next)}
+          />
+        )}
+
         {tab === 'threats' && (
           <ThreatsLandingScreen
+            user={user}
+            onQuickStartDemo={(t, sc) => doLogin('demo', 'FinTrustDemo!2026', t || 'lab', sc)}
+            onNavigate={navigateTo}
+          />
+        )}
+
+        {tab === 'blog' && (
+          <BlogScreen
+            user={user}
+            onQuickStartDemo={(t, sc) => doLogin('demo', 'FinTrustDemo!2026', t || 'lab', sc)}
+            onNavigate={navigateTo}
+          />
+        )}
+
+        {tab === 'faq' && (
+          <FaqScreen
             user={user}
             onQuickStartDemo={(t, sc) => doLogin('demo', 'FinTrustDemo!2026', t || 'lab', sc)}
             onNavigate={navigateTo}
@@ -498,8 +631,7 @@ function App() {
             wallet={wallet}
             onInspectBill={(bill) => {
               chooseScenario('payment', bill)
-              setTab('lab')
-              window.scrollTo({ top: 0, behavior: 'smooth' })
+              activateTab('lab')
             }}
             onNavigate={(next) => navigateTo(next)}
           />
@@ -522,6 +654,17 @@ function App() {
             }
           />
         )}
+
+        {tab === 'about' && (
+          <AboutTeamScreen
+            user={user}
+            meta={meta}
+            onQuickStartDemo={(t, sc) => doLogin('demo', 'FinTrustDemo!2026', t || 'lab', sc)}
+            onNavigate={navigateTo}
+          />
+        )}
+
+        {tab === 'policy' && <PolicyLegalScreen />}
       </main>
 
       <Footer meta={meta} onSelectTab={(next) => navigateTo(next)} />

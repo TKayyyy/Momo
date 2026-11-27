@@ -19,8 +19,10 @@ export function Footer({ meta, onSelectTab }: Props) {
             <BrandLogo variant="dark" size="sm" />
             <p className="text-xs leading-relaxed text-[#A8ABB2]">
               Sản phẩm dự thi <strong className="text-white">{COMPETITION.event}</strong> của{' '}
-              <strong className="text-white">Đội {COMPETITION.teamName} ({COMPETITION.teamCode})</strong> —{' '}
-              {COMPETITION.affiliation}.
+              <strong className="text-white">
+                Đội {COMPETITION.teamName} ({COMPETITION.teamCode})
+              </strong>{' '}
+              — {COMPETITION.affiliation}.
             </p>
             <div className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-[11px] text-[#FECCED]">
               <Lock className="h-3.5 w-3.5" />
@@ -28,20 +30,74 @@ export function Footer({ meta, onSelectTab }: Props) {
             </div>
           </div>
 
-          {/* Column 2: Product Screens */}
+          {/* Column 2: Về chúng tôi & Tri thức (exact momo.vn Footer Group 1!) */}
           <div>
             <h3 className="mb-3 text-xs font-extrabold tracking-wider text-white uppercase">
-              Khám phá &amp; Sandbox
+              Về chúng tôi &amp; Tri thức
             </h3>
             <ul className="space-y-2 text-xs">
               <li>
-                <button type="button" onClick={() => onSelectTab('home')} className="hover:text-[#FE68C6]">
-                  An toàn Bảo mật AI · Trang chủ
+                <button type="button" onClick={() => onSelectTab('about')} className="hover:text-[#FE68C6]">
+                  Đội {COMPETITION.teamName} &amp; Lộ trình Giám khảo
                 </button>
               </li>
               <li>
                 <button type="button" onClick={() => onSelectTab('assistant')} className="hover:text-[#FE68C6]">
-                  Trợ thủ Tài chính với A.I
+                  Trợ Thủ Tài Chính với A.I
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => onSelectTab('home')} className="hover:text-[#FE68C6]">
+                  An toàn - Bảo mật A.I
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => onSelectTab('blog')} className="hover:text-[#FE68C6]">
+                  Bản tin An toàn &amp; Blog Kỹ thuật
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => onSelectTab('faq')} className="hover:text-[#FE68C6]">
+                  Trung tâm Trợ giúp &amp; Hỏi đáp
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => onSelectTab('policy')} className="hover:text-[#FE68C6]">
+                  Điều khoản, Quyền riêng tư &amp; Cloud Policy
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          {/* Column 3: Dịch vụ & Sandbox nổi bật (exact momo.vn Footer Group 2!) */}
+          <div>
+            <h3 className="mb-3 text-xs font-extrabold tracking-wider text-white uppercase">
+              Dịch vụ &amp; Sandbox nổi bật
+            </h3>
+            <ul className="space-y-2 text-xs">
+              <li>
+                <button type="button" onClick={() => onSelectTab('lab')} className="font-bold text-[#FFA2DF] hover:text-[#FE68C6]">
+                  ★ Phòng Kiểm Thử AI Lab (Demo 2 Lõi)
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => onSelectTab('report')} className="hover:text-[#FE68C6]">
+                  Quét &amp; Báo cáo Lừa đảo Prompt (ML Scanner)
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => onSelectTab('finance')} className="hover:text-[#FE68C6]">
+                  Trung Tâm Tài Chính &amp; Ví Trả Sau
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => onSelectTab('wallet')} className="hover:text-[#FE68C6]">
+                  Ví Sandbox 5.000.000₫ &amp; Hóa đơn ACID
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => onSelectTab('events')} className="hover:text-[#FE68C6]">
+                  Nhật ký An toàn (Audit Trail SHA-256)
                 </button>
               </li>
               <li>
@@ -50,49 +106,9 @@ export function Footer({ meta, onSelectTab }: Props) {
                 </button>
               </li>
               <li>
-                <button type="button" onClick={() => onSelectTab('lab')} className="hover:text-[#FE68C6]">
-                  Phòng Kiểm Thử AI Lab (Demo trực tiếp)
-                </button>
-              </li>
-              <li>
-                <button type="button" onClick={() => onSelectTab('wallet')} className="hover:text-[#FE68C6]">
-                  Ví Sandbox &amp; Hóa đơn có phiên bản
-                </button>
-              </li>
-              <li>
-                <button type="button" onClick={() => onSelectTab('events')} className="hover:text-[#FE68C6]">
-                  Trung tâm An toàn &amp; Audit Trail
-                </button>
-              </li>
-              <li>
                 <button type="button" onClick={() => onSelectTab('model')} className="hover:text-[#FE68C6]">
-                  Công nghệ, Model Card &amp; TechDay 2026
+                  Model Card &amp; Kiến trúc AWS Cloud
                 </button>
-              </li>
-            </ul>
-          </div>
-
-          {/* Column 3: Security & Standards */}
-          <div>
-            <h3 className="mb-3 text-xs font-extrabold tracking-wider text-white uppercase">
-              Chuẩn An toàn Bảo mật
-            </h3>
-            <ul className="space-y-2 text-xs text-[#A8ABB2]">
-              <li className="flex items-center gap-2">
-                <ShieldCheck className="h-3.5 w-3.5 text-[#EB2F96]" />
-                <span>OWASP LLM01 &amp; LLM06:2025</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <ShieldCheck className="h-3.5 w-3.5 text-[#EB2F96]" />
-                <span>NIST AI 600-1 &amp; AI 100-2 (2025)</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <Cloud className="h-3.5 w-3.5 text-[#59B4FF]" />
-                <span>AWS GenAI Lens (GENSEC04 / GENSEC05)</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <Award className="h-3.5 w-3.5 text-[#4ADE80]" />
-                <span>CaMeL · Fides · Progent · ROPE</span>
               </li>
             </ul>
           </div>
@@ -100,9 +116,9 @@ export function Footer({ meta, onSelectTab }: Props) {
           {/* Column 4: Competition & Cloud Info */}
           <div>
             <h3 className="mb-3 text-xs font-extrabold tracking-wider text-white uppercase">
-              Kiến trúc Cloud &amp; Phiên bản
+              Chuẩn Bảo mật &amp; Hạ tầng Cloud
             </h3>
-            <div className="space-y-2 rounded-xl border border-white/10 bg-[#1B1D1F] p-3.5 text-xs">
+            <div className="space-y-2 rounded-xl border border-white/10 bg-[#121212] p-3.5 text-xs">
               <div className="flex items-center justify-between">
                 <span className="text-[#94979E]">Phiên bản</span>
                 <span className="font-mono font-bold text-white">v{meta?.version || '0.1.0'}</span>
@@ -112,7 +128,7 @@ export function Footer({ meta, onSelectTab }: Props) {
                 <span className="font-mono text-[#FECCED]">{meta?.policy_revision || 'policy-v1'}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-[#94979E]">Lõi AI mặc định</span>
+                <span className="text-[#94979E]">Lõi 1 ML</span>
                 <span className="font-semibold text-[#4ADE80]">
                   {meta?.detector.backend || 'baseline'}
                 </span>
@@ -121,12 +137,28 @@ export function Footer({ meta, onSelectTab }: Props) {
                 AWS IaC: <span className="text-white">dev (v3) · staging (v1) · prod (v0)</span>
               </div>
             </div>
+
+            <ul className="mt-3 space-y-1.5 text-[11px] text-[#A8ABB2]">
+              <li className="flex items-center gap-1.5">
+                <ShieldCheck className="h-3.5 w-3.5 text-[#EB2F96]" />
+                <span>OWASP LLM01 / LLM06:2025 &amp; NIST AI 600-1</span>
+              </li>
+              <li className="flex items-center gap-1.5">
+                <Cloud className="h-3.5 w-3.5 text-[#59B4FF]" />
+                <span>AWS GenAI Lens · CaMeL · Fides · Progent</span>
+              </li>
+              <li className="flex items-center gap-1.5">
+                <Award className="h-3.5 w-3.5 text-[#4ADE80]" />
+                <span>13 màn hình · 66/66 Security Pytest PASS</span>
+              </li>
+            </ul>
           </div>
         </div>
 
         <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-[#94979E] sm:flex-row">
           <div>
-            © 2026 FINTRUST AI · Đội {COMPETITION.teamName} ({COMPETITION.teamCode}) · Dự thi {COMPETITION.event}.
+            © 2026 MoMo | FINTRUST · Đội {COMPETITION.teamName} ({COMPETITION.teamCode}) · Dự thi{' '}
+            {COMPETITION.event}.
           </div>
           <div>
             Giao diện lấy cảm hứng trải nghiệm từ hệ sinh thái MoMo · Không phải ứng dụng thanh toán thật.

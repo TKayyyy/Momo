@@ -1,4 +1,17 @@
-export type TabKey = 'home' | 'assistant' | 'threats' | 'lab' | 'wallet' | 'events' | 'model'
+export type TabKey =
+  | 'home'
+  | 'assistant'
+  | 'finance'
+  | 'report'
+  | 'threats'
+  | 'blog'
+  | 'faq'
+  | 'lab'
+  | 'wallet'
+  | 'events'
+  | 'model'
+  | 'about'
+  | 'policy'
 
 export type UserInfo = {
   id: string
