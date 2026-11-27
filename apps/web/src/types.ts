@@ -1,4 +1,4 @@
-export type TabKey = 'home' | 'lab' | 'wallet' | 'events' | 'model'
+export type TabKey = 'home' | 'assistant' | 'threats' | 'lab' | 'wallet' | 'events' | 'model'
 
 export type UserInfo = {
   id: string

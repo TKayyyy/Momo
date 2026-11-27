@@ -13,16 +13,11 @@
   --color-momo-800: #a50064;
   --color-momo-900: #8b104e;
 
+  --color-momo-dark: #0f1012;
   --color-momo-blue: #1b74f5;
   --color-momo-purple: #9937e6;
   --color-momo-green: #16a34a;
   --color-momo-red: #e41e29;
-
-  --color-ink: #18191b;
-  --color-ink-soft: #303236;
-  --color-ink-muted: #61646b;
-  --color-surface: #fafafa;
-  --color-footer: #242628;
 
   --font-sans: "Be Vietnam Pro", "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
@@ -35,7 +30,7 @@
   }
   body {
     margin: 0;
-    background-color: #fafafa;
+    background-color: #ffffff;
     color: #18191b;
   }
   code, pre {
@@ -43,19 +38,27 @@
   }
 }
 
-/* Official momo.vn signature hero & section gradients */
+/* 1:1 momo.vn/an-toan-bao-mat pure obsidian cinema dark */
+.momo-dark-hero {
+  background-color: #0f1012;
+  background-image:
+    radial-gradient(560px 420px at 72% 48%, rgba(235, 47, 150, 0.14), transparent 70%),
+    radial-gradient(420px 300px at 12% 85%, rgba(165, 0, 100, 0.08), transparent 70%);
+}
+
+/* 1:1 momo.vn/tro-thu-tai-chinh signature blush-lavender hero */
 .momo-hero-bg {
   background:
-    radial-gradient(680px 420px at 86% 18%, rgba(235, 47, 150, 0.16), transparent 68%),
-    radial-gradient(520px 360px at 14% 88%, rgba(171, 85, 243, 0.12), transparent 68%),
-    linear-gradient(130deg, #ffeff4 0%, #f7f2ff 54%, #ffffff 100%);
+    radial-gradient(640px 400px at 82% 24%, rgba(235, 47, 150, 0.14), transparent 68%),
+    radial-gradient(480px 340px at 14% 86%, rgba(171, 85, 243, 0.11), transparent 68%),
+    linear-gradient(130deg, #fff2f8 0%, #f6f2ff 58%, #ffffff 100%);
 }
 
 .momo-security-bg {
   background:
-    radial-gradient(560px 320px at 92% 10%, rgba(235, 47, 150, 0.18), transparent 65%),
-    radial-gradient(460px 300px at 6% 90%, rgba(27, 116, 245, 0.14), transparent 65%),
-    linear-gradient(135deg, #211026 0%, #2d1230 48%, #15213d 100%);
+    radial-gradient(560px 320px at 92% 10%, rgba(235, 47, 150, 0.2), transparent 65%),
+    radial-gradient(460px 300px at 6% 90%, rgba(27, 116, 245, 0.16), transparent 65%),
+    linear-gradient(135deg, #0f1012 0%, #1c1020 52%, #111827 100%);
 }
 
 .momo-card-grad {
@@ -63,10 +66,10 @@
 }
 
 .momo-btn-grad {
-  background: linear-gradient(135deg, #a50064 0%, #d42a87 55%, #eb2f96 100%);
+  background: linear-gradient(135deg, #d82d8b 0%, #cb0b6f 55%, #a50064 100%);
 }
 .momo-btn-grad:hover:not(:disabled) {
-  background: linear-gradient(135deg, #8b104e 0%, #a50064 55%, #cb0b6f 100%);
+  background: linear-gradient(135deg, #c11e77 0%, #a50064 55%, #8b104e 100%);
 }
 
 /* Evidence text span highlight */
@@ -79,18 +82,18 @@
   font-weight: 700;
 }
 
-/* Tabular numbers for VND currency & ML scores */
 .tnum {
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle glass card */
-.momo-glass {
-  background: rgba(255, 255, 255, 0.86);
-  backdrop-filter: blur(14px);
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+.animate-float-slow {
+  animation: floatSlow 5.2s ease-in-out infinite;
 }
 
-/* Subtle pulse scan bar animation for live AI gateway preview */
 @keyframes scanSweep {
   0% { transform: translateX(-100%); }
   100% { transform: translateX(220%); }

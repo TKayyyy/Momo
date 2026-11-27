@@ -38,12 +38,27 @@ export function Footer({ meta, onSelectTab }: Props) {
           {/* Column 2: Product Screens */}
           <div>
             <h3 className="mb-3 text-xs font-extrabold tracking-wider text-white uppercase">
-              Trải nghiệm Sandbox
+              Khám phá &amp; Sandbox
             </h3>
             <ul className="space-y-2 text-xs">
               <li>
+                <button type="button" onClick={() => onSelectTab('home')} className="hover:text-[#FE68C6]">
+                  An toàn Bảo mật AI · Trang chủ
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => onSelectTab('assistant')} className="hover:text-[#FE68C6]">
+                  Trợ thủ Tài chính với A.I
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => onSelectTab('threats')} className="hover:text-[#FE68C6]">
+                  5 Tình huống Cảnh giác Prompt Injection
+                </button>
+              </li>
+              <li>
                 <button type="button" onClick={() => onSelectTab('lab')} className="hover:text-[#FE68C6]">
-                  Trợ thủ Tài chính AI · Phòng kiểm thử
+                  Phòng Kiểm Thử AI Lab (Demo trực tiếp)
                 </button>
               </li>
               <li>
@@ -58,7 +73,7 @@ export function Footer({ meta, onSelectTab }: Props) {
               </li>
               <li>
                 <button type="button" onClick={() => onSelectTab('model')} className="hover:text-[#FE68C6]">
-                  Model Card &amp; Đánh giá tập Test
+                  Công nghệ, Model Card &amp; TechDay 2026
                 </button>
               </li>
             </ul>
