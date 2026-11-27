@@ -1,7 +1,6 @@
 import React, { useId } from 'react'
 
 type Props = {
-  variant?: 'light' | 'dark'
   size?: 'sm' | 'md'
 }
 
@@ -28,138 +27,88 @@ export function MoMoSquareMark({ className = 'h-9 w-9' }: { className?: string }
   )
 }
 
-export function FinTrustEmblem({ className = 'h-9 w-9' }: { className?: string }) {
+export function FinTrustEmblem({ className = 'h-8 w-8' }: { className?: string }) {
   const rawId = useId().replace(/[^a-zA-Z0-9]/g, '')
-  const bgId = `ftBgTile_${rawId}`
-  const shieldId = `ftShieldBody_${rawId}`
-  const orbitId = `ftOrbit_${rawId}`
+  const tileId = `ftTile_${rawId}`
+  const shieldId = `ftShield_${rawId}`
 
   return (
     <svg
-      width="44"
-      height="44"
-      viewBox="0 0 44 44"
+      width="40"
+      height="40"
+      viewBox="0 0 40 40"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
       className={className}
     >
       <defs>
-        <linearGradient id={bgId} x1="0" y1="0" x2="44" y2="44" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FFF0F7" />
-          <stop offset="100%" stopColor="#FCE2F1" />
+        <linearGradient id={tileId} x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFF0F6" />
+          <stop offset="100%" stopColor="#FDE2EF" />
         </linearGradient>
-        <linearGradient id={shieldId} x1="8" y1="5" x2="36" y2="39" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FF2E93" />
+        <linearGradient id={shieldId} x1="9" y1="6" x2="31" y2="35" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#EB2F96" />
           <stop offset="55%" stopColor="#D82D8B" />
           <stop offset="100%" stopColor="#A50064" />
-        </linearGradient>
-        <linearGradient id={orbitId} x1="4" y1="22" x2="40" y2="28" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FF75C3" stopOpacity="0.25" />
-          <stop offset="50%" stopColor="#7C3AED" />
-          <stop offset="100%" stopColor="#FF2E93" />
         </linearGradient>
       </defs>
 
       <rect
         x="1"
         y="1"
-        width="42"
-        height="42"
-        rx="11"
-        fill={`url(#${bgId})`}
-        stroke="#F7B2D7"
+        width="38"
+        height="38"
+        rx="10"
+        fill={`url(#${tileId})`}
+        stroke="#F6D5E8"
         strokeWidth="1.2"
       />
 
       <path
-        d="M21.5 6.2 33.8 11v9.5c0 8.5-5.3 14.3-12.3 17.1-7-2.8-12.3-8.6-12.3-17.1V11L21.5 6.2Z"
+        d="M20 7.2 30.2 11.2v8.2c0 7.2-4.3 12.1-10.2 14.5C14.1 31.5 9.8 26.6 9.8 19.4v-8.2L20 7.2Z"
         fill={`url(#${shieldId})`}
       />
 
       <path
-        d="M21.5 8.2v27.1c-5.6-2.4-10.1-7.4-10.1-14.8v-8.3l10.1-4Z"
+        d="M20 9.1v22.7c-4.6-2.1-8.2-6.2-8.2-12.4v-6.9l8.2-3.4Z"
         fill="#FFFFFF"
         fillOpacity="0.16"
       />
 
-      <ellipse
-        cx="21.5"
-        cy="24.5"
-        rx="16.5"
-        ry="5.2"
-        transform="rotate(-12 21.5 24.5)"
-        stroke={`url(#${orbitId})`}
-        strokeWidth="2"
-        strokeDasharray="3.5 2"
-      />
-
       <path
-        d="m16.3 21.8 3.6 3.7 7.6-7.7"
+        d="m15.6 20.1 3 3.1 6.3-6.4"
         stroke="#FFFFFF"
-        strokeWidth="3"
+        strokeWidth="2.8"
         strokeLinecap="round"
         strokeLinejoin="round"
-      />
-
-      <path
-        d="M34.5 5.2c.4 2.3 1.4 3.3 3.7 3.7-2.3.4-3.3 1.4-3.7 3.7-.4-2.3-1.4-3.3-3.7-3.7 2.3-.4 3.3-1.4 3.7-3.7Z"
-        fill="#FF2E93"
-        stroke="#FFFFFF"
-        strokeWidth="0.9"
       />
     </svg>
   )
 }
 
-export function BrandLogo({ variant = 'light', size = 'md' }: Props) {
-  const isDark = variant === 'dark'
-  const markSize = size === 'sm' ? 'h-8 w-8' : 'h-9 w-9'
+export function BrandLogo({ size = 'md' }: Props) {
+  const momoSize = size === 'sm' ? 'h-8 w-8' : 'h-9 w-9'
+  const emblemSize = size === 'sm' ? 'h-7 w-7' : 'h-[34px] w-[34px]'
 
   return (
     <div className="inline-flex shrink-0 items-center select-none whitespace-nowrap">
-      <MoMoSquareMark className={`${markSize} mr-2.5 shrink-0 shadow-2xs`} />
+      <MoMoSquareMark className={`${momoSize} mr-3 shrink-0 shadow-xs`} />
 
-      <div
-        className={
-          'relative flex items-center gap-2 pl-2.5 after:absolute after:left-0 after:h-7 after:w-[1px] after:content-[""] ' +
-          (isDark ? 'after:bg-white/25' : 'after:bg-[#D6D1D4]')
-        }
-      >
-        <FinTrustEmblem className={`${markSize} shrink-0`} />
+      <div className="flex items-center gap-2.5 border-l border-[#E2E4E9] pl-3">
+        <FinTrustEmblem className={`${emblemSize} shrink-0`} />
 
         <div className="flex flex-col justify-center leading-none">
-          <div className="flex items-center gap-1.5">
-            <span
-              className={
-                'font-momo-display tracking-[-0.02em] ' +
-                (size === 'sm' ? 'text-[15.5px]' : 'text-[17px]') +
-                ' ' +
-                (isDark
-                  ? 'text-white'
-                  : 'bg-gradient-to-r from-[#A50064] via-[#D82D8B] to-[#EB2F96] bg-clip-text text-transparent')
-              }
-            >
-              FINTRUST
-            </span>
-            <span
-              className={
-                'rounded px-1 py-0.5 text-[9px] font-extrabold tracking-wider uppercase ' +
-                (isDark
-                  ? 'bg-[#EB2F96] text-white'
-                  : 'bg-gradient-to-r from-[#EB2F96] to-[#7C3AED] text-white')
-              }
-            >
-              AI
-            </span>
-          </div>
           <span
             className={
-              'mt-0.5 text-[10.5px] font-bold tracking-[-0.01em] ' +
-              (isDark ? 'text-[#FFA2DF]' : 'text-[#D82D8B]')
+              'font-momo-display tracking-[-0.02em] text-[#A50064] ' +
+              (size === 'sm' ? 'text-[15px]' : 'text-[17px]')
             }
           >
-            An toàn Bảo mật
+            FINTRUST
+          </span>
+          <span className="mt-0.5 text-[11px] font-semibold tracking-[-0.01em] text-[#6B7280]">
+            An toàn Bảo mật AI
           </span>
         </div>
       </div>
