@@ -333,6 +333,11 @@ function App() {
       setLoginOpen(true)
       return
     }
+    if (nextTab === 'lab' && nextScenario) {
+      activateTab('lab')
+      void selectAndRunLabScenario(nextScenario)
+      return
+    }
     if (nextScenario) chooseScenario(nextScenario)
     activateTab(nextTab)
   }
@@ -385,10 +390,25 @@ function App() {
       const finalTab = targetTab || pendingNav?.tab || 'lab'
       const finalScenario = targetScenario || pendingNav?.scenario
       setPendingNav(null)
-      if (finalScenario) {
-        chooseScenario(finalScenario, undefined, freshWallet)
-      }
       activateTab(finalTab)
+      if (finalScenario) {
+        const { bill, cfg } = chooseScenario(finalScenario, undefined, freshWallet)
+        if (finalTab === 'lab') {
+          const runData = await post<Run>('/run', {
+            task: {
+              kind: cfg.kind,
+              intent: cfg.intent,
+              invoice_id: cfg.kind === 'payment' ? bill?.id || 'INV-123' : null,
+            },
+            content: cfg.content,
+            proposal: cfg.callObj,
+            use_llm: false,
+          })
+          setRun(runData)
+          setLivePreviewRun(runData)
+          await refresh()
+        }
+      }
     } catch (e) {
       setError((e as Error).message)
     } finally {
@@ -604,6 +624,7 @@ function App() {
                 onQuickStartDemo={(t, sc) => doLogin('demo', 'FinTrustDemo!2026', t || 'lab', sc)}
                 onNavigate={navigateTo}
                 onStartGuidedTour={startGuidedTour}
+                onOpenConfirm={() => setConfirmOpen(true)}
               />
             )}
 
