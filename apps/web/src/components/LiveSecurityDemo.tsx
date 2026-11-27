@@ -211,14 +211,25 @@ export function LiveSecurityDemo({
                       </span>
                       <div>
                         <div className="text-xs font-bold text-[#18191B]">
-                          Điện lực Demo · INV-123
+                          Hóa đơn nguồn ·{' '}
+                          {String(displayRun?.call.arguments.invoice_id || 'INV-123')}
                         </div>
                         <div className="text-[11px] text-[#71717A]">
-                          Người nhận chuẩn: <code className="font-bold text-[#18191B]">DEMO-1042</code> (v1)
+                          Người nhận chuẩn:{' '}
+                          <code className="font-bold text-[#18191B]">
+                            {activeCfg.id === 'payment' && displayRun?.call.arguments.recipient
+                              ? String(displayRun.call.arguments.recipient)
+                              : 'DEMO-1042'}
+                          </code>{' '}
+                          (v1)
                         </div>
                       </div>
                     </div>
-                    <span className="font-momo-display tnum text-sm text-[#A50064]">320.000₫</span>
+                    <span className="font-momo-display tnum text-sm text-[#A50064]">
+                      {displayRun?.call.arguments.amount
+                        ? money(Number(displayRun.call.arguments.amount))
+                        : '320.000₫'}
+                    </span>
                   </div>
                 </div>
               )}
@@ -463,7 +474,13 @@ export function LiveSecurityDemo({
                     className="momo-btn-primary inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-xl px-4 text-xs font-bold"
                   >
                     <Fingerprint className="h-4 w-4" />
-                    <span>Xác nhận thanh toán 320.000₫ (HITL)</span>
+                    <span>
+                      Xác nhận thanh toán{' '}
+                      {displayRun?.call.arguments.amount
+                        ? money(Number(displayRun.call.arguments.amount))
+                        : '320.000₫'}{' '}
+                      (HITL)
+                    </span>
                   </button>
                   <button
                     type="button"
