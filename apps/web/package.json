@@ -1,6 +1,6 @@
 {
   "name": "fintrust-web",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,9 +8,22 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1"
   },
-  "dependencies": {"react": "19.3.1", "react-dom": "19.3.1"},
+  "dependencies": {
+    "@fontsource/be-vietnam-pro": "^5.2.5",
+    "@fontsource/jetbrains-mono": "^5.2.5",
+    "framer-motion": "^12.12.1",
+    "lucide-react": "^0.511.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
   "devDependencies": {
-    "@types/react": "^19.0.0", "@types/react-dom": "^19.0.0",
-    "@vitejs/plugin-react": "6.3.0", "typescript": "7.0.2", "vite": "8.3.8"
+    "@tailwindcss/postcss": "^4.1.8",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "postcss": "^8.5.3",
+    "tailwindcss": "^4.1.8",
+    "typescript": "7.0.2",
+    "vite": "8.3.8"
   }
 }
