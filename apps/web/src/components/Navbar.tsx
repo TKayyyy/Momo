@@ -294,9 +294,9 @@ export function Navbar({
         </div>
       </nav>
 
-      {/* Clean Sandbox sub-bar when operating inside Lab / Wallet / Audit */}
+      {/* Clean dark Sandbox sub-bar when operating inside Lab / Wallet / Audit */}
       {inSandbox && user && (
-        <div className="border-t border-[#E7E4E6] bg-[#FAF9FA]">
+        <div className="border-t border-[#292427] bg-[#1C171A]">
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 overflow-x-auto px-5 py-2 md:px-8">
             <div className="flex items-center gap-1.5">
               {SANDBOX_ITEMS.map(({ key, label, icon: Icon }) => {
@@ -310,7 +310,7 @@ export function Navbar({
                       'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-bold transition-colors ' +
                       (active
                         ? 'bg-[#EB2F96] text-white'
-                        : 'text-[#574D53] hover:bg-[#E7E4E6]/60 hover:text-[#1C171A]')
+                        : 'text-[#A69BA2] hover:bg-[#292427] hover:text-white')
                     }
                   >
                     <Icon className="h-3.5 w-3.5" />
@@ -319,13 +319,13 @@ export function Navbar({
                 )
               })}
             </div>
-            <div className="hidden shrink-0 items-center gap-2 text-xs text-[#796B73] md:flex">
-              <span>{user.name}</span>
+            <div className="hidden shrink-0 items-center gap-2 text-xs text-[#A69BA2] md:flex">
+              <span className="text-white">{user.name}</span>
               <span>·</span>
               <button
                 type="button"
                 onClick={onLogout}
-                className="font-bold text-[#A50064] hover:underline"
+                className="font-bold text-[#F95396] hover:underline"
               >
                 Đăng xuất
               </button>

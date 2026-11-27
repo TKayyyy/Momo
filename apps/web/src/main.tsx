@@ -360,15 +360,15 @@ function App() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[#FAFAFA] text-[#A50064]">
-        <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#FEE5F6] border-t-[#A50064]" />
-        <span className="text-sm font-bold">Đang kết nối FINTRUST AI…</span>
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[#121212] text-[#FFA2DF]">
+        <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#443B41] border-t-[#EB2F96]" />
+        <span className="text-sm font-bold">Đang kết nối MoMo | FINTRUST…</span>
       </div>
     )
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#FAFAFA]">
+    <div className="flex min-h-screen flex-col bg-[#121212] text-white">
       <Navbar
         activeTab={tab}
         user={user}
@@ -384,10 +384,10 @@ function App() {
       />
 
       {error && !loginOpen && !confirmOpen && (
-        <div className="mx-auto mt-4 w-full max-w-[1240px] px-4 sm:px-6">
-          <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#FFC8CB] bg-[#FFF1F2] px-4 py-3 text-xs font-bold text-[#C0151E]">
+        <div className="mx-auto mt-4 w-full max-w-6xl px-5 md:px-8">
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-[#EB2F96]/45 bg-[#292427] px-4 py-3 text-xs font-bold text-[#FFA2DF]">
             <span>{error}</span>
-            <button type="button" onClick={() => setError('')} className="underline">
+            <button type="button" onClick={() => setError('')} className="text-white underline">
               Đóng
             </button>
           </div>
