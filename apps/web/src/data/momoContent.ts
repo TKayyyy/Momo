@@ -99,7 +99,7 @@ export const MOMO_SERVICE_TILES = [
     id: 'origin' as const,
     title: 'Truy vết Provenance',
     desc: 'Đối chiếu từng trường số tiền & người nhận',
-    color: 'bg-[#FAF5FF] text-[#9937E6] border-[#EAD6FE]',
+    color: 'bg-[#FFF5FA] text-[#A50064] border-[#F6D5E8]',
     targetTab: 'lab' as const,
     scenario: 'origin' as ScenarioId,
   },
@@ -144,8 +144,8 @@ export const SECURITY_PILLARS = [
     step: '03',
     tag: 'LÕI 2 · KIỂM SOÁT TẤT ĐỊNH',
     title: 'Whitelist 4 công cụ & Truy vết nguồn',
-    accent: 'from-[#9937E6] to-[#AB55F3]',
-    chipBg: 'bg-[#FAF5FF] text-[#9937E6]',
+    accent: 'from-[#A50064] to-[#D82D8B]',
+    chipBg: 'bg-[#FFF0F6] text-[#A50064]',
     description:
       'Mọi đề xuất thanh toán phải vượt qua Policy Engine ngoài mô hình AI: đúng phạm vi chủ sở hữu, đúng 4 công cụ hợp lệ và tham số người nhận/số tiền phải truy về đúng bản ghi hóa đơn gốc.',
     points: ['Tuân thủ OWASP LLM06:2025', 'Khóa phiên bản bản ghi (v1)', 'Không bao giờ tin nhãn từ client'],
@@ -177,7 +177,7 @@ export const FAQ_ITEMS = [
   },
   {
     q: 'Ứng dụng React + Vite này triển khai lên hạ tầng AWS S3 + CloudFront như thế nào?',
-    a: 'Vite biên dịch toàn bộ React + Tailwind + font Be Vietnam Pro thành các tệp tĩnh (HTML/JS/CSS/WOFF2) đẩy lên S3 Private Bucket và phân phối qua CloudFront OAC với chi phí gần như $0. Các yêu cầu /api/* được CloudFront định tuyến thẳng sang API Gateway HTTP API v2 (xác thực Cognito JWT) → AWS Lambda Container ARM64 → RDS PostgreSQL Private Subnet (kiến trúc dev v3 ~$4.5–$13 / 15 ngày).',
+    a: 'Vite biên dịch toàn bộ React + Tailwind + font MoMo Trust Display / Sans thành các tệp tĩnh (HTML/JS/CSS/WOFF2) đẩy lên S3 Private Bucket và phân phối qua CloudFront OAC với chi phí gần như $0. Các yêu cầu API được CloudFront định tuyến thẳng sang API Gateway HTTP API v2 (xác thực Cognito JWT) → AWS Lambda Container ARM64 → RDS PostgreSQL Private Subnet (kiến trúc dev v3 ~$4.5–$13 / 15 ngày).',
   },
   {
     q: 'Làm sao để Ban Giám Khảo kiểm chứng khả năng cô lập dữ liệu giữa nhiều người dùng?',
