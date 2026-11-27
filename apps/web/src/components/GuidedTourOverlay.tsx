@@ -158,15 +158,20 @@ export function GuidedTourOverlay({
     }
   }, [open, stepIndex, currentStep?.tab, activeTab])
 
-  // Measure target DOM element and keep spotlight cutout synced
+  // Measure target DOM element and keep spotlight cutout synced (with ResizeObserver!)
   useEffect(() => {
     if (!open || !currentStep) {
       setRect(null)
       return
     }
+    if (activeTab !== currentStep.tab) {
+      return
+    }
 
     let timer1: number | undefined
     let timer2: number | undefined
+    let timer3: number | undefined
+    let ro: ResizeObserver | null = null
 
     function measure(shouldScroll = false) {
       const el = document.querySelector(currentStep.selector) as HTMLElement | null
@@ -187,9 +192,16 @@ export function GuidedTourOverlay({
       })
     }
 
-    // Initial scroll + delayed re-measure after smooth scroll settles
-    timer1 = window.setTimeout(() => measure(true), 80)
-    timer2 = window.setTimeout(() => measure(false), 450)
+    timer1 = window.setTimeout(() => {
+      measure(true)
+      const el = document.querySelector(currentStep.selector) as HTMLElement | null
+      if (el && typeof ResizeObserver !== 'undefined') {
+        ro = new ResizeObserver(() => measure(false))
+        ro.observe(el)
+      }
+    }, 60)
+    timer2 = window.setTimeout(() => measure(false), 320)
+    timer3 = window.setTimeout(() => measure(false), 650)
 
     const onScrollOrResize = () => measure(false)
     window.addEventListener('scroll', onScrollOrResize, { passive: true })
@@ -205,11 +217,13 @@ export function GuidedTourOverlay({
     return () => {
       if (timer1) window.clearTimeout(timer1)
       if (timer2) window.clearTimeout(timer2)
+      if (timer3) window.clearTimeout(timer3)
+      if (ro) ro.disconnect()
       window.removeEventListener('scroll', onScrollOrResize)
       window.removeEventListener('resize', onScrollOrResize)
       window.removeEventListener('keydown', onKeyDown)
     }
-  }, [open, stepIndex, activeTab, currentStep?.selector])
+  }, [open, stepIndex, activeTab, currentStep?.selector, currentStep?.tab])
 
   // Compute smart coachmark card position so it never covers the highlighted target
   const viewportH = typeof window !== 'undefined' ? window.innerHeight : 800

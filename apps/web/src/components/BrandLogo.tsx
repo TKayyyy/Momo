@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useId } from 'react'
 
 type Props = {
   variant?: 'light' | 'dark'
@@ -28,11 +28,12 @@ export function MoMoSquareMark({ className = 'h-9 w-9' }: { className?: string }
   )
 }
 
-/**
- * Bespoke FINTRUST AI Duotone Emblem (inspired by MoMo sub-brand icon craft:
- * soft lotus-blush inner shield + vibrant magenta-violet 3D rim + orbital arc + AI 4-point star + checkmark)
- */
 export function FinTrustEmblem({ className = 'h-9 w-9' }: { className?: string }) {
+  const rawId = useId().replace(/[^a-zA-Z0-9]/g, '')
+  const bgId = `ftBgTile_${rawId}`
+  const shieldId = `ftShieldBody_${rawId}`
+  const orbitId = `ftOrbit_${rawId}`
+
   return (
     <svg
       width="44"
@@ -44,60 +45,55 @@ export function FinTrustEmblem({ className = 'h-9 w-9' }: { className?: string }
       className={className}
     >
       <defs>
-        <linearGradient id="ftBgTile" x1="0" y1="0" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+        <linearGradient id={bgId} x1="0" y1="0" x2="44" y2="44" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#FFF0F7" />
           <stop offset="100%" stopColor="#FCE2F1" />
         </linearGradient>
-        <linearGradient id="ftShieldBody" x1="8" y1="5" x2="36" y2="39" gradientUnits="userSpaceOnUse">
+        <linearGradient id={shieldId} x1="8" y1="5" x2="36" y2="39" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#FF2E93" />
           <stop offset="55%" stopColor="#D82D8B" />
           <stop offset="100%" stopColor="#A50064" />
         </linearGradient>
-        <linearGradient id="ftOrbit" x1="4" y1="22" x2="40" y2="28" gradientUnits="userSpaceOnUse">
+        <linearGradient id={orbitId} x1="4" y1="22" x2="40" y2="28" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#FF75C3" stopOpacity="0.25" />
           <stop offset="50%" stopColor="#7C3AED" />
           <stop offset="100%" stopColor="#FF2E93" />
         </linearGradient>
       </defs>
 
-      {/* Soft rounded duotone tile */}
       <rect
         x="1"
         y="1"
         width="42"
         height="42"
         rx="11"
-        fill="url(#ftBgTile)"
+        fill={`url(#${bgId})`}
         stroke="#F7B2D7"
         strokeWidth="1.2"
       />
 
-      {/* Main 3D Shield body */}
       <path
         d="M21.5 6.2 33.8 11v9.5c0 8.5-5.3 14.3-12.3 17.1-7-2.8-12.3-8.6-12.3-17.1V11L21.5 6.2Z"
-        fill="url(#ftShieldBody)"
+        fill={`url(#${shieldId})`}
       />
 
-      {/* Inner glass highlight on left half of shield */}
       <path
         d="M21.5 8.2v27.1c-5.6-2.4-10.1-7.4-10.1-14.8v-8.3l10.1-4Z"
         fill="#FFFFFF"
         fillOpacity="0.16"
       />
 
-      {/* Orbital digital security ring wrapping the shield */}
       <ellipse
         cx="21.5"
         cy="24.5"
         rx="16.5"
         ry="5.2"
         transform="rotate(-12 21.5 24.5)"
-        stroke="url(#ftOrbit)"
+        stroke={`url(#${orbitId})`}
         strokeWidth="2"
         strokeDasharray="3.5 2"
       />
 
-      {/* Crisp verification checkmark inside shield */}
       <path
         d="m16.3 21.8 3.6 3.7 7.6-7.7"
         stroke="#FFFFFF"
@@ -106,7 +102,6 @@ export function FinTrustEmblem({ className = 'h-9 w-9' }: { className?: string }
         strokeLinejoin="round"
       />
 
-      {/* 4-point MoMo AI sparkle star at top-right */}
       <path
         d="M34.5 5.2c.4 2.3 1.4 3.3 3.7 3.7-2.3.4-3.3 1.4-3.7 3.7-.4-2.3-1.4-3.3-3.7-3.7 2.3-.4 3.3-1.4 3.7-3.7Z"
         fill="#FF2E93"
@@ -123,10 +118,8 @@ export function BrandLogo({ variant = 'light', size = 'md' }: Props) {
 
   return (
     <div className="inline-flex shrink-0 items-center select-none whitespace-nowrap">
-      {/* Left: Official MoMo rounded-square SVG */}
       <MoMoSquareMark className={`${markSize} mr-2.5 shrink-0 shadow-2xs`} />
 
-      {/* Vertical divider + Bespoke FINTRUST Emblem & 2-line Lockup */}
       <div
         className={
           'relative flex items-center gap-2 pl-2.5 after:absolute after:left-0 after:h-7 after:w-[1px] after:content-[""] ' +

@@ -148,6 +148,19 @@
   animation: floatSlow 5.5s ease-in-out infinite;
 }
 
+@keyframes scanSlide {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(320%);
+  }
+}
+
+.animate-scan {
+  animation: scanSlide 3.2s ease-in-out infinite;
+}
+
 /* Highlighted evidence span styling (both dark & light contexts) */
 .evidence-highlight mark {
   background: rgba(235, 47, 150, 0.22);
@@ -345,6 +358,11 @@ html[data-theme="light"] .evidence-highlight-dark mark {
 }
 
 /* Dark 3D studio showcase frame in Light Mode so mix-blend-lighten pops cleanly */
+.studio-3d-frame {
+  isolation: isolate;
+}
+
+html[data-theme="light"] .theme-scope .studio-3d-frame,
 html[data-theme="light"] .studio-3d-frame {
   background-color: #121212 !important;
   border-radius: 1.5rem;
@@ -370,28 +388,75 @@ html[data-theme="light"] .theme-scope .bg-gradient-radial-mm {
   opacity: 0.2 !important;
 }
 
-/* Explicit .keep-dark exemption (Hero, Footer, PhoneShowcase) */
+/* ============================================================================
+   HIGH-SPECIFICITY .keep-dark PROTECTION (Hero, Blog Hero, Footer, GuidedTour)
+   Beats .theme-scope rules so dark cinema bands & 3D blend modes stay 100% intact
+   ============================================================================ */
+html[data-theme="light"] .theme-scope .keep-dark,
 html[data-theme="light"] .keep-dark {
-  background-color: #121212 !important;
+  isolation: isolate;
   color: #ffffff !important;
 }
 
+html[data-theme="light"] .theme-scope .keep-dark.bg-\[\#121212\],
+html[data-theme="light"] .theme-scope .keep-dark .bg-\[\#121212\],
+html[data-theme="light"] .keep-dark.bg-\[\#121212\],
+html[data-theme="light"] .keep-dark .bg-\[\#121212\] {
+  background: #121212 !important;
+  background-color: #121212 !important;
+}
+
+html[data-theme="light"] .theme-scope .keep-dark.bg-\[\#1C171A\],
+html[data-theme="light"] .theme-scope .keep-dark .bg-\[\#1C171A\],
+html[data-theme="light"] .keep-dark.bg-\[\#1C171A\],
+html[data-theme="light"] .keep-dark .bg-\[\#1C171A\] {
+  background-color: #1c171a !important;
+  border-color: #443b41 !important;
+}
+
+html[data-theme="light"] .theme-scope .keep-dark .bg-\[\#292427\],
+html[data-theme="light"] .keep-dark .bg-\[\#292427\] {
+  background-color: #292427 !important;
+  border-color: #574d53 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="light"] .theme-scope .keep-dark .text-white,
 html[data-theme="light"] .keep-dark .text-white {
   color: #ffffff !important;
 }
 
+html[data-theme="light"] .theme-scope .keep-dark .text-white\/85,
+html[data-theme="light"] .keep-dark .text-white\/85 {
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+
+html[data-theme="light"] .theme-scope .keep-dark .text-\[\#A69BA2\],
 html[data-theme="light"] .keep-dark .text-\[\#A69BA2\] {
   color: #a69ba2 !important;
 }
 
-html[data-theme="light"] .keep-dark .bg-\[\#1C171A\] {
-  background-color: #1c171a !important;
+html[data-theme="light"] .theme-scope .keep-dark .text-\[\#D6D1D4\],
+html[data-theme="light"] .keep-dark .text-\[\#D6D1D4\] {
+  color: #d6d1d4 !important;
 }
 
+html[data-theme="light"] .theme-scope .keep-dark .text-\[\#FFA2DF\],
+html[data-theme="light"] .keep-dark .text-\[\#FFA2DF\] {
+  color: #ffa2df !important;
+}
+
+html[data-theme="light"] .theme-scope .keep-dark .border-\[\#574D53\],
 html[data-theme="light"] .keep-dark .border-\[\#574D53\] {
   border-color: #574d53 !important;
 }
 
+html[data-theme="light"] .theme-scope .keep-dark .border-\[\#443B41\],
+html[data-theme="light"] .keep-dark .border-\[\#443B41\] {
+  border-color: #443b41 !important;
+}
+
+html[data-theme="light"] .theme-scope .keep-dark .text-gradient-mm,
 html[data-theme="light"] .keep-dark .text-gradient-mm {
   background: linear-gradient(to right, #f95396 56%, #f5bbd7 60%, #f5bbd7 64%, #f95396 68%);
   -webkit-background-clip: text;
