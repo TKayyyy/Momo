@@ -1,15 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { ChevronDown, FlaskConical, LogOut, ScrollText, Wallet as WalletIcon } from 'lucide-react'
+import { ChevronDown, FlaskConical, LogOut, Moon, ScrollText, Sun, Wallet as WalletIcon } from 'lucide-react'
 import { money } from '../api'
 import type { MetaInfo, TabKey, UserInfo, Wallet } from '../types'
 import { BrandLogo } from './BrandLogo'
 
 type Props = {
   activeTab: TabKey
+  theme: 'dark' | 'light'
   user: UserInfo | null
   wallet: Wallet | null
   meta: MetaInfo | null
   onSelectTab: (tab: TabKey) => void
+  onToggleTheme: () => void
   onOpenLogin: () => void
   onQuickDemo: () => void
   onLogout: () => void
@@ -49,9 +51,11 @@ const SANDBOX_ITEMS: {
 
 export function Navbar({
   activeTab,
+  theme,
   user,
   wallet,
   onSelectTab,
+  onToggleTheme,
   onOpenLogin,
   onQuickDemo,
   onLogout,
@@ -208,8 +212,27 @@ export function Navbar({
           </ul>
         </div>
 
-        {/* Right: Clean MoMo CTA (exact h-8 rounded-md bg-[#EB2F96] px-3.5 text-sm font-bold) */}
-        <div className="ml-auto flex flex-nowrap items-center space-x-2.5">
+        {/* Right: Dark/Light toggle + Account chip + Clean MoMo CTA */}
+        <div className="ml-auto flex flex-nowrap items-center space-x-2">
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            title={theme === 'dark' ? 'Chuyển sang chế độ Sáng (Light Mode)' : 'Chuyển sang chế độ Tối (Dark Mode)'}
+            aria-label={theme === 'dark' ? 'Chuyển sang chế độ Sáng' : 'Chuyển sang chế độ Tối'}
+            className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-[#E7E4E6] bg-[#FAF9FA] px-2.5 text-xs font-bold text-[#1C171A] transition-colors hover:border-[#EB2F96] hover:bg-[#FEF1F9] hover:text-[#A50064]"
+          >
+            {theme === 'dark' ? (
+              <>
+                <Sun className="h-3.5 w-3.5 text-[#EB2F96]" />
+                <span className="hidden md:inline">Sáng</span>
+              </>
+            ) : (
+              <>
+                <Moon className="h-3.5 w-3.5 text-[#A50064]" />
+                <span className="hidden md:inline">Tối</span>
+              </>
+            )}
+          </button>
           {user ? (
             <div ref={accountRef} className="relative hidden sm:block">
               <button
@@ -294,9 +317,9 @@ export function Navbar({
         </div>
       </nav>
 
-      {/* Clean dark Sandbox sub-bar when operating inside Lab / Wallet / Audit */}
+      {/* Clean Sandbox sub-bar when operating inside Lab / Wallet / Audit */}
       {inSandbox && user && (
-        <div className="border-t border-[#292427] bg-[#1C171A]">
+        <div className="theme-scope border-t border-[#292427] bg-[#1C171A]">
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 overflow-x-auto px-5 py-2 md:px-8">
             <div className="flex items-center gap-1.5">
               {SANDBOX_ITEMS.map(({ key, label, icon: Icon }) => {

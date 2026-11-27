@@ -162,7 +162,7 @@ export function SecurityHomeScreen({
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7 }}
-            className="relative aspect-square w-full max-w-[430px] shrink-0 overflow-hidden md:order-2 md:mx-auto md:max-w-[500px]"
+            className="studio-3d-frame relative aspect-square w-full max-w-[430px] shrink-0 overflow-hidden md:order-2 md:mx-auto md:max-w-[500px]"
           >
             <img
               src={heroShieldImg}
@@ -406,7 +406,7 @@ export function SecurityHomeScreen({
           </p>
 
           <div className="grid grid-cols-1 items-center gap-8 rounded-2xl border border-[#443B41] bg-[#1C171A] p-6 md:grid-cols-12 md:p-8">
-            <div className="md:col-span-6">
+            <div className="studio-3d-frame md:col-span-6">
               <img
                 src={dualCoreImg}
                 alt="Minh họa 3D Kiến trúc 2 Lõi bảo mật FINTRUST AI"

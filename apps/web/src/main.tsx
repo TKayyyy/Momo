@@ -42,6 +42,13 @@ function App() {
   const [meta, setMeta] = useState<MetaInfo | null>(null)
   const [wallet, setWallet] = useState<Wallet | null>(null)
   const [tab, setTab] = useState<TabKey>('home')
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    try {
+      return localStorage.getItem('fintrust-theme') === 'light' ? 'light' : 'dark'
+    } catch {
+      return 'dark'
+    }
+  })
   const [loginOpen, setLoginOpen] = useState(false)
   const [pendingNav, setPendingNav] = useState<{ tab: TabKey; scenario?: ScenarioId } | null>(null)
 
@@ -86,6 +93,15 @@ function App() {
     )
     return w
   }
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    try {
+      localStorage.setItem('fintrust-theme', theme)
+    } catch {
+      // Ignore storage access errors
+    }
+  }, [theme])
 
   useEffect(() => {
     api<MetaInfo>('/meta')
@@ -368,13 +384,15 @@ function App() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#121212] text-white">
+    <div className="theme-scope flex min-h-screen flex-col bg-[#121212] text-white">
       <Navbar
         activeTab={tab}
+        theme={theme}
         user={user}
         wallet={wallet}
         meta={meta}
         onSelectTab={(next) => navigateTo(next)}
+        onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
         onOpenLogin={() => {
           setError('')
           setLoginOpen(true)

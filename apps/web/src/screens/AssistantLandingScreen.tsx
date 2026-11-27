@@ -205,7 +205,7 @@ export function AssistantLandingScreen({ user, onQuickStartDemo, onNavigate }: P
       {/* 3. Phone Interactive Showcase + 4 Core Tasks */}
       <section className="border-t border-[#292427] bg-[#1C171A] py-20">
         <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-5 md:px-8 lg:grid-cols-12">
-          <div className="lg:col-span-5">
+          <div className="keep-dark rounded-3xl lg:col-span-5">
             <PhoneShowcase onTryScenario={(sc) => launch(sc)} />
           </div>
           <div className="space-y-5 lg:col-span-7">

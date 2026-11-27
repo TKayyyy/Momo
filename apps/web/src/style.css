@@ -182,3 +182,199 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #eb2f96;
 }
+
+/* ============================================================================
+   UNIFIED LIGHT MODE LAYER (html[data-theme="light"])
+   Instantly transforms all 7 screens + Modals into crisp momo.vn Light Mode
+   while preserving white text on .momo-card-grad, #EB2F96 CTAs & .keep-dark
+   ============================================================================ */
+html[data-theme="light"],
+html[data-theme="light"] body {
+  background-color: #faf9fa !important;
+  color: #1c171a !important;
+}
+
+html[data-theme="light"] ::-webkit-scrollbar-track {
+  background: #f5f4f5;
+}
+html[data-theme="light"] ::-webkit-scrollbar-thumb {
+  background: #d6d1d4;
+}
+
+/* Core surface inversions */
+html[data-theme="light"] .theme-scope .bg-\[\#121212\],
+html[data-theme="light"] .theme-scope.bg-\[\#121212\] {
+  background-color: #faf9fa !important;
+}
+
+html[data-theme="light"] .theme-scope .bg-\[\#292427\],
+html[data-theme="light"] .theme-scope .bg-\[\#292427\]\/80 {
+  background-color: #ffffff !important;
+  box-shadow: 0 2px 14px rgba(28, 23, 26, 0.05);
+}
+
+html[data-theme="light"] .theme-scope .bg-\[\#1C171A\],
+html[data-theme="light"] .theme-scope .bg-\[\#1C171A\]\/75,
+html[data-theme="light"] .theme-scope .bg-\[\#1C171A\]\/70,
+html[data-theme="light"] .theme-scope .bg-\[\#1C171A\]\/60 {
+  background-color: #f5f4f5 !important;
+}
+
+html[data-theme="light"] .theme-scope .bg-\[\#443B41\] {
+  background-color: #e7e4e6 !important;
+}
+
+/* Borders */
+html[data-theme="light"] .theme-scope .border-\[\#292427\],
+html[data-theme="light"] .theme-scope .border-\[\#443B41\] {
+  border-color: #e7e4e6 !important;
+}
+
+html[data-theme="light"] .theme-scope .border-\[\#574D53\] {
+  border-color: #d6d1d4 !important;
+}
+
+html[data-theme="light"] .theme-scope .divide-\[\#443B41\] > :not(:last-child),
+html[data-theme="light"] .theme-scope .divide-\[\#443B41\]\/60 > :not(:last-child) {
+  border-color: #e7e4e6 !important;
+}
+
+html[data-theme="light"] .theme-scope .ring-\[\#443B41\],
+html[data-theme="light"] .theme-scope .ring-\[\#574D53\] {
+  --tw-ring-color: #e7e4e6 !important;
+}
+
+/* Text colors (high-contrast ink on light surfaces) */
+html[data-theme="light"] .theme-scope .text-white,
+html[data-theme="light"] .theme-scope.text-white {
+  color: #1c171a !important;
+}
+
+html[data-theme="light"] .theme-scope .text-white\/90 {
+  color: #292427 !important;
+}
+
+html[data-theme="light"] .theme-scope .text-white\/75 {
+  color: #574d53 !important;
+}
+
+html[data-theme="light"] .theme-scope .text-\[\#D6D1D4\] {
+  color: #443b41 !important;
+}
+
+html[data-theme="light"] .theme-scope .text-\[\#A69BA2\] {
+  color: #796b73 !important;
+}
+
+html[data-theme="light"] .theme-scope .text-\[\#FFA2DF\] {
+  color: #a50064 !important;
+}
+
+html[data-theme="light"] .theme-scope .text-\[\#F95396\],
+html[data-theme="light"] .theme-scope .text-\[\#FF85C0\] {
+  color: #d42a87 !important;
+}
+
+html[data-theme="light"] .theme-scope .text-\[\#4ADE80\] {
+  color: #15803d !important;
+}
+
+html[data-theme="light"] .theme-scope .text-\[\#FCD34D\],
+html[data-theme="light"] .theme-scope .text-\[\#FBBF24\] {
+  color: #b45309 !important;
+}
+
+html[data-theme="light"] .theme-scope .text-\[\#8ED0FF\],
+html[data-theme="light"] .theme-scope .text-\[\#59B4FF\] {
+  color: #145ee1 !important;
+}
+
+/* Preserve crisp white text on solid pink CTAs, gradient cards & dark-framed components */
+html[data-theme="light"] .theme-scope .bg-\[\#EB2F96\],
+html[data-theme="light"] .theme-scope .bg-\[\#EB2F96\] *,
+html[data-theme="light"] .theme-scope .bg-\[\#574D53\],
+html[data-theme="light"] .theme-scope .bg-\[\#574D53\] *,
+html[data-theme="light"] .theme-scope .momo-card-grad,
+html[data-theme="light"] .theme-scope .momo-card-grad .text-white,
+html[data-theme="light"] .theme-scope .momo-card-grad .text-white\/85,
+html[data-theme="light"] .theme-scope .momo-card-grad h2,
+html[data-theme="light"] .theme-scope .momo-card-grad span,
+html[data-theme="light"] .theme-scope .momo-card-grad code {
+  color: #ffffff !important;
+}
+
+html[data-theme="light"] .theme-scope .momo-card-grad .bg-white,
+html[data-theme="light"] .theme-scope .momo-card-grad .bg-white * {
+  color: #a50064 !important;
+}
+
+html[data-theme="light"] .theme-scope .bg-white.text-\[\#1C171A\] {
+  background-color: #1c171a !important;
+  color: #ffffff !important;
+}
+
+/* Shimmering & AI gradients tuned for light backgrounds */
+html[data-theme="light"] .text-gradient-mm {
+  background: linear-gradient(to right, #a50064 46%, #eb2f96 58%, #fe68c6 62%, #a50064 74%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-size: 400% auto;
+}
+
+html[data-theme="light"] .ai-gradient {
+  background: linear-gradient(243.08deg, #a50064 0%, #eb2f96 52%, #5b2cb6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Evidence highlight readability in Light Mode */
+html[data-theme="light"] .evidence-highlight-dark {
+  background-color: #faf9fa !important;
+  border-color: #d6d1d4 !important;
+  color: #1c171a !important;
+}
+
+html[data-theme="light"] .evidence-highlight-dark mark {
+  background: #fee5f6 !important;
+  color: #a50064 !important;
+  border-color: #fe68c6 !important;
+}
+
+/* Dark 3D studio showcase frame in Light Mode so mix-blend-lighten pops cleanly */
+html[data-theme="light"] .studio-3d-frame {
+  background-color: #121212 !important;
+  border-radius: 1.5rem;
+  padding: 1.25rem;
+  box-shadow: 0 20px 50px rgba(165, 0, 100, 0.14);
+}
+
+/* Hover states on light surfaces */
+html[data-theme="light"] .theme-scope .hover\:bg-\[\#292427\]:hover {
+  background-color: #fef1f9 !important;
+}
+
+html[data-theme="light"] .theme-scope .hover\:bg-\[\#1C171A\]\/70:hover,
+html[data-theme="light"] .theme-scope .hover\:bg-\[\#1C171A\]\/60:hover {
+  background-color: #fef1f9 !important;
+}
+
+html[data-theme="light"] .theme-scope .hover\:text-white:hover {
+  color: #a50064 !important;
+}
+
+html[data-theme="light"] .theme-scope .bg-gradient-radial-mm {
+  opacity: 0.2 !important;
+}
+
+/* Explicit .keep-dark exemption (Footer, PhoneShowcase) */
+html[data-theme="light"] .keep-dark {
+  background-color: #1c171a !important;
+  color: #c9cbcf !important;
+}
+
+html[data-theme="light"] .keep-dark .text-white {
+  color: #ffffff !important;
+}
+
