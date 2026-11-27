@@ -34,7 +34,7 @@ Kiểm tra các công cụ cần có:
 - `git`
 - **Docker Desktop** (đang chạy, bật Buildx hỗ trợ `linux/arm64`)
 - **AWS CLI v2**
-- **Terraform >= 1.7**
+- **Terraform >= 1.10** (`< 2.0`)
 
 Nếu máy chưa cài `aws` hoặc `terraform`, cài nhanh bằng `winget` (mở lại PowerShell sau khi cài):
 
@@ -111,24 +111,24 @@ Từ thư mục gốc repo (đang ở nhánh `infra`):
 ```
 
 Script tự động thực hiện đúng **6 pha chuẩn** để tránh lỗi *chicken-and-egg* (Lambda cần image có sẵn trên ECR trước khi `terraform apply` toàn bộ):
-1. `terraform init` + `terraform apply -target=aws_ecr_repository.fintrust` (tạo ECR trước).
+1. `terraform init` + `terraform validate` + `terraform apply -target=module.registry` (tạo ECR trước).
 2. Export code từ `git archive main` + ghép `Dockerfile.lambda` & `lambda_handler.py` → build `linux/arm64` (với `--provenance=false --sbom=false`) → push lên ECR.
-3. Chạy `terraform apply` toàn bộ stack `v3` (~6–8 phút do RDS PostgreSQL và CloudFront khởi tạo).
+3. Chạy `terraform apply` toàn bộ composition `v3` (~6–8 phút do RDS PostgreSQL và CloudFront khởi tạo).
 4. Gọi `fintrust-dev-db-init` Lambda trong Private VPC để khởi tạo 12 bảng PostgreSQL & seed dữ liệu demo.
 5. Chạy `seed-cognito-users.ps1` tạo sẵn tài khoản **`demo`** (`owner_demo`) và **`linh`** (`owner_linh`) ở trạng thái `CONFIRMED`.
 6. Build React SPA qua container `node:22-bookworm-slim` (không cần cài Node trên Windows) → `aws s3 sync` vào S3 private → invalidate CloudFront `/*` → chạy `smoke-test-dev.ps1`.
 
 ---
 
-## 7. Cách B — Deploy thủ công từng bước (khi cần debug)
+## 7. Cách B — Deploy thủ công từng bước (chuẩn `-chdir` & `tfplan`)
 
-### Bước 1: Tạo ECR Repository trước
+### Bước 1: Format, khởi tạo, kiểm định & tạo ECR trước (`module.registry`)
 ```powershell
-cd terraform\environments\dev
-terraform init
-terraform apply -target=aws_ecr_repository.fintrust -target=aws_ecr_lifecycle_policy.fintrust
-$ECR_URL = terraform output -raw ecr_repository_url
-cd ..\..\..
+terraform fmt -recursive terraform
+terraform -chdir=terraform/environments/dev init
+terraform -chdir=terraform/environments/dev validate
+terraform -chdir=terraform/environments/dev apply -target=module.registry
+$ECR_URL = terraform -chdir=terraform/environments/dev output -raw ecr_repository_url
 ```
 
 ### Bước 2: Build & Push ARM64 Lambda Container Image lên ECR
@@ -139,16 +139,14 @@ cd ..\..\..
 
 ### Bước 3: Triển khai toàn bộ hạ tầng `dev` (`v3`)
 ```powershell
-cd terraform\environments\dev
-terraform plan -out=dev.tfplan
-terraform apply dev.tfplan
-terraform output
-cd ..\..\..
+terraform -chdir=terraform/environments/dev plan -out=dev.tfplan
+terraform -chdir=terraform/environments/dev apply dev.tfplan
+terraform -chdir=terraform/environments/dev output inventory
 ```
 
 ### Bước 4: Khởi tạo Database PostgreSQL trong Private VPC
 ```powershell
-$DB_INIT_FN = (cd terraform\environments\dev; terraform output -raw lambda_db_init_function_name)
+$DB_INIT_FN = terraform -chdir=terraform/environments/dev output -raw lambda_db_init_function_name
 aws lambda invoke --region us-east-1 --function-name $DB_INIT_FN --cli-binary-format raw-in-base64-out --payload '{"action":"init"}' db-init-out.json
 Get-Content db-init-out.json
 ```
@@ -163,10 +161,11 @@ Get-Content db-init-out.json
 .\scripts\build-and-push-dev.ps1 -AppRef main -Region us-east-1 -SkipBackend -DeployFrontend
 ```
 
-### Bước 7: Smoke test end-to-end
+### Bước 7: Smoke test & kiểm định hạ tầng
 ```powershell
 .\scripts\smoke-test-dev.ps1 -Region us-east-1 -Password "FinTrustDemo!2026"
 ```
+Xem thêm checklist kiểm định Zero-Trust (0 IGW/NAT, Default SG trống, S3 OAC) tại [`terraform/tests/README.md`](../terraform/tests/README.md).
 
 ---
 
@@ -203,7 +202,7 @@ aws logs tail /aws/apigateway/fintrust-dev-http-api --region us-east-1 --follow
 | Triệu chứng | Nguyên nhân | Cách khắc phục |
 |---|---|---|
 | Lambda tạo lỗi `image manifest media type is not supported` | Docker Desktop mặc định tạo OCI attestation manifest | Đảm bảo build với `--provenance=false --sbom=false --platform linux/arm64` (dùng `scripts/build-and-push-dev.ps1`). |
-| API trả `403 Forbidden` từ CloudFront `/api/*` | Forward `Host` header của CloudFront sang API Gateway | Module `frontend-edge` đã khóa sẵn `Managed-CachingDisabled` + `Managed-AllViewerExceptHostHeader` — không đổi sang `AllViewer`. |
+| API trả `403 Forbidden` từ CloudFront `/api/*` | Forward `Host` header của CloudFront sang API Gateway | Module `edge` đã khóa sẵn `Managed-CachingDisabled` + `Managed-AllViewerExceptHostHeader` — không đổi sang `AllViewer`. |
 | API trả `401 Unauthorized` dù đã login Cognito | Truyền nhầm hoặc thiếu `Authorization: Bearer <IdToken>` | Dùng **`IdToken`** (chứa `aud = client_id` và `custom:owner_id`) và đảm bảo `enable_cognito_jwt_authorizer` khớp với chế độ auth của nhánh `main`. |
 | Bedrock trả `AccessDeniedException` | Tài khoản chưa bật quyền truy cập model Nova Lite hoặc sai `bedrock_model_id` | Kiểm tra `us.amazon.nova-lite-v1:0` trong Amazon Bedrock Console (`us-east-1`) và IAM policy `fintrust-dev-bedrock-least-privilege`. |
 | Lambda lạnh đầu tiên mất ~3–5 giây | Cold-start lần đầu nạp `scikit-learn` + `baseline.joblib` và gắn ENI VPC | Bình thường với Lambda Container Free Tier; các request tiếp theo < 80 ms. Trước giờ chấm chung kết 5 phút, gọi `GET /api/health` 1 lần để làm ấm. |

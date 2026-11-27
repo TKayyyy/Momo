@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     Idempotently create confirmed Cognito users (`demo` and `linh`) for FinTrust AI dev (v3).
 #>

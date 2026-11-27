@@ -20,15 +20,12 @@ Tài liệu mô tả kiến trúc và lộ trình nâng cấp từ `dev` (`v3`) 
 
 ---
 
-## 2. Cấu trúc Terraform mục tiêu cho `terraform/environments/staging/`
+## 2. Composition Terraform mục tiêu cho `terraform/environments/staging/`
 
-Thư mục [`terraform/environments/staging/`](../terraform/environments/staging/) đã khởi tạo sẵn `versions.tf`, `variables.tf` (`vpc_cidr = 10.20.0.0/16`) và `terraform.tfvars.example`. Khi kích hoạt `staging`, chỉ cần tái sử dụng 3 module có sẵn và bổ sung các file sau:
+Thư mục [`terraform/environments/staging/`](../terraform/environments/staging/) đã chuẩn hóa sẵn `versions.tf`, `backend.tf`, `providers.tf`, `variables.tf` (`vpc_cidr = 10.20.0.0/16`) và `terraform.tfvars.example`. Giống `dev`, `staging/main.tf` sẽ là lớp composition mỏng tái sử dụng trực tiếp **9/11 module** sẵn có (`network`, `vpc-endpoints`, `security`, `registry`, `database`, `auth`, `ai`, `edge`, `observability`) và chỉ bổ sung thêm 2 module mới:
 
-1. **`network.tf`**: VPC `10.20.0.0/16` (2 Public Subnets cho ALB + 2 Private Subnets cho ECS/RDS), Internet Gateway cho Public Subnet, 5 Interface Endpoints + 1 S3 Gateway Endpoint.
-2. **`waf.tf`**: `aws_wafv2_web_acl` (scope `CLOUDFRONT`, `us-east-1`) với IP Rate Limit (`1000 req / 5 min`), Bot/Size limit, và rule `Count` riêng cho `/api/run` & `/api/inspect`.
-3. **`edge.tf`**: Gọi `module "frontend_edge"` truyền `web_acl_arn = aws_wafv2_web_acl.cloudfront.arn`, `api_origin_domain_name = aws_lb.main.dns_name`, `api_origin_custom_header_name = "X-Origin-Verify"`.
-4. **`ecs.tf`**: ECS Cluster, Task Definition (`FARGATE`, `ARM64`, `512 CPU / 1024 MiB` cho `baseline` hoặc `1024 CPU / 4096 MiB` cho `Transformer v3`), ECS Service (`desired_count = 2`, healthcheck `/api/health`), ALB Listener rule kiểm tra `X-Origin-Verify`.
-5. **`database.tf`**: RDS PostgreSQL Multi-AZ + `aws_secretsmanager_secret` lưu `FINTRUST_DATABASE_URL` nạp qua `secrets` trong ECS Task Definition.
+1. **`modules/waf`**: `aws_wafv2_web_acl` (scope `CLOUDFRONT`, `us-east-1`) với IP Rate Limit (`1000 req / 5 min`), Bot/Size limit, và rule `Count` riêng cho `/api/run` & `/api/inspect` → truyền `web_acl_arn` vào `modules/edge`.
+2. **`modules/ecs-fargate`**: ALB (kiểm tra header `X-Origin-Verify` từ `modules/edge`) + ECS Cluster/Task Definition (`FARGATE`, `ARM64`, `512 CPU / 1024 MiB` cho `baseline` hoặc `1024 CPU / 4096 MiB` cho `Transformer v3`) + ECS Service Multi-AZ + Secrets Manager nạp động vào container.
 
 ---
 

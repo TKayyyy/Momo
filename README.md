@@ -39,14 +39,25 @@ Nhánh **`infra`** là nhánh độc lập (orphan branch) **chỉ chứa Infras
 │   ├── smoke-test-dev.ps1                 # Kiểm thử CloudFront + /api/health + JWT + /api/inspect
 │   └── destroy-dev.ps1                    # Xóa sạch toàn bộ tài nguyên dev sau 11/12/2026
 └── terraform/
-    ├── modules/
-    │   ├── cognito-auth/                  # Cognito User Pool + SPA Client + custom:owner_id
-    │   ├── bedrock-guardrail/             # Bedrock Guardrail (PROMPT_ATTACK HIGH + PII anonymize)
-    │   └── frontend-edge/                 # S3 Private + OAC + CloudFront (/* SPA, /api/* Backend)
-    └── environments/
-        ├── dev/                           # ⭐ Full Terraform v3 Ultra-Lean Serverless
-        ├── staging/                       # Khung Terraform v1 Zero-Trust PrivateLink
-        └── prod/                          # Khung Terraform v0 Enterprise Fintech
+    ├── README.md                          # Hướng dẫn chuẩn Terraform (-chdir, fmt, validate, plan/apply)
+    ├── tests/
+    │   └── README.md                      # Checklist kiểm định Zero-Trust & smoke test cho dev (v3)
+    ├── modules/                           # 11 Reusable Resource & Infrastructure Modules
+    │   ├── network/                       # Bọc terraform-aws-modules/vpc/aws (v6.5.1): v3/v1/v0
+    │   ├── vpc-endpoints/                 # PrivateLink Interface & Gateway VPC Endpoints
+    │   ├── security/                      # Default SG lockdown (default-sg.tf) + SGs + IAM Least Privilege
+    │   ├── registry/                      # ECR Repository (IMMUTABLE + scan_on_push + lifecycle)
+    │   ├── database/                      # RDS PostgreSQL 16 Private + KMS + TLS force_ssl
+    │   ├── auth/                          # Cognito User Pool + SPA Client + custom:owner_id
+    │   ├── ai/                            # Bedrock Guardrails (PROMPT_ATTACK HIGH + PII anonymize)
+    │   ├── api-gateway/                   # HTTP API v2 + Native Cognito JWT Authorizer + Throttling
+    │   ├── edge/                          # S3 Private (OAC) + CloudFront (/* SPA, /api/* Backend)
+    │   ├── serverless-compute/            # ARM64 Lambda Container (API + DB Init) & Route wiring
+    │   └── observability/                 # CloudTrail Management Trail + AWS Budgets ($5/$10/$15)
+    └── environments/                      # Thin Composition Layer (KHÔNG chứa raw resource rời)
+        ├── dev/                           # ⭐ Composition v3 Ultra-Lean Serverless (main.tf chỉ ghép 11 module)
+        ├── staging/                       # Khung Composition v1 Zero-Trust PrivateLink
+        └── prod/                          # Khung Composition v0 Enterprise Fintech
 ```
 
 ---

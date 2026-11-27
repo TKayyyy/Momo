@@ -34,12 +34,15 @@ try {
         Copy-Item "terraform.tfvars.example" "terraform.tfvars"
     }
 
-    Write-Host "`n[Phase 1/6] terraform init & bootstrap ECR repository..." -ForegroundColor Cyan
+    Write-Host "`n[Phase 1/6] terraform init, validate & bootstrap ECR (module.registry)..." -ForegroundColor Cyan
     terraform init -upgrade
     if ($LASTEXITCODE -ne 0) { throw "terraform init failed." }
 
-    terraform apply -target=aws_ecr_repository.fintrust -target=aws_ecr_lifecycle_policy.fintrust -var="lambda_image_tag=$ImageTag" @ApproveFlag
-    if ($LASTEXITCODE -ne 0) { throw "Phase 1 ECR apply failed." }
+    terraform validate
+    if ($LASTEXITCODE -ne 0) { throw "terraform validate failed." }
+
+    terraform apply -target=module.registry -var="lambda_image_tag=$ImageTag" @ApproveFlag
+    if ($LASTEXITCODE -ne 0) { throw "Phase 1 module.registry apply failed." }
 
     $EcrUrl = (terraform output -raw ecr_repository_url).Trim()
 } finally {

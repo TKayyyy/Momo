@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     End-to-end smoke test for FinTrust AI dev (v3): CloudFront SPA, /api/health, JWT Authorizer gate, Cognito login.
 #>
@@ -71,5 +71,5 @@ try {
         -Body $payload
     Write-Host "   [OK] Detector response: $($inspect | ConvertTo-Json -Compress)" -ForegroundColor Green
 } catch {
-    Write-Warning "Authenticated /api/inspect failed (check if backend branch 'main' has Cognito JWT middleware integrated — see docs/app-integration-checklist.md): $($_.Exception.Message)"
+    Write-Warning "Authenticated /api/inspect failed (check if backend branch 'main' has Cognito JWT middleware integrated - see docs/app-integration-checklist.md): $($_.Exception.Message)"
 }
