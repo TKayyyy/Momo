@@ -3,6 +3,7 @@ import {
   Award,
   BookOpen,
   ChevronDown,
+  Compass,
   Cpu,
   FileText,
   FlaskConical,
@@ -31,6 +32,7 @@ type Props = {
   meta: MetaInfo | null
   onSelectTab: (tab: TabKey) => void
   onToggleTheme: () => void
+  onStartTour: () => void
   onOpenLogin: () => void
   onQuickDemo: () => void
   onLogout: () => void
@@ -115,6 +117,7 @@ export function Navbar({
   wallet,
   onSelectTab,
   onToggleTheme,
+  onStartTour,
   onOpenLogin,
   onQuickDemo,
   onLogout,
@@ -201,6 +204,15 @@ export function Navbar({
           </ul>
 
           <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={onStartTour}
+              className="inline-flex items-center gap-1 rounded-full bg-[#EB2F96] px-2.5 py-0.5 text-[11px] font-bold text-white shadow-2xs transition hover:bg-[#A50064]"
+            >
+              <Compass className="h-3 w-3" />
+              <span>Hướng dẫn Demo khoanh vùng (7 bước)</span>
+            </button>
+            <span className="h-3.5 w-px bg-[#E7E4E6]" />
             <button
               type="button"
               onClick={() => onSelectTab('report')}
