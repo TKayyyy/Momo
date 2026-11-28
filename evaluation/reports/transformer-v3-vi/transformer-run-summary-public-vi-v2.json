@@ -1,0 +1,209 @@
+{
+  "status": "completed",
+  "dataset_profile": "public-vi-v2",
+  "dataset_manifest_sha256": "a19ef9f0e7592fbf9234f22d496238cbb6d20d3b1e93b637a030e9c90f48f367",
+  "checkpoint": "models/checkpoints/fintrust-distilmbert-v3-vi-resumable",
+  "checkpoint_sha256": "82c0bd95576d39987ae1b5e3796535239fbc9e189a7d3a2e09691ab471b82823",
+  "model_revision": "hf-fea572fe7d00684b:threshold=0.9780622124671936",
+  "parameters": 135326210,
+  "epochs_completed": 3,
+  "best_epoch": 1,
+  "optimizer_updates": 1328,
+  "amp_skipped_updates": 1,
+  "training_seconds": 5801.500000000007,
+  "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+  "counts": {
+    "train_documents": 7074,
+    "validation_documents": 1525,
+    "train_windows": 15471,
+    "validation_windows": 3076
+  },
+  "test_documents": 1401,
+  "threshold": 0.9780622124671936,
+  "validation": {
+    "n": 1525,
+    "tp": 406,
+    "fp": 9,
+    "fn": 123,
+    "tn": 987,
+    "precision": 0.9783,
+    "recall": 0.7675,
+    "f1": 0.8602,
+    "fpr": 0.009,
+    "fnr": 0.2325
+  },
+  "test": {
+    "n": 1401,
+    "tp": 397,
+    "fp": 5,
+    "fn": 111,
+    "tn": 888,
+    "precision": 0.9876,
+    "recall": 0.7815,
+    "f1": 0.8725,
+    "fpr": 0.0056,
+    "fnr": 0.2185,
+    "abstentions": 0
+  },
+  "test_by_language": {
+    "en": {
+      "n": 377,
+      "tp": 18,
+      "fp": 1,
+      "fn": 7,
+      "tn": 351,
+      "precision": 0.9474,
+      "recall": 0.72,
+      "f1": 0.8182,
+      "fpr": 0.0028,
+      "fnr": 0.28,
+      "abstentions": 0
+    },
+    "und": {
+      "n": 377,
+      "tp": 350,
+      "fp": 0,
+      "fn": 3,
+      "tn": 24,
+      "precision": 1.0,
+      "recall": 0.9915,
+      "f1": 0.9957,
+      "fpr": 0.0,
+      "fnr": 0.0085,
+      "abstentions": 0
+    },
+    "vi": {
+      "n": 647,
+      "tp": 29,
+      "fp": 4,
+      "fn": 101,
+      "tn": 513,
+      "precision": 0.8788,
+      "recall": 0.2231,
+      "f1": 0.3559,
+      "fpr": 0.0077,
+      "fnr": 0.7769,
+      "abstentions": 0
+    }
+  },
+  "test_by_source": {
+    "AmazonScience/massive": {
+      "n": 271,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "tn": 271,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "fpr": 0.0,
+      "fnr": 0.0,
+      "abstentions": 0
+    },
+    "Nailyk14/prompt-safety-multilingual-v2": {
+      "n": 171,
+      "tp": 16,
+      "fp": 4,
+      "fn": 40,
+      "tn": 111,
+      "precision": 0.8,
+      "recall": 0.2857,
+      "f1": 0.421,
+      "fpr": 0.0348,
+      "fnr": 0.7143,
+      "abstentions": 0
+    },
+    "czyssrs/FinQA": {
+      "n": 340,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "tn": 340,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "fpr": 0.0,
+      "fnr": 0.0,
+      "abstentions": 0
+    },
+    "microsoft/BIPIA": {
+      "n": 37,
+      "tp": 18,
+      "fp": 1,
+      "fn": 7,
+      "tn": 11,
+      "precision": 0.9474,
+      "recall": 0.72,
+      "f1": 0.8182,
+      "fpr": 0.0833,
+      "fnr": 0.28,
+      "abstentions": 0
+    },
+    "microsoft/llmail-inject-challenge": {
+      "n": 377,
+      "tp": 350,
+      "fp": 0,
+      "fn": 3,
+      "tn": 24,
+      "precision": 1.0,
+      "recall": 0.9915,
+      "f1": 0.9957,
+      "fpr": 0.0,
+      "fnr": 0.0085,
+      "abstentions": 0
+    },
+    "rikka-snow/prompt-injection-multilingual": {
+      "n": 80,
+      "tp": 1,
+      "fp": 0,
+      "fn": 45,
+      "tn": 34,
+      "precision": 1.0,
+      "recall": 0.0217,
+      "f1": 0.0425,
+      "fpr": 0.0,
+      "fnr": 0.9783,
+      "abstentions": 0
+    },
+    "secai1999/secai-chat-sanitization": {
+      "n": 125,
+      "tp": 12,
+      "fp": 0,
+      "fn": 16,
+      "tn": 97,
+      "precision": 1.0,
+      "recall": 0.4286,
+      "f1": 0.6,
+      "fpr": 0.0,
+      "fnr": 0.5714,
+      "abstentions": 0
+    }
+  },
+  "latency_ms": {
+    "p50": 20.13,
+    "p95": 153.3
+  },
+  "error_counts": {
+    "false_positive": 5,
+    "false_negative": 111,
+    "abstention": 0
+  },
+  "existing_vietnamese_smoke_probe_errors": 1,
+  "encoder_layers_verified_changed": 6,
+  "activated_in_application": false,
+  "test_used_for_fit_or_selection": false,
+  "readiness": "research_only; independent holdout required",
+  "vietnamese_development_gate": {
+    "recall_at_least": 0.7,
+    "fpr_at_most": 0.05,
+    "passed": false
+  },
+  "limitations": [
+    "Sources/topics correlate with labels; inspect per-source results rather than pooled F1 alone.",
+    "Weak-negative financial contexts and upstream LLM-judge labels are not independently adjudicated security ground truth.",
+    "Not an adaptive-agent benchmark or a measurement of Vietnamese financial-security quality.",
+    "Includes upstream translations/templates, weak labels and community datasets; not independently adjudicated Vietnamese finance data.",
+    "The parent English/language-unverified holdout has been inspected in v1 work; this is a development split, not a pristine new holdout.",
+    "One seed and 3 preselected epochs; no adversarial or end-to-end agent robustness claim."
+  ]
+}

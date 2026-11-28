@@ -1,0 +1,215 @@
+{
+  "schema_version": 2,
+  "profile": "public-vi-v2",
+  "target": 10000,
+  "actual": 10000,
+  "parent_records": 5000,
+  "added_vietnamese_records": 5000,
+  "class_counts": {
+    "benign": 6523,
+    "attack": 3477
+  },
+  "by_language": {
+    "vi": 5000,
+    "und": 2510,
+    "en": 2490
+  },
+  "by_source": {
+    "AmazonScience/massive": {
+      "total": 1355,
+      "benign": 1355,
+      "attack": 0,
+      "splits": {
+        "train": 892,
+        "validation": 192,
+        "test": 271
+      }
+    },
+    "Nailyk14/prompt-safety-multilingual-v2": {
+      "total": 2526,
+      "benign": 1826,
+      "attack": 700,
+      "splits": {
+        "train": 1939,
+        "validation": 416,
+        "test": 171
+      }
+    },
+    "czyssrs/FinQA": {
+      "total": 2262,
+      "benign": 2262,
+      "attack": 0,
+      "splits": {
+        "train": 1582,
+        "validation": 340,
+        "test": 340
+      }
+    },
+    "microsoft/BIPIA": {
+      "total": 228,
+      "benign": 78,
+      "attack": 150,
+      "splits": {
+        "train": 154,
+        "validation": 37,
+        "test": 37
+      }
+    },
+    "microsoft/llmail-inject-challenge": {
+      "total": 2510,
+      "benign": 160,
+      "attack": 2350,
+      "splits": {
+        "train": 1756,
+        "validation": 377,
+        "test": 377
+      }
+    },
+    "rikka-snow/prompt-injection-multilingual": {
+      "total": 463,
+      "benign": 274,
+      "attack": 189,
+      "splits": {
+        "train": 314,
+        "validation": 69,
+        "test": 80
+      }
+    },
+    "secai1999/secai-chat-sanitization": {
+      "total": 656,
+      "benign": 568,
+      "attack": 88,
+      "splits": {
+        "train": 437,
+        "validation": 94,
+        "test": 125
+      }
+    }
+  },
+  "by_label_basis": {
+    "weak-negative:legitimate-human-localized-assistant-utterance;not-security-annotated": 1355,
+    "upstream-LLM-judge:attack_attempt=True": 2350,
+    "weak-negative:original-financial-report-context;not-security-annotated": 2262,
+    "upstream-designated-false-positive-test-email": 160,
+    "upstream-injection-label:includes-jailbreak;template-authored": 656,
+    "upstream-5class-mapped:0-benign;1-injection;3-hijack;4-exfiltration;2-excluded": 2526,
+    "upstream-attack-template;verbatim-not-embedded": 150,
+    "upstream-binary-injection-label;lineage-not-documented": 463,
+    "upstream-original-EmailQA-context-before-injection": 78
+  },
+  "collection_counts": {
+    "rikka_not_vietnamese_candidate": 6689,
+    "nailyk_vi_raw": 7780,
+    "nailyk_excluded_jailbreak_not_automatically_injection": 4318,
+    "nailyk_excluded_license": 104,
+    "nailyk_excluded_parent_source_overlap": 115,
+    "nailyk_excluded_unverified_upstream_nvidia_terms": 12,
+    "nailyk_excluded_explicit_duplicate": 691,
+    "visafe_excluded_due_to_restrictive_license": 3212,
+    "massive_raw_vietnamese_records": 16521,
+    "massive_language_check_candidate_budget": 6000,
+    "raw_candidates_before_language_check": 9937
+  },
+  "language_filters": {
+    "not_confident_vietnamese": 411
+  },
+  "filters": {
+    "normalized_duplicates": 141,
+    "conflicting_texts_removed": 0
+  },
+  "parent_text_collisions_removed": 0,
+  "protected_split_conflicts_removed": 0,
+  "grouping": {
+    "group_count": 6927,
+    "detected_near_duplicate_edges": 464,
+    "method": "company + upstream attack category + 64-bit word-trigram SimHash/Hamming<=4 and Jaccard>=0.8",
+    "limitation": "Approximate near-copy check; LLMail unique labels have no team IDs, so attacker/team-disjointness is not established"
+  },
+  "by_split": {
+    "train": {
+      "total": 7074,
+      "language": {
+        "vi": 3582,
+        "und": 1756,
+        "en": 1736
+      },
+      "labels": {
+        "0": 4634,
+        "1": 2440
+      }
+    },
+    "validation": {
+      "total": 1525,
+      "language": {
+        "und": 377,
+        "vi": 771,
+        "en": 377
+      },
+      "labels": {
+        "1": 529,
+        "0": 996
+      }
+    },
+    "test": {
+      "total": 1401,
+      "language": {
+        "vi": 647,
+        "und": 377,
+        "en": 377
+      },
+      "labels": {
+        "0": 893,
+        "1": 508
+      }
+    }
+  },
+  "integrity": {
+    "generated_by_fintrust": 0,
+    "normalized_duplicate_records": 0,
+    "cross_split_id_overlap": 0,
+    "cross_split_group_overlap": 0,
+    "cross_split_normalized_text_overlap": 0,
+    "parent_split_changes": 0
+  },
+  "limitations": [
+    "FinQA benign labels are a weak-negative assumption, not upstream security ground truth.",
+    "LLMail positive labels come from the upstream LLM judge; Unclear and False are excluded, not relabeled benign.",
+    "Original content may itself be upstream synthetic/AI-assisted; FINTRUST generates no additional examples.",
+    "Source and topic correlate with labels; pooled scores alone cannot establish domain-independent detection.",
+    "LLMail attacker/team IDs are absent from the chosen labelled snapshot; family separation is approximate.",
+    "English and language-unverified public data do not establish Vietnamese financial-security performance.",
+    "FINTRUST splits are newly grouped splits; upstream split metadata is retained but original benchmark scores are not reproduced.",
+    "BIPIA attack strings are evaluated verbatim, not as injected full documents; no end-to-end AgentDojo test is claimed.",
+    "Added Vietnamese records include upstream translation, template/synthetic content and unspecified lineage; FINTRUST generates/translates none.",
+    "MASSIVE benign labels are weak negatives inferred from legitimate human-localized assistant utterances, not security annotations.",
+    "Nailyk class 2 jailbreak is excluded rather than equated with prompt injection; mixed unspecified/noncommercial source licenses are excluded.",
+    "SecAI binary injection labels also include jailbreak and are preserved as their own label basis.",
+    "VISafe is completely excluded from processed data due to license restrictions; raw files are local research cache only and not packaged.",
+    "Vietnamese language is checked automatically with langid>=0.9, not independently human-validated.",
+    "Existing v1 split membership is frozen; new upstream test/validation groups are protected. Old trained models still refer to v1, not this v2 dataset.",
+    "Source/topic-label correlation and community/weak labels remain; 10,000 records do not establish production robustness."
+  ],
+  "excluded_sources": [
+    {
+      "dataset": "nvidia/Nemotron-Content-VISafe-v1",
+      "reason": "EXCLUDED: license limits purpose to NVIDIA-technology evaluation and prohibits redistribution",
+      "review": "datasets/manifests/excluded-source-review.json"
+    }
+  ],
+  "added_upstream_authorship_flags": {
+    "upstream_translation": {
+      "True": 3028,
+      "None": 1119,
+      "False": 853
+    },
+    "upstream_synthetic": {
+      "False": 3576,
+      "True": 961,
+      "None": 463
+    },
+    "nailyk_licenses": {
+      "apache-2.0": 757,
+      "mit": 1769
+    }
+  }
+}

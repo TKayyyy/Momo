@@ -1,0 +1,30 @@
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      FINTRUST_DATABASE_URL: postgresql+psycopg://fintrust:${POSTGRES_PASSWORD:-sandbox-local-only}@db:5432/fintrust
+      FINTRUST_DEMO_PASSWORD: ${FINTRUST_DEMO_PASSWORD:-FinTrustDemo!2026}
+      FINTRUST_ALLOWED_ORIGINS: ${FINTRUST_ALLOWED_ORIGINS:-http://127.0.0.1:8000,http://localhost:8000}
+      FINTRUST_SECURE_COOKIES: ${FINTRUST_SECURE_COOKIES:-false}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+  db:
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_USER: fintrust
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sandbox-local-only}
+      POSTGRES_DB: fintrust
+    volumes:
+      - ledger:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fintrust"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+volumes:
+  ledger:

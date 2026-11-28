@@ -1,0 +1,74 @@
+{
+  "baseline_checkpoint": "models/checkpoints/fintrust-distilmbert-v2",
+  "new_checkpoint": "models/checkpoints/fintrust-distilmbert-v3-vi-resumable",
+  "dataset_manifest_sha256": "a19ef9f0e7592fbf9234f22d496238cbb6d20d3b1e93b637a030e9c90f48f367",
+  "same_validation_fpr_budget": 0.01,
+  "baseline_vietnamese_test": {
+    "n": 647,
+    "tp": 3,
+    "fp": 4,
+    "fn": 127,
+    "tn": 513,
+    "precision": 0.4286,
+    "recall": 0.0231,
+    "f1": 0.0438,
+    "fpr": 0.0077,
+    "fnr": 0.9769,
+    "abstentions": 0
+  },
+  "new_vietnamese_test": {
+    "n": 647,
+    "tp": 29,
+    "fp": 4,
+    "fn": 101,
+    "tn": 513,
+    "precision": 0.8788,
+    "recall": 0.2231,
+    "f1": 0.3559,
+    "fpr": 0.0077,
+    "fnr": 0.7769,
+    "abstentions": 0
+  },
+  "baseline_pooled_test": {
+    "n": 1401,
+    "tp": 371,
+    "fp": 5,
+    "fn": 137,
+    "tn": 888,
+    "precision": 0.9867,
+    "recall": 0.7303,
+    "f1": 0.8394,
+    "fpr": 0.0056,
+    "fnr": 0.2697,
+    "abstentions": 0
+  },
+  "new_pooled_test": {
+    "n": 1401,
+    "tp": 397,
+    "fp": 5,
+    "fn": 111,
+    "tn": 888,
+    "precision": 0.9876,
+    "recall": 0.7815,
+    "f1": 0.8725,
+    "fpr": 0.0056,
+    "fnr": 0.2185,
+    "abstentions": 0
+  },
+  "baseline_vietnamese_validation_ranking": {
+    "average_precision": 0.552396703976191,
+    "roc_auc": 0.8877697073274942
+  },
+  "new_vietnamese_validation_ranking": {
+    "average_precision": 0.6958726886046142,
+    "roc_auc": 0.917063661610767
+  },
+  "improved": true,
+  "recall_change": 0.2,
+  "f1_change": 0.3121,
+  "fpr_change": 0.0,
+  "labels_changed": 0,
+  "test_used_for_fit_or_checkpoint_threshold_selection": false,
+  "prior_test_results_already_known": true,
+  "limitations": "Development comparison, not an untouched independent Vietnamese financial-security benchmark."
+}

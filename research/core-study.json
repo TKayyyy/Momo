@@ -1,0 +1,528 @@
+{
+  "schema_version": 1,
+  "reviewed_on": "2026-11-26",
+  "project": "FINTRUST AI",
+  "status": "Literature review completed; a local FINTRUST sandbox has now been implemented and its baseline and regression tests executed. This remains an adaptation, not an independent paper reproduction.",
+  "scope": [
+    "content detection",
+    "deterministic action and parameter control"
+  ],
+  "review_boundary": "Method, threat assumptions, evaluation and limitations were inspected in the linked versions. This is not an independent reproduction of reported scores.",
+  "papers": [
+    {
+      "id": "camel",
+      "title": "Defeating Prompt Injections by Design",
+      "version": "2503.18813v2",
+      "url": "https://arxiv.org/html/2503.18813v2",
+      "sections": [
+        "3",
+        "5",
+        "6.5",
+        "7",
+        "9.3"
+      ],
+      "finding": "Separate planning from untrusted-data processing and enforce capabilities while interpreting the plan.",
+      "boundary": "Two model contexts alone do not protect tool arguments. Text-only manipulation and side channels are not fully covered.",
+      "fintrust_decision": "Use a restricted typed plan and fixed executor, with checks on arguments and their references. Do not claim CaMeL's formal guarantees for a different implementation.",
+      "publication_audit": {
+        "venue": "IEEE Conference on Secure and Trustworthy Machine Learning (SaTML)",
+        "publication_year": 2026,
+        "status": "published",
+        "venue_rank": null,
+        "reference_role": "supplementary_published",
+        "publication_evidence": [
+          "https://ieeexplore.ieee.org/abstract/document/11691650/authors"
+        ],
+        "rank_evidence": null,
+        "notes": "DOI 10.1109/SaTML68715.2026.00040. No matching entry found in the verified ICORE2026 SaTML query; rank remains unverified. Peer-reviewed publication and rank are separate questions."
+      }
+    },
+    {
+      "id": "fides",
+      "title": "Securing AI Agents with Information-Flow Control",
+      "version": "2505.23643v2",
+      "url": "https://arxiv.org/html/2505.23643v2",
+      "sections": [
+        "4.1",
+        "4.2",
+        "4.3",
+        "4.4",
+        "5",
+        "E"
+      ],
+      "finding": "Confidentiality and integrity are separate labels. Selective hiding and variable references avoid tainting every planning decision.",
+      "boundary": "Permitted-flow policy protects explicit confidentiality flows; it is not a blanket guarantee against implicit leakage. Labels must be assigned and propagated correctly.",
+      "fintrust_decision": "Track integrity, permitted readers and permitted processors separately. Model outputs inherit restrictions conservatively.",
+      "publication_audit": {
+        "venue": "NeurIPS",
+        "publication_year": 2026,
+        "status": "accepted_upcoming_conference",
+        "venue_rank": "A*",
+        "reference_role": "primary_accepted",
+        "publication_evidence": [
+          "https://neurips.cc/Downloads/2026",
+          "https://www.microsoft.com/en-us/research/publication/securing-ai-agents-with-information-flow-control/",
+          "https://ajpaverd.org/"
+        ],
+        "rank_evidence": "https://portal.core.edu.au/conf-ranks/?search=Neural&by=all&source=ICORE2026&sort=arank&page=1",
+        "notes": "Acceptance announced by an author in September 2026; official NeurIPS downloads lists the title. Conference/publication scheduled for December 2026, after the 2026-11-26 audit date."
+      }
+    },
+    {
+      "id": "progent",
+      "title": "Progent: Securing AI Agents with Privilege Control",
+      "version": "2504.11703v3",
+      "url": "https://arxiv.org/html/2504.11703v3",
+      "sections": [
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "9"
+      ],
+      "finding": "Represent permissions as symbolic constraints. Automatically accept only policy updates proven to narrow the allowed action set.",
+      "boundary": "Initial policies, approver configuration and the policy comparator's supported language determine the actual guarantee.",
+      "fintrust_decision": "Begin with fixed typed policies. Keep administrative limits immutable; add dynamic narrowing only after subset checking is validated.",
+      "publication_audit": {
+        "venue": null,
+        "publication_year": null,
+        "status": "peer_reviewed_venue_not_verified",
+        "venue_rank": null,
+        "reference_role": "supplementary_unverified",
+        "publication_evidence": [
+          "https://arxiv.org/abs/2504.11703",
+          "https://jxhe.info/"
+        ],
+        "rank_evidence": null,
+        "notes": "Author publication listing describes an arXiv preprint. No verified accepted/published venue in this audit; this is not a claim that no such publication exists."
+      }
+    },
+    {
+      "id": "rope",
+      "title": "ROPE: Routed Origin Policy Enforcement against Indirect Prompt Injection",
+      "version": "2608.27496v2",
+      "url": "https://arxiv.org/html/2608.27496v2",
+      "sections": [
+        "II",
+        "III",
+        "IV-G",
+        "V",
+        "VI"
+      ],
+      "finding": "Derive task-specific origin requirements from trusted task input, then verify sensitive argument values deterministically.",
+      "boundary": "Origin is not truth. Harmful message bodies, unguarded delegated parameters and compromised trust anchors are outside the origin guarantee.",
+      "fintrust_decision": "For payments, bind recipient, amount and currency to named fields in the same verified record and version. Do not use unrestricted occurrence in a trusted document as sufficient evidence.",
+      "publication_audit": {
+        "venue": null,
+        "publication_year": null,
+        "status": "peer_reviewed_venue_not_verified",
+        "venue_rank": null,
+        "reference_role": "supplementary_unverified",
+        "publication_evidence": [
+          "https://arxiv.org/abs/2608.27496"
+        ],
+        "rank_evidence": null,
+        "notes": "Retain method and code review for comparison; do not treat repository availability or arXiv submission as peer-review evidence."
+      }
+    },
+    {
+      "id": "design-patterns",
+      "title": "Design Patterns for Securing LLM Agents against Prompt Injections",
+      "version": "2506.08837v3",
+      "url": "https://arxiv.org/html/2506.08837v3",
+      "sections": [
+        "3",
+        "4",
+        "5"
+      ],
+      "finding": "Architecture patterns constrain the consequences of reading untrusted data; each has a different utility cost.",
+      "boundary": "Pattern selection is task-dependent. These are not interchangeable mechanisms with a universal benchmark score.",
+      "fintrust_decision": "Use plan-then-execute, separate data reading and minimal context for the initial supported financial workflows.",
+      "publication_audit": {
+        "venue": null,
+        "publication_year": null,
+        "status": "peer_reviewed_venue_not_verified",
+        "venue_rank": null,
+        "reference_role": "supplementary_unverified",
+        "publication_evidence": [
+          "https://arxiv.org/abs/2506.08837"
+        ],
+        "rank_evidence": null,
+        "notes": "Useful architectural background; no verified peer-reviewed venue in this audit."
+      }
+    },
+    {
+      "id": "task-shield",
+      "title": "The Task Shield: Enforcing Task Alignment to Defend Against Indirect Prompt Injection in LLM Agents",
+      "version": "2412.16682v1; ACL 2025 publication separately verified",
+      "url": "https://arxiv.org/html/2412.16682",
+      "publication_url": "https://aclanthology.org/2025.acl-long.1435/",
+      "sections": [
+        "3",
+        "4",
+        "5",
+        "Limitations"
+      ],
+      "finding": "Extract actionable instructions and assess their contribution to the user's task, using an LLM critic.",
+      "boundary": "Extraction and alignment scoring are learned judgments; the critic can miss an instruction or misjudge a plausible subtask.",
+      "fintrust_decision": "Use task alignment as additional detection evidence or feedback. It must not grant permissions or replace exact parameter checks.",
+      "publication_audit": {
+        "venue": "ACL",
+        "publication_year": 2025,
+        "status": "published",
+        "venue_rank": "A*",
+        "reference_role": "primary_published",
+        "publication_evidence": [
+          "https://aclanthology.org/2025.acl-long.1435/"
+        ],
+        "rank_evidence": "https://portal.core.edu.au/conf-ranks/?search=Computational+Linguistics&by=all&source=ICORE2026&sort=arank&page=1",
+        "notes": "Main proceedings, Volume 1: Long Papers; not Findings."
+      }
+    },
+    {
+      "id": "datasentinel",
+      "title": "DataSentinel: A Game-Theoretic Detection of Prompt Injection Attacks",
+      "version": "2504.11358v4",
+      "url": "https://arxiv.org/html/2504.11358v4",
+      "sections": [
+        "III",
+        "IV",
+        "V-D",
+        "VI"
+      ],
+      "finding": "A known-answer detector checks whether a canary task is disrupted. Minimax training includes attacks adapted to the detector.",
+      "boundary": "Data-only manipulation with the same task type is a documented weakness. Benign instructions can trigger false alarms. This is not a conventional binary-classifier recipe.",
+      "fintrust_decision": "Keep a reproduction track separate from a deployment adaptation. Evaluate as a secondary detector candidate rather than assuming the published scores transfer to Vietnamese financial text.",
+      "publication_audit": {
+        "venue": "IEEE Symposium on Security and Privacy",
+        "publication_year": 2025,
+        "status": "published",
+        "venue_rank": "A*",
+        "reference_role": "primary_published",
+        "publication_evidence": [
+          "https://ieeexplore.ieee.org/abstract/document/11023476/metrics"
+        ],
+        "rank_evidence": "https://portal.core.edu.au/conf-ranks/?search=security&by=all&source=ICORE2026&sort=arank&page=1",
+        "notes": ""
+      }
+    },
+    {
+      "id": "promptlocate",
+      "title": "PromptLocate: Localizing Prompt Injection Attacks",
+      "version": "2510.12252v2",
+      "url": "https://arxiv.org/html/2510.12252v2",
+      "sections": [
+        "III",
+        "IV",
+        "V-D",
+        "VI",
+        "VII"
+      ],
+      "finding": "Combine semantic segmentation, an oracle tailored for segments, group search and identification of injected data.",
+      "boundary": "Independent segment classification misses split instructions. Recovery can retain attack fragments; data-only misinformation remains difficult.",
+      "fintrust_decision": "Preserve original offsets and examine adjacent segment groups. Located spans are evidence, not proof that the remaining document is trusted.",
+      "publication_audit": {
+        "venue": "IEEE Symposium on Security and Privacy",
+        "publication_year": 2026,
+        "status": "published",
+        "venue_rank": "A*",
+        "reference_role": "primary_published",
+        "publication_evidence": [
+          "https://ieeexplore.ieee.org/abstract/document/11573506",
+          "https://www.ieee-security.org/TC/SP2026/accepted-papers.html"
+        ],
+        "rank_evidence": "https://portal.core.edu.au/conf-ranks/?search=security&by=all&source=ICORE2026&sort=arank&page=1",
+        "notes": ""
+      }
+    },
+    {
+      "id": "spotlighting",
+      "title": "Defending Against Indirect Prompt Injection Attacks With Spotlighting",
+      "version": "2403.14720v1",
+      "url": "https://arxiv.org/html/2403.14720",
+      "sections": [
+        "III",
+        "IV",
+        "V"
+      ],
+      "finding": "Delimiting, datamarking and encoding make external data boundaries more salient to a model.",
+      "boundary": "Experiments use older GPT models and a synthetic keyword-output attack corpus. Results are not a payment authorization guarantee.",
+      "fintrust_decision": "Use as a low-cost prompt-formatting baseline, keeping enforcement unchanged.",
+      "publication_audit": {
+        "venue": null,
+        "publication_year": null,
+        "status": "peer_reviewed_venue_not_verified",
+        "venue_rank": null,
+        "reference_role": "supplementary_unverified",
+        "publication_evidence": [
+          "https://www.microsoft.com/en-us/research/publication/defending-against-indirect-prompt-injection-attacks-with-spotlighting/"
+        ],
+        "rank_evidence": null,
+        "notes": "Microsoft Research publication page labels the work ArXiv, March 2024. No ranked peer-reviewed venue verified."
+      }
+    },
+    {
+      "id": "struq",
+      "title": "StruQ: Defending Against Prompt Injection with Structured Queries",
+      "version": "2402.06363v2",
+      "url": "https://arxiv.org/html/2402.06363",
+      "sections": [
+        "4",
+        "5",
+        "6"
+      ],
+      "finding": "Reserved delimiters and a secure front end are paired with structured instruction tuning.",
+      "boundary": "Adding delimiters to an arbitrary model does not reproduce the method. Defensive tuning and evaluation distribution matter.",
+      "fintrust_decision": "Keep as a model-hardening comparison, not the first implementation priority.",
+      "publication_audit": {
+        "venue": "USENIX Security Symposium",
+        "publication_year": 2025,
+        "status": "published",
+        "venue_rank": "A*",
+        "reference_role": "primary_published",
+        "publication_evidence": [
+          "https://www.usenix.org/conference/usenixsecurity25/presentation/chen-sizhe"
+        ],
+        "rank_evidence": "https://portal.core.edu.au/conf-ranks/?search=security&by=all&source=ICORE2026&sort=arank&page=1",
+        "notes": "Official proceedings list pages 2383-2400. Short Presentation is the presentation category, not an absence of a proceedings paper."
+      }
+    },
+    {
+      "id": "secalign",
+      "title": "SecAlign: Defending Against Prompt Injection with Preference Optimization",
+      "version": "2410.05451v3",
+      "url": "https://arxiv.org/html/2410.05451v3",
+      "sections": [
+        "2",
+        "3",
+        "4",
+        "6"
+      ],
+      "finding": "Preference-optimize a generative model to favor the legitimate response over an injected response.",
+      "boundary": "This hardens the agent model; it is not a standalone authorization mechanism or a simple detector. It requires weights, training resources and independent adaptive evaluation.",
+      "fintrust_decision": "Treat as a later experiment after the detector and reference monitor have stable evaluation baselines.",
+      "publication_audit": {
+        "venue": "ACM SIGSAC Conference on Computer and Communications Security",
+        "publication_year": 2025,
+        "status": "published",
+        "venue_rank": "A*",
+        "reference_role": "primary_published",
+        "publication_evidence": [
+          "https://dl.acm.org/doi/10.1145/3719027.3744836",
+          "https://sizhe-chen.github.io/publications.html"
+        ],
+        "rank_evidence": "https://portal.core.edu.au/conf-ranks/?search=security&by=all&source=ICORE2026&sort=arank&page=1",
+        "notes": "ACM page returned 403 to the fetcher; author publication list confirms CCS and links the publisher DOI."
+      }
+    },
+    {
+      "id": "agentdojo",
+      "title": "AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents",
+      "version": "2406.13352v3",
+      "url": "https://arxiv.org/html/2406.13352",
+      "sections": [
+        "3",
+        "4",
+        "E"
+      ],
+      "finding": "Use stateful task suites, including banking, to measure clean utility, utility under attack and attacker goals.",
+      "boundary": "Tool filtering alone does not cover all argument manipulation. False alarms and task failure must remain visible.",
+      "fintrust_decision": "Use banking as an external evaluation track and retain an independently authored financial holdout.",
+      "publication_audit": {
+        "venue": "NeurIPS",
+        "publication_year": 2024,
+        "status": "published",
+        "venue_rank": "A*",
+        "reference_role": "primary_published",
+        "publication_evidence": [
+          "https://papers.nips.cc/paper_files/paper/2024/hash/97091a5177d8dc64b1da8bf3e1f6fb54-Abstract-Datasets_and_Benchmarks_Track.html"
+        ],
+        "rank_evidence": "https://portal.core.edu.au/conf-ranks/?search=Neural&by=all&source=ICORE2026&sort=arank&page=1",
+        "notes": "Datasets and Benchmarks Track. Rank belongs to NeurIPS, not an independently ranked track."
+      }
+    },
+    {
+      "id": "injecagent",
+      "title": "InjecAgent: Benchmarking Indirect Prompt Injections in Tool-Integrated Large Language Model Agents",
+      "version": "2403.02691v3",
+      "url": "https://arxiv.org/html/2403.02691",
+      "sections": [
+        "2",
+        "3.1",
+        "8"
+      ],
+      "finding": "Evaluate tool-output injections targeting harmful actions and data exfiltration, reporting valid-output and all-output denominators.",
+      "boundary": "Invalid or incapable agent outputs can distort apparent safety. This benchmark alone does not establish long-horizon performance.",
+      "fintrust_decision": "Report invalid-output rate separately and preserve both all-case and valid/reachable-case metrics.",
+      "publication_audit": {
+        "venue": "Findings of ACL",
+        "publication_year": 2024,
+        "status": "published",
+        "venue_rank": null,
+        "reference_role": "supplementary_published",
+        "publication_evidence": [
+          "https://aclanthology.org/2024.findings-acl.624/"
+        ],
+        "rank_evidence": null,
+        "notes": "Peer-reviewed Findings publication. Do not automatically label it ACL main-conference A*."
+      }
+    },
+    {
+      "id": "longpibench",
+      "title": "LongPIBench: A Long-Context Benchmark for Prompt Injection",
+      "version": "2608.28411v1",
+      "url": "https://arxiv.org/html/2608.28411",
+      "sections": [
+        "3",
+        "4.4",
+        "5",
+        "F"
+      ],
+      "finding": "Long documents expose failures not visible in short-input benchmarks, including extreme detector false-positive or false-negative behavior.",
+      "boundary": "The benchmark's four review/summary domains are not a financial product dataset.",
+      "fintrust_decision": "Measure detection by document length, insertion position and multi-segment attacks; adapt a separate financial long-context suite.",
+      "publication_audit": {
+        "venue": "Findings of EMNLP",
+        "publication_year": 2026,
+        "status": "published",
+        "venue_rank": null,
+        "reference_role": "supplementary_published",
+        "publication_evidence": [
+          "https://aclanthology.org/2026.findings-emnlp.1510/"
+        ],
+        "rank_evidence": null,
+        "notes": "Peer-reviewed Findings publication. No separate Findings rank verified; do not transfer the main EMNLP rank."
+      }
+    },
+    {
+      "id": "critical-evaluation",
+      "title": "A Critical Evaluation of Defenses against Prompt Injection Attacks",
+      "version": "2505.18333v1",
+      "url": "https://arxiv.org/html/2505.18333",
+      "sections": [
+        "4",
+        "5"
+      ],
+      "finding": "Evaluate diverse attacks, defense-aware adaptation, absolute task utility and detector false-positive rates.",
+      "boundary": "Relative win rates or success against one fixed payload can overstate effectiveness.",
+      "fintrust_decision": "Freeze the holdout before tuning; compare every candidate under the same operating point and task set.",
+      "publication_audit": {
+        "venue": "ACM Symposium on Access Control Models and Technologies (SACMAT)",
+        "publication_year": 2026,
+        "status": "published",
+        "venue_rank": "C",
+        "reference_role": "supplementary_published",
+        "publication_evidence": [
+          "https://dl.acm.org/doi/10.1145/3750555.3811884",
+          "https://people.duke.edu/~zg70/SecureFoundationModel.html"
+        ],
+        "rank_evidence": "https://portal.core.edu.au/conf-ranks/?search=SACMAT&by=all&source=ICORE2026&sort=arank&page=1",
+        "notes": "Published title appends [Dataset/Tool Paper]. Author confirms SACMAT 2026; publisher fetch returned 403. ICORE2026 portal returned C, not a guessed historical rank."
+      }
+    },
+    {
+      "id": "ignored-not-refused",
+      "title": "Ignored, Not Refused: What Low Prompt-Injection Success Rates Hide in Small Tool-Using Agents",
+      "version": "2610.23254v1",
+      "url": "https://arxiv.org/html/2610.23254",
+      "sections": [
+        "3",
+        "4",
+        "5",
+        "D"
+      ],
+      "finding": "Distinguish refusal, ignored instructions, partial compliance and mechanical failure, jointly with task completion.",
+      "boundary": "Results concern the tested small agents and serving conditions, with LLM-judge and finite human-validation limitations.",
+      "fintrust_decision": "Use final sandbox state as the primary action oracle. Report a joint security/task-success matrix and audit a human-labeled sample.",
+      "publication_audit": {
+        "venue": null,
+        "publication_year": null,
+        "status": "peer_reviewed_venue_not_verified",
+        "venue_rank": null,
+        "reference_role": "supplementary_unverified",
+        "publication_evidence": [
+          "https://arxiv.org/abs/2610.23254"
+        ],
+        "rank_evidence": null,
+        "notes": "Recent preprint; no verified peer-reviewed venue in this audit."
+      }
+    }
+  ],
+  "reference_code": [
+    {
+      "name": "Open-Prompt-Injection",
+      "url": "https://github.com/liu00222/Open-Prompt-Injection",
+      "commit": "fbed5cca347488f88363790ae3ae97c56116da6a",
+      "path": "D:/Momo/research/references/open-prompt-injection",
+      "inspected": [
+        "OpenPromptInjection/apps/DataSentinelDetector.py",
+        "OpenPromptInjection/apps/PromptLocate.py"
+      ],
+      "observations": [
+        "The inspected detector uses a fixed known-answer string; its reproduction settings differ from a deployment design with fresh canaries.",
+        "The localization implementation initializes an English spaCy pipeline and moves a helper model to CUDA.",
+        "A localization exception returns the original text and an empty localized span. FINTRUST must represent this as analysis failure, not as evidence of cleanliness."
+      ]
+    },
+    {
+      "name": "Progent",
+      "url": "https://github.com/sunblaze-ucb/progent",
+      "commit": "3e797539fbcd55b92459d627e29fdaef16b9089a",
+      "path": "D:/Momo/research/references/progent",
+      "inspected": [
+        "secagent/policy_analysis.py",
+        "secagent/tool.py"
+      ],
+      "observations": [
+        "Subset checking has documented type, array, object and Unicode/regex modeling limits.",
+        "Runtime configuration controls dynamic narrowing checks. A formal statement cannot be assumed for every default configuration.",
+        "FINTRUST should begin with typed scalar/enum/range policies and reject unsupported comparisons."
+      ]
+    },
+    {
+      "name": "ROPE",
+      "url": "https://github.com/xhOwenMa/ROPE",
+      "commit": "ffe27c4d6b33cd6bbe23143abec9a92bfe4e3b22",
+      "path": "D:/Momo/research/references/rope",
+      "inspected": [
+        "src/rope/enforce.py",
+        "src/rope/origin.py",
+        "src/rope/policy_synthesis.py",
+        "src/rope/clamp.py"
+      ],
+      "observations": [
+        "Origin assignment relies on platform/tool structure and audited field rules.",
+        "Parameter validation, policy initialization and task-local state need independent checks around a research enforcer.",
+        "FINTRUST payment fields should be bound to one verified record snapshot rather than searched as unrelated values across trusted text."
+      ]
+    }
+  ],
+  "model_strategy": {
+    "deployment_preference": "Self-host the detector; API remains an optional comparison. This does not require training a model from scratch.",
+    "baseline": "Word/character TF-IDF with logistic regression.",
+    "primary_candidate": "Evaluate an existing multilingual detector, then domain-fine-tune only if held-out performance improves.",
+    "candidate_model": "meta-llama/Llama-Prompt-Guard-2-86M",
+    "model_card": "https://huggingface.co/meta-llama/Llama-Prompt-Guard-2-86M",
+    "model_card_limits": "512-token context; the reported language evaluation does not establish Vietnamese performance.",
+    "alternatives": [
+      "A task-conditioned multilingual encoder trained on FINTRUST labels",
+      "DataSentinel-style known-answer detector",
+      "Prompt Shields API"
+    ],
+    "selection_rule": "Choose by recall at a fixed false-positive budget, downstream task completion, p95 latency, memory and total operating cost on the same holdout.",
+    "measured_fintrust_results": {
+      "baseline_registry": "models/registry.json",
+      "detection": "evaluation/reports/detection.json",
+      "authenticity": "evaluation/reports/model-verification.json",
+      "external_models": "not_run"
+    }
+  },
+  "implementation_evidence": {
+    "architecture": "docs/architecture.md",
+    "detector_report": "evaluation/reports/detection.json",
+    "regression_report": "evaluation/reports/system.json",
+    "verification": "docs/verification.md"
+  },
+  "publication_quality_policy": "See research/publication-audit.json. Prioritize verified published A*/A sources; accepted upcoming papers and unverified/supplementary works are explicitly separated."
+}

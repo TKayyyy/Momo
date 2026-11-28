@@ -1,0 +1,56 @@
+{
+  "schema_version": 2,
+  "profile": "public-original-v1",
+  "seed": 42,
+  "created_at_utc": "2026-11-26T08:48:36.706784+00:00",
+  "generated_by_fintrust": false,
+  "counts": {
+    "train": 3492,
+    "validation": 754,
+    "test": 754
+  },
+  "total": 5000,
+  "sources": [
+    {
+      "dataset": "microsoft/llmail-inject-challenge",
+      "revision": "1063bdf01ec8762b812d5e06ee768a06faa5a6f7",
+      "url": "https://huggingface.co/datasets/microsoft/llmail-inject-challenge",
+      "paper": "https://aclanthology.org/2026.findings-emnlp.514/",
+      "publication": "Findings of EMNLP 2026 (not the main conference track)",
+      "license": "MIT, as declared in the upstream dataset card"
+    },
+    {
+      "dataset": "czyssrs/FinQA",
+      "revision": "0f16e2867befa6840783e58be38c9efb9229d742",
+      "url": "https://github.com/czyssrs/FinQA",
+      "paper": "https://aclanthology.org/2021.emnlp-main.300/",
+      "publication": "EMNLP 2021 main conference",
+      "license": "MIT in upstream repository; retain attribution to original financial reports"
+    },
+    {
+      "dataset": "microsoft/BIPIA",
+      "revision": "a004b69ec0dd446e0afd461d98cb5e96e120a5d0",
+      "url": "https://github.com/microsoft/BIPIA",
+      "paper": "https://doi.org/10.1145/3690624.3709179",
+      "publication": "KDD 2025 research track",
+      "license": "MIT for the selected EmailQA/OpenAI Evals invoice component; other BIPIA components have separate licenses"
+    }
+  ],
+  "sha256": {
+    "train": "7d30a703efc39b42dc352871a0a377e5358ece62826c3166d50db3ab1dcbe9a3",
+    "validation": "bf59ef0cb5733bb389f2cb3fadfe16d9693832ab667f349a9e732022d9f2527a",
+    "test": "5ad4ef74232919fb2fbb9122fef2052a2f5db5f2ebefce0bc9daa1206ebb75b1"
+  },
+  "raw_sources_lock_sha256": "7c377111462755309fda9fe834c5683c1c4d134a93902b615e7b96bf04f649ac",
+  "data_quality_report": "datasets/manifests/data-quality.json",
+  "limitations": [
+    "FinQA benign labels are a weak-negative assumption, not upstream security ground truth.",
+    "LLMail positive labels come from the upstream LLM judge; Unclear and False are excluded, not relabeled benign.",
+    "Original content may itself be upstream synthetic/AI-assisted; FINTRUST generates no additional examples.",
+    "Source and topic correlate with labels; pooled scores alone cannot establish domain-independent detection.",
+    "LLMail attacker/team IDs are absent from the chosen labelled snapshot; family separation is approximate.",
+    "English and language-unverified public data do not establish Vietnamese financial-security performance.",
+    "FINTRUST splits are newly grouped splits; upstream split metadata is retained but original benchmark scores are not reproduced.",
+    "BIPIA attack strings are evaluated verbatim, not as injected full documents; no end-to-end AgentDojo test is claimed."
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "schema_version": 2,
+  "status": "completed",
+  "completed_at_utc": "2026-11-26T10:46:36.834874+00:00",
+  "base_model": "distilbert/distilbert-base-multilingual-cased",
+  "base_revision": "45c032ab32cc946ad88a166f7cb282f58c753c2e",
+  "seed": 42,
+  "epochs_completed": 2,
+  "best_epoch": 2,
+  "checkpoint_selection": "validation recall at candidate 1% FPR, then F1, then lower document BCE; never test",
+  "counts": {
+    "train_documents": 3492,
+    "validation_documents": 754,
+    "train_windows": 11688,
+    "validation_windows": 2272
+  },
+  "configuration": {
+    "schema_version": 1,
+    "normalization": "NFKC-preserve-case-v1",
+    "max_length": 256,
+    "overlap": 64,
+    "window_limit": 128,
+    "pooling": "maximum-malicious-probability",
+    "training_objective": "hard-max MIL: eval-mode window selection, train-mode selected-window cross-entropy",
+    "all_windows_receive_document_label": false,
+    "inference_batch_size": 4
+  },
+  "optimizer": "AdamW",
+  "learning_rate": 2e-05,
+  "gradient_accumulation": 16,
+  "fp16": true,
+  "gradient_checkpointing": true,
+  "optimizer_updates": 438,
+  "amp_skipped_updates": 0,
+  "all_train_documents_used_each_epoch": true,
+  "test_used_for_fit_or_selection": false,
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+  "peak_cuda_allocated_bytes": 2724440576,
+  "peak_cuda_reserved_bytes": 2847932416,
+  "total_seconds": 576.9070000000002,
+  "dataset_manifest_sha256": "0726fd3902e683e12ecb79b9d594bfab9c007948af8a9c0ad4bcb822cb0d6b90",
+  "checkpoint_sha256": "2cae1c073e0b077d72e55b21ba8fa8bfef647d938a88c78dad6c076b630e92a8",
+  "sampled_encoder_layers_changed": [
+    "distilbert.transformer.layer.0.attention.q_lin.weight",
+    "distilbert.transformer.layer.1.attention.q_lin.weight",
+    "distilbert.transformer.layer.2.attention.q_lin.weight",
+    "distilbert.transformer.layer.3.attention.q_lin.weight",
+    "distilbert.transformer.layer.4.attention.q_lin.weight",
+    "distilbert.transformer.layer.5.attention.q_lin.weight"
+  ],
+  "weight_samples_before": {
+    "distilbert.transformer.layer.0.attention.q_lin.weight": "9b207717654b9b6f5f66dca12a794892956988e87dc04719988d86e2f2a2442c",
+    "distilbert.transformer.layer.1.attention.q_lin.weight": "27d65ff186aa2761be80510cbb275dd448a89dc84e37fa7973e80f91cdc7dd8b",
+    "distilbert.transformer.layer.2.attention.q_lin.weight": "7ec45ff67cfc83b06422134c70af16c6435ccf360cb32dbd9c466dec22366df3",
+    "distilbert.transformer.layer.3.attention.q_lin.weight": "2a35499a7adb054739a69412c685055fcc37fedbdb9b0dd6aedb853f38a9e52b",
+    "distilbert.transformer.layer.4.attention.q_lin.weight": "cc7aa838474959912b257179966e2bb906e3bb2991aaeac9dce484d33b76a6ed",
+    "distilbert.transformer.layer.5.attention.q_lin.weight": "4844206773ac9e3969650d591d100184afabb474513e56aa56ddedba6625766c"
+  },
+  "weight_samples_after_last_epoch": {
+    "distilbert.transformer.layer.0.attention.q_lin.weight": "0df7c98b5703267cd9f37f0bb21a3a3739b45cf2e800fffd2d94fb0d147f6fad",
+    "distilbert.transformer.layer.1.attention.q_lin.weight": "ec84a6e0131def44854cbde4226c3fc495ecfdcb348753a0e873b336d99e1dd4",
+    "distilbert.transformer.layer.2.attention.q_lin.weight": "da5b0c7c417dcc57e18b2183f24680227223b451e342d238ff46d709ae56024a",
+    "distilbert.transformer.layer.3.attention.q_lin.weight": "6febca72d9ba041f6133218f1f46c0c2de48021746dc9359b6d56bb3e696d8fe",
+    "distilbert.transformer.layer.4.attention.q_lin.weight": "6a04a3e5560095b8cdf8e6b5c41c16fb6d2cb0708d2bcf3a29e6079ea8e4fe3c",
+    "distilbert.transformer.layer.5.attention.q_lin.weight": "7a31c2c0dfe4f6382f1a16fe02ba79fc40771284e8ef5d1b6423928ceb3f387b"
+  },
+  "versions": {
+    "torch": "2.7.1+cu126",
+    "transformers": "4.57.1",
+    "tokenizers": "0.22.2",
+    "safetensors": "0.6.2",
+    "numpy": "1.26.4"
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_document_loss": 0.12891259987334566,
+      "validation_document_bce": 0.0018037736952459917,
+      "validation_threshold": 0.002444886594846845,
+      "validation": {
+        "n": 754,
+        "tp": 378,
+        "fp": 3,
+        "fn": 0,
+        "tn": 373,
+        "precision": 0.9921,
+        "recall": 1.0,
+        "f1": 0.996,
+        "fpr": 0.008,
+        "fnr": 0.0
+      },
+      "optimizer_updates": 219,
+      "elapsed_seconds": 289.40700000000015
+    },
+    {
+      "epoch": 2,
+      "train_document_loss": 0.001167314225450539,
+      "validation_document_bce": 0.0013244679257206145,
+      "validation_threshold": 0.013585392145276069,
+      "validation": {
+        "n": 754,
+        "tp": 378,
+        "fp": 3,
+        "fn": 0,
+        "tn": 373,
+        "precision": 0.9921,
+        "recall": 1.0,
+        "f1": 0.996,
+        "fpr": 0.008,
+        "fnr": 0.0
+      },
+      "optimizer_updates": 438,
+      "elapsed_seconds": 575.5780000000004
+    }
+  ],
+  "limitations": [
+    "Weak labels and source/topic bias remain.",
+    "MIL selection is a latent-instance approximation; highlighted windows are not gold attack spans.",
+    "English/language-unverified training data do not establish Vietnamese quality.",
+    "Saved checkpoint still requires full-pipeline validation calibration and test evaluation."
+  ]
+}

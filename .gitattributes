@@ -1,0 +1,8 @@
+# Preserve the exact bytes used by dataset/checkpoint lineage and training code locks.
+* text=auto
+/datasets/** -text
+/models/** -text
+/training/** -text
+/evaluation/** -text
+/research/*.json -text
+/scripts/** -text

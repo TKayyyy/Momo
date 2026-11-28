@@ -1,0 +1,5 @@
+# Set APP_DOMAIN, run the app on the same Docker network, and expose Caddy 80/443.
+{$APP_DOMAIN} {
+    encode zstd gzip
+    reverse_proxy app:8000
+}
