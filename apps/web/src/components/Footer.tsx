@@ -1,169 +1,104 @@
 import React from 'react'
-import { Award, Cloud, Lock, ShieldCheck } from 'lucide-react'
+import { ArrowUp } from 'lucide-react'
 import { COMPETITION } from '../data/momoContent'
 import type { MetaInfo, TabKey } from '../types'
-import { BrandLogo } from './BrandLogo'
+import { FinTrustLogo } from './FinTrustLogo'
 
 type Props = {
   meta: MetaInfo | null
   onSelectTab: (tab: TabKey) => void
+  onRunFastDemo: () => void
+  onOpenLab: () => void
 }
 
-export function Footer({ meta, onSelectTab }: Props) {
+export function Footer({ onSelectTab, onOpenLab }: Props) {
+  function goHome() {
+    onSelectTab('home')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  function goDemo() {
+    onOpenLab()
+  }
+
+  function goAbout() {
+    onSelectTab('about')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  function scrollTop() {
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
   return (
-    <footer className="mt-auto border-t border-white/10 bg-[#1C171A] text-[#F5F4F5]">
-      <div className="mx-auto max-w-6xl px-5 py-12 md:px-8">
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-12">
-          {/* Brand & Contest Identity */}
-          <div className="space-y-4 lg:col-span-5">
-            <BrandLogo theme="dark" />
-            <p className="max-w-md text-xs leading-relaxed text-[#CFC6CC]">
-              Sản phẩm dự thi <strong className="text-white">{COMPETITION.event}</strong> với chủ đề{' '}
-              <strong className="text-[#FFA2DF]">
-                {COMPETITION.theme} ({COMPETITION.subtheme})
-              </strong>{' '}
-              — thực hiện bởi <strong className="text-white">Đội {COMPETITION.teamName}</strong> (
-              <code className="text-[#CDF711]">{COMPETITION.teamCode}</code>),{' '}
-              {COMPETITION.affiliation}.
+    <footer className="mt-auto bg-[#F5F4F2] text-[#1C171A]">
+      <div className="mx-auto max-w-6xl px-5 pt-4 pb-10 md:px-8">
+        <div className="border-t border-[#E5DCE1] pt-8">
+          {/* Row 1: Left Brand Lockup · Center 3 Horizontal Links · Right Back-to-Top */}
+          <div className="flex flex-col items-center justify-between gap-5 md:grid md:grid-cols-[1fr_auto_1fr]">
+            <button
+              type="button"
+              onClick={goHome}
+              aria-label="Về đầu trang chủ MoMo × FinTrust"
+              className="transition-opacity hover:opacity-85 md:justify-self-start"
+            >
+              <FinTrustLogo variant="horizontal" theme="light" showMoMoLockup size={26} decorative />
+            </button>
+
+            <nav
+              aria-label="Điều hướng cuối trang"
+              className="flex flex-wrap items-center justify-center gap-2 text-[13.5px] font-semibold text-[#574D53] sm:gap-3 md:justify-self-center"
+            >
+              <button
+                type="button"
+                onClick={goHome}
+                className="rounded-full px-3 py-1 transition-colors hover:bg-white/80 hover:text-[#A50064]"
+              >
+                Câu chuyện
+              </button>
+              <span className="text-[#D4C5CE]" aria-hidden="true">
+                ·
+              </span>
+              <button
+                type="button"
+                onClick={goDemo}
+                className="rounded-full px-3 py-1 transition-colors hover:bg-white/80 hover:text-[#A50064]"
+              >
+                Demo
+              </button>
+              <span className="text-[#D4C5CE]" aria-hidden="true">
+                ·
+              </span>
+              <button
+                type="button"
+                onClick={goAbout}
+                className="rounded-full px-3 py-1 transition-colors hover:bg-white/80 hover:text-[#A50064]"
+              >
+                Về đội thi
+              </button>
+            </nav>
+
+            <button
+              type="button"
+              onClick={scrollTop}
+              aria-label="Cuộn lên đầu trang"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#E4D9DF] bg-white/85 px-3.5 py-1.5 text-xs font-bold text-[#574D53] shadow-[0_2px_10px_rgba(28,20,25,0.03)] transition-all hover:-translate-y-0.5 hover:border-[#D82D8B] hover:bg-white hover:text-[#A50064] md:justify-self-end"
+            >
+              <span>Lên đầu trang</span>
+              <ArrowUp className="h-3.5 w-3.5" />
+            </button>
+          </div>
+
+          {/* Row 2: Subtle Editorial Signature */}
+          <div className="mt-6 flex flex-col items-center justify-between gap-2 text-center text-xs text-[#85757E] sm:flex-row sm:text-left">
+            <p>
+              © 2026 FinTrust × MoMo TechDay · Đội{' '}
+              <strong className="font-semibold text-[#574D53]">{COMPETITION.teamName}</strong> — Đại
+              học Công nghệ Thông tin (ĐHQG-HCM)
             </p>
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/6 px-3 py-1.5 text-[11px] font-semibold text-[#CDF711]">
-              <Lock className="h-3.5 w-3.5 shrink-0" />
-              <span>Sandbox trực tuyến · Tài khoản dùng thử: demo / linh (FinTrustDemo!2026)</span>
-            </div>
-          </div>
-
-          {/* Streamlined Sitemap */}
-          <div className="lg:col-span-2">
-            <h3 className="mb-3 text-xs font-bold tracking-wider text-white uppercase">
-              Khám phá
-            </h3>
-            <ul className="space-y-2 text-[13px] text-[#CFC6CC]">
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onSelectTab('home')}
-                  className="transition-colors hover:text-[#FFA2DF]"
-                >
-                  Tổng quan sản phẩm
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onSelectTab('brief')}
-                  className="transition-colors hover:text-[#FFA2DF]"
-                >
-                  Đề bài &amp; 3 Chủ đề AI
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onSelectTab('model')}
-                  className="transition-colors hover:text-[#FFA2DF]"
-                >
-                  Công nghệ &amp; Model Card
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onSelectTab('about')}
-                  className="transition-colors hover:text-[#FFA2DF]"
-                >
-                  Đội thi {COMPETITION.teamName}
-                </button>
-              </li>
-            </ul>
-          </div>
-
-          {/* Direct Demo Links */}
-          <div className="lg:col-span-2">
-            <h3 className="mb-3 text-xs font-bold tracking-wider text-white uppercase">
-              Dùng thử ngay
-            </h3>
-            <ul className="space-y-2 text-[13px] text-[#CFC6CC]">
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onSelectTab('lab')}
-                  className="font-bold text-[#CDF711] transition-colors hover:underline"
-                >
-                  Phòng Lab 2 Lõi
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onSelectTab('report')}
-                  className="transition-colors hover:text-[#FFA2DF]"
-                >
-                  Quét Tin nhắn ML
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onSelectTab('wallet')}
-                  className="transition-colors hover:text-[#FFA2DF]"
-                >
-                  Ví Sandbox 5.000.000₫
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onSelectTab('events')}
-                  className="transition-colors hover:text-[#FFA2DF]"
-                >
-                  Nhật ký Kiểm toán
-                </button>
-              </li>
-            </ul>
-          </div>
-
-          {/* Live Runtime Telemetry */}
-          <div className="lg:col-span-3">
-            <h3 className="mb-3 text-xs font-bold tracking-wider text-white uppercase">
-              Trạng thái Máy chủ
-            </h3>
-            <div className="space-y-2 rounded-2xl border border-white/12 bg-white/5 p-3.5 text-xs">
-              <div className="flex items-center justify-between">
-                <span className="text-[#A69BA2]">Lõi 1 ML</span>
-                <span className="rounded-full bg-[#CDF711]/15 px-2 py-0.5 text-[11px] font-bold text-[#CDF711]">
-                  {meta?.detector.ready ? 'READY' : 'LOADING'} · {meta?.detector.backend || 'baseline'}
-                </span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-[#A69BA2]">Lõi 2 Policy</span>
-                <code className="font-semibold text-[#FFA2DF]">
-                  {meta?.policy_revision || 'policy-v1'}
-                </code>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-[#A69BA2]">Kiểm thử tự động</span>
-                <span className="inline-flex items-center gap-1 font-bold text-[#34D399]">
-                  <Award className="h-3.5 w-3.5" /> 66/66 PASS
-                </span>
-              </div>
-              <div className="flex items-center gap-1.5 border-t border-white/10 pt-2 text-[11px] text-[#CFC6CC]">
-                <Cloud className="h-3.5 w-3.5 text-[#60A5FA]" />
-                <span>AWS Terraform IaC · CloudFront + Lambda</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-9 flex flex-col items-start justify-between gap-2 border-t border-white/10 pt-5 text-xs text-[#A69BA2] sm:flex-row sm:items-center">
-          <div className="inline-flex items-center gap-1.5">
-            <ShieldCheck className="h-3.5 w-3.5 text-[#CDF711]" />
-            <span>
-              © 2026 FinTrust · Đội {COMPETITION.teamName} ({COMPETITION.teamCode}) · MoMo TechDay
-              2026
-            </span>
-          </div>
-          <div>
-            Môi trường thử nghiệm học thuật &amp; cuộc thi · 100% số dư và hóa đơn giả lập.
+            <p className="text-[11.5px] text-[#9A8B93]">
+              Môi trường Ví mẫu phục vụ trình diễn cuộc thi
+            </p>
           </div>
         </div>
       </div>

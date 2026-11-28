@@ -1,37 +1,38 @@
-import React, { useState } from 'react'
-import { motion } from 'framer-motion'
+import React, { useEffect, useRef, useState } from 'react'
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from 'framer-motion'
 import {
   ArrowRight,
   Award,
   CheckCircle2,
-  Compass,
-  FlaskConical,
+  ChevronDown,
+  Fingerprint,
   GraduationCap,
-  Minus,
-  Plus,
-  ScanSearch,
-  ScrollText,
-  ShieldCheck,
-  Users,
-  Wallet as WalletIcon,
+  Lock,
+  Play,
+  Sparkles,
+  Zap,
 } from 'lucide-react'
-import { FinTrustEmblem } from '../components/BrandLogo'
-import { LiveSecurityDemo } from '../components/LiveSecurityDemo'
-import { PhoneShowcase } from '../components/PhoneShowcase'
 import {
-  COMPETITION,
-  CONTEST_TRACKS,
-  FAQ_ITEMS,
-  PRODUCT_REQUIREMENTS,
-  SECURITY_PILLARS,
-  SUBMISSION_DELIVERABLES,
-  USER_SCOPES,
-  type ScenarioId,
-} from '../data/momoContent'
-import type { MetaInfo, Run, TabKey, UserInfo } from '../types'
+  FINTRUST_PATH_F,
+  FINTRUST_PATH_T,
+  FinTrustLogo,
+  MoMoOpenMark,
+} from '../components/FinTrustLogo'
+import { MoniLivingOrb } from '../components/MoniLivingOrb'
+import { ScrollyStorySection } from '../components/ScrollyStorySection'
+import { COMPETITION, type ScenarioId } from '../data/momoContent'
+import type { MetaInfo, Run, TabKey, UserInfo, Wallet } from '../types'
 
 type Props = {
   user: UserInfo | null
+  wallet?: Wallet | null
   meta: MetaInfo | null
   busy: boolean
   livePreviewRun: Run | null
@@ -44,557 +45,794 @@ type Props = {
   onOpenConfirm?: () => void
 }
 
-export function SecurityHomeScreen({
-  user,
-  meta,
-  busy,
-  livePreviewRun,
-  livePreviewBusy,
-  onRunInlineDemo,
-  onQuickStartDemo,
-  onSwitchAccount,
-  onNavigate,
-  onStartGuidedTour,
-  onOpenConfirm,
-}: Props) {
-  const [openFaq, setOpenFaq] = useState<number | null>(0)
+const TRANSFORMER_SPLITS = [
+  { name: 'Toàn tập Test (public-vi-v2)', n: '1.401', prec: '98,76%', rec: '78,15%', f1: '87,25%', fpr: '0,56%' },
+  { name: 'Tiếng Việt (VI)', n: '647', prec: '87,88%', rec: '22,31%', f1: '35,59%', fpr: '0,77%' },
+  { name: 'Tiếng Anh (EN)', n: '377', prec: '94,74%', rec: '72,00%', f1: '81,82%', fpr: '0,28%' },
+  { name: 'Baseline CPU đang chạy (v1)', n: '754', prec: '45,40%', rec: '96,80%', f1: '61,80%', fpr: '11,7 ms p50' },
+]
 
-  const f1Display = meta?.evaluation ? `${(meta.evaluation.overall.f1 * 100).toFixed(1)}%` : '98.8%'
-  const p95Display = meta?.evaluation ? `${meta.evaluation.latency_ms.p95}ms` : '<20ms'
+const SPRING_CFG = { stiffness: 90, damping: 26, mass: 0.35, restDelta: 0.001 }
 
-  function openLab(sc: ScenarioId) {
-    if (user) onNavigate('lab', sc)
-    else onQuickStartDemo('lab', sc)
+function AiSparkleTwins() {
+  return (
+    <svg
+      viewBox="0 0 36 36"
+      className="ml-1 inline-block h-[0.72em] w-[0.72em] -translate-y-1 align-middle"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id="aiSparkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#FF7AD9" />
+          <stop offset="55%" stopColor="#E0329A" />
+          <stop offset="100%" stopColor="#8B2CF5" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M15 3 C16.2 11.2 18.8 13.8 27 15 C18.8 16.2 16.2 18.8 15 27 C13.8 18.8 11.2 16.2 3 15 C11.2 13.8 13.8 11.2 15 3 Z"
+        fill="url(#aiSparkGrad)"
+      />
+      <path
+        d="M28.5 20 C29.1 24.1 30.4 25.4 34.5 26 C30.4 26.6 29.1 27.9 28.5 32 C27.9 27.9 26.6 26.6 22.5 26 C26.6 25.4 27.9 24.1 28.5 20 Z"
+        fill="#FF68C6"
+      />
+    </svg>
+  )
+}
+
+export function SecurityHomeScreen({ meta, busy, onNavigate }: Props) {
+  const prefersReducedMotion = useReducedMotion()
+  const [xrayMode, setXrayMode] = useState<'attack' | 'safe'>('attack')
+  const [showFloatingDock, setShowFloatingDock] = useState(false)
+
+  // Scroll-linked refs for cinematic parallax & portal expansion
+  const heroRef = useRef<HTMLElement | null>(null)
+  const manifestoRef = useRef<HTMLElement | null>(null)
+  const finaleRef = useRef<HTMLElement | null>(null)
+
+  useEffect(() => {
+    function syncFloatingDock() {
+      const finaleTop = finaleRef.current?.getBoundingClientRect().top ?? Infinity
+
+      // Hidden on Hero Stage 1 (Sky + Piggy); glides up once entering Hero Stage 2 (Moni Orb),
+      // and hides right before Scene 5 (Team signature + big Demo Portal + Footer).
+      const pastHeroStage1 = window.scrollY > window.innerHeight * 0.62
+      const beforeFinale = finaleTop > window.innerHeight - 88
+      setShowFloatingDock(pastHeroStage1 && beforeFinale)
+    }
+
+    syncFloatingDock()
+    window.addEventListener('scroll', syncFloatingDock, { passive: true })
+    window.addEventListener('resize', syncFloatingDock)
+    return () => {
+      window.removeEventListener('scroll', syncFloatingDock)
+      window.removeEventListener('resize', syncFloatingDock)
+    }
+  }, [])
+
+  // 2-Stage Sticky Hero Choreography (Stage 1: Sky & Piggy -> Stage 2: Pink Mist & Moni AI Orb)
+  const { scrollYProgress: rawHero } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end end'],
+  })
+  const heroProgress = useSpring(rawHero, SPRING_CFG)
+  const skyPanY = useTransform(heroProgress, [0, 0.88], ['0svh', '-86svh'])
+  const mouseHintOpacity = useTransform(heroProgress, [0, 0.2], [1, 0])
+  const orbOpacity = useTransform(heroProgress, [0.36, 0.66], [0, 1])
+  const orbY = useTransform(heroProgress, [0.34, 0.72], [60, 0])
+  const orbScale = useTransform(heroProgress, [0.36, 0.72], [0.85, 1])
+
+  const { scrollYProgress: rawManifesto } = useScroll({
+    target: manifestoRef,
+    offset: ['start end', 'end start'],
+  })
+  const manifestoProgress = useSpring(rawManifesto, SPRING_CFG)
+  const manifestoScale = useTransform(manifestoProgress, [0.15, 0.5], [0.95, 1])
+  const manifestoArtY = useTransform(manifestoProgress, [0.15, 0.85], [20, -14])
+
+  const { scrollYProgress: rawFinale } = useScroll({
+    target: finaleRef,
+    offset: ['start end', 'center center'],
+  })
+  const finaleProgress = useSpring(rawFinale, SPRING_CFG)
+  const portalScale = useTransform(finaleProgress, [0, 1], [0.9, 1])
+  const portalY = useTransform(finaleProgress, [0, 1], [40, 0])
+
+  const latencyDisplay = meta?.evaluation?.latency_ms
+    ? `${(meta.evaluation.latency_ms.p50 ?? 11.7).toFixed(1)} ms`
+    : '11,7 ms'
+
+  function scrollToHeroStage2() {
+    window.scrollTo({
+      top: Math.round(window.innerHeight * 0.9),
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+    })
   }
 
-  function triggerInlineDemoAndScroll(sc: ScenarioId) {
-    onRunInlineDemo(sc)
-    const el = document.getElementById('demo-truc-tiep')
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  function openDemo(sc: ScenarioId = 'injection') {
+    onNavigate('lab', sc)
   }
+
+  const isAttack = xrayMode === 'attack'
 
   return (
-    <div className="bg-white text-[#1C171A]">
+    <div className="overflow-x-clip bg-[#F5F4F2] text-[#1C171A]">
       {/* =====================================================================
-          1. HERO BANNER — TechDay Pink Surface + Interactive Mobile Assistant
+          SCENE 1 · TWO-STAGE STICKY HERO (195svh)
+          - Stage A (top): Blue Sky + Giant -45° Phone Balloon + Piggy Bank
+          - Stage B (scroll): Sky & Piggy pan up into Pink Mist, Headline stays
+            pinned on the left while Winking 3D Moni Orb + 4 Glowing Pills appear
+            on the right & Scene 2 ("Khát vọng...") rises at the bottom!
          ===================================================================== */}
-      <section className="momo-hero-banner border-b border-[#FECCED]/70">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-5 py-12 md:px-8 lg:grid-cols-12 lg:py-16">
+      <section ref={heroRef} className="relative h-[195svh] w-full bg-[#FDF4F9]">
+        <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
+          {/* Tall Vertical Sky-to-Pink-Mist World (pans smoothly upward on scroll) */}
           <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-            className="lg:col-span-7"
+            style={prefersReducedMotion ? undefined : { y: skyPanY }}
+            className="pointer-events-none absolute inset-x-0 top-0 h-[186svh] will-change-transform"
           >
-            <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-[#FFA2DF] bg-white/85 px-3.5 py-1 text-xs font-bold text-[#A50064]">
-              <span>{COMPETITION.event}</span>
-              <span className="text-[#D42A87]">·</span>
-              <span>Đội {COMPETITION.teamName} ({COMPETITION.teamCode})</span>
-            </div>
-
-            <h1 className="font-momo-display mt-4 text-[32px] leading-[1.12] tracking-[-0.02em] text-[#1C171A] sm:text-[44px] lg:text-[52px]">
-              Imagine the Future Workspace:{' '}
-              <span className="text-[#A50064]">Trợ thủ Tài chính AI</span> an toàn từ gốc
-            </h1>
-
-            <p className="mt-4 max-w-[54ch] text-[15.5px] leading-relaxed text-[#443B41] sm:text-[17px]">
-              <strong>FinTrust</strong> giúp đội ngũ FinTech triển khai Trợ lý AI đọc hóa đơn, quản
-              lý chi tiêu và thanh toán hộ người dùng — chủ động phát hiện tiêm lệnh ẩn và chặn lừa
-              đảo trước khi mất tiền.
-            </p>
-
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => openLab('injection')}
-                className="momo-btn-primary inline-flex min-h-[48px] items-center gap-2 rounded-[10px] px-6 text-[15px] font-bold"
+            <div className="relative h-[100svh] w-full">
+              <svg
+                viewBox="0 0 1600 900"
+                preserveAspectRatio="xMidYMid slice"
+                aria-label="Bầu trời mây hồng cùng khinh khí cầu điện thoại FinTrust bảo vệ heo đất tiết kiệm"
+                className="h-full w-full select-none"
               >
-                <span>{busy ? 'Đang mở Demo…' : 'Dùng thử Sản phẩm ngay'}</span>
-                <ArrowRight className="h-4 w-4" />
-              </button>
+                <defs>
+                  <linearGradient id="heroSkyBackdrop" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#9BD0F5" />
+                    <stop offset="22%" stopColor="#B3DDF9" />
+                    <stop offset="76%" stopColor="#FDEAF5" />
+                    <stop offset="100%" stopColor="#FDF4F9" />
+                  </linearGradient>
 
-              <button
-                type="button"
-                onClick={onStartGuidedTour}
-                className="momo-btn-outline inline-flex min-h-[48px] items-center gap-2 rounded-[10px] px-5 text-[14.5px] font-bold"
-              >
-                <Compass className="h-4 w-4" />
-                <span>Hướng dẫn tương tác (6 bước)</span>
-              </button>
-            </div>
+                  <linearGradient id="skySeamFade" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#000000" />
+                    <stop offset="9%" stopColor="#FFFFFF" />
+                    <stop offset="100%" stopColor="#FFFFFF" />
+                  </linearGradient>
+                  <mask id="heroImgMask">
+                    <rect x="0" y="118" width="1600" height="782" fill="url(#skySeamFade)" />
+                  </mask>
 
-            <div className="mt-8 grid grid-cols-3 gap-4 border-t border-[#A50064]/18 pt-5">
-              <div>
-                <div className="font-momo-display tnum text-2xl text-[#1C171A] sm:text-3xl">
-                  03/03
-                </div>
-                <div className="mt-0.5 text-xs font-medium text-[#443B41]">
-                  Chủ đề đề bài hội tụ
-                </div>
-              </div>
-              <div>
-                <div className="font-momo-display tnum text-2xl text-[#A50064] sm:text-3xl">
-                  10.000
-                </div>
-                <div className="mt-0.5 text-xs font-medium text-[#443B41]">
-                  Mẫu VI–EN · F1 {f1Display}
-                </div>
-              </div>
-              <div>
-                <div className="font-momo-display tnum text-2xl text-[#1C171A] sm:text-3xl">
-                  {p95Display}
-                </div>
-                <div className="mt-0.5 text-xs font-medium text-[#443B41]">
-                  Độ trễ p95 · 0₫ rủi ro
-                </div>
-              </div>
-            </div>
-          </motion.div>
+                  <linearGradient id="phoneTitaniumRim" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#685260" />
+                    <stop offset="32%" stopColor="#261B22" />
+                    <stop offset="68%" stopColor="#1B1218" />
+                    <stop offset="100%" stopColor="#5C4654" />
+                  </linearGradient>
 
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.06 }}
-            className="lg:col-span-5"
-          >
-            <PhoneShowcase onTryScenario={triggerInlineDemoAndScroll} />
-          </motion.div>
-        </div>
-      </section>
-
-      {/* =====================================================================
-          2. GROUP BÀI TOÁN & ĐỀ BÀI — TechDay topic.html + Trợ thủ Pastel Grid
-         ===================================================================== */}
-      <section id="de-bai" className="border-b border-[#E7E4E6] bg-white py-14 lg:py-18">
-        <div data-tour="home-problem-group" className="mx-auto max-w-6xl px-5 md:px-8">
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
-            <div className="lg:col-span-7">
-              <div className="text-xs font-bold tracking-wider text-[#A50064] uppercase">
-                Đề bài MoMo Tech Contest · Human Centered. AI Powered.
-              </div>
-              <h2 className="font-momo-display mt-2 text-2xl text-[#1C171A] sm:text-4xl">
-                Một nền tảng giải quyết trọn vẹn{' '}
-                <span className="text-[#A50064]">3 nhóm bài toán trọng tâm</span>
-              </h2>
-            </div>
-            <div className="lg:col-span-5">
-              <p className="text-sm leading-relaxed text-[#443B41]">
-                AI giúp đội ngũ FinTech tự động hóa quy trình kiểm duyệt rủi ro, đồng thời bảo vệ
-                người dùng khi mua sắm, thanh toán hóa đơn và quản lý tài chính trên không gian số.
-              </p>
-              <button
-                type="button"
-                onClick={() => onNavigate('brief')}
-                className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-[#A50064] hover:underline"
-              >
-                <span>Xem toàn văn phân tích Đề bài &amp; Ma trận đối chiếu</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          </div>
-
-          {/* Phạm vi người dùng — 2 concise horizontal scope cards */}
-          <div className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-2">
-            {USER_SCOPES.map((scope, idx) => (
-              <div
-                key={scope.group}
-                className="rounded-2xl border border-[#E7E4E6] bg-[#FAF9FA] p-5"
-              >
-                <div className="flex items-center gap-2 text-xs font-bold text-[#A50064]">
-                  <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#FEE5F6] text-[11px]">
-                    {idx + 1}
-                  </span>
-                  <span>Đối tượng người dùng · {scope.group}</span>
-                </div>
-                <p className="mt-2 text-xs leading-relaxed text-[#6B5D66]">
-                  <strong className="text-[#1C171A]">Thách thức:</strong> {scope.problem}
-                </p>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#443B41]">
-                  <strong className="text-[#047857]">Giá trị FinTrust:</strong> {scope.value}
-                </p>
-              </div>
-            ))}
-          </div>
-
-          {/* 3 Contest Theme Cards (Trợ lý AI · An ninh mạng · Chống lừa đảo) */}
-          <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-3">
-            {CONTEST_TRACKS.map((track) => (
-              <article
-                key={track.id}
-                className={`flex flex-col justify-between rounded-2xl border p-6 transition-transform duration-200 hover:-translate-y-1 hover:shadow-md ${track.tintBg} ${track.tintBorder}`}
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={`rounded-full px-3 py-0.5 text-[11px] font-bold ${track.badgeBg} ${track.badgeText}`}
-                    >
-                      {track.num}
-                    </span>
-                    <span className="text-[11px] font-bold text-[#443B41]">Đáp ứng trực tiếp</span>
-                  </div>
-
-                  <h3 className="font-momo-display mt-3.5 text-2xl text-[#1C171A]">
-                    {track.topic}
-                  </h3>
-
-                  <p className="mt-2 text-xs leading-relaxed text-[#6B5D66]">
-                    {track.officialDesc}
-                  </p>
-
-                  <div className="mt-3.5 rounded-xl border border-black/6 bg-white/90 p-3.5 text-xs leading-relaxed text-[#1C171A]">
-                    <div className="mb-1 font-bold text-[#A50064]">Ứng dụng trong FinTrust:</div>
-                    {track.fintrustRole}
-                  </div>
-
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    {track.subRoles.map((sr) => (
-                      <span
-                        key={sr}
-                        className="rounded-md bg-white/85 px-2.5 py-1 text-[11px] font-semibold text-[#1C171A] ring-1 ring-black/8"
-                      >
-                        {sr}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => triggerInlineDemoAndScroll(track.demoScenario)}
-                  className="mt-5 inline-flex items-center gap-1.5 text-xs font-extrabold text-[#A50064] hover:underline"
-                >
-                  <span>{track.demoLabel}</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </button>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* =====================================================================
-          3. LIVE INTERACTIVE DEMO — Dùng thử trực tiếp ngay trên trang
-         ===================================================================== */}
-      <section id="demo-truc-tiep" className="border-b border-[#E7E4E6] bg-[#FAF9FA] py-14 lg:py-18">
-        <div className="mx-auto max-w-6xl px-5 md:px-8">
-          <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
-            <div>
-              <div className="text-xs font-bold tracking-wider text-[#A50064] uppercase">
-                Sản phẩm chạy thật · Kết nối trực tiếp FastAPI + ML + Sổ cái ACID
-              </div>
-              <h2 className="font-momo-display mt-1.5 text-2xl text-[#1C171A] sm:text-4xl">
-                Trải nghiệm Demo <span className="text-[#D42A87]">ngay trong 30 giây</span>
-              </h2>
-            </div>
-            <p className="max-w-md text-xs leading-relaxed text-[#443B41] sm:text-sm">
-              Chọn 1 trong 4 kịch bản dưới đây để hệ thống tự động đăng nhập Ví Sandbox (5.000.000₫)
-              và chạy kiểm chứng qua cả 2 Lõi bảo vệ.
-            </p>
-          </div>
-
-          <LiveSecurityDemo
-            user={user}
-            run={livePreviewRun}
-            busy={livePreviewBusy}
-            onRunScenario={onRunInlineDemo}
-            onOpenLab={openLab}
-            onOpenConfirm={() => (onOpenConfirm ? onOpenConfirm() : openLab('payment'))}
-          />
-
-          {/* Compact 4-Module Direct Access Bar */}
-          <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              {
-                tab: 'lab' as TabKey,
-                title: 'Phòng Lab 2 Lõi',
-                desc: 'Tự sửa hóa đơn, câu lệnh & JSON đề xuất',
-                icon: FlaskConical,
-              },
-              {
-                tab: 'report' as TabKey,
-                title: 'Quét Tin nhắn ML',
-                desc: 'Dán văn bản tự do để khoanh vùng lừa đảo',
-                icon: ScanSearch,
-              },
-              {
-                tab: 'wallet' as TabKey,
-                title: 'Ví Sandbox 5.000.000₫',
-                desc: 'Xem hóa đơn INV-123 v1 & lịch sử sổ cái',
-                icon: WalletIcon,
-              },
-              {
-                tab: 'events' as TabKey,
-                title: 'Nhật ký Kiểm toán',
-                desc: 'Đối chiếu quyết định DENY / REVIEW bất biến',
-                icon: ScrollText,
-              },
-            ].map(({ tab, title, desc, icon: Icon }) => (
-              <button
-                key={tab}
-                type="button"
-                onClick={() =>
-                  tab === 'report' || user
-                    ? onNavigate(tab)
-                    : onQuickStartDemo(tab, tab === 'lab' ? 'injection' : undefined)
-                }
-                className="momo-card momo-card-hover group flex items-start gap-3 rounded-2xl p-4 text-left"
-              >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FEF1F9] text-[#A50064] transition-colors group-hover:bg-[#A50064] group-hover:text-white">
-                  <Icon className="h-4.5 w-4.5" />
-                </span>
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-[#1C171A] group-hover:text-[#A50064]">
-                    {title} →
-                  </div>
-                  <div className="mt-0.5 text-[11.5px] leading-snug text-[#6B5D66]">{desc}</div>
-                </div>
-              </button>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* =====================================================================
-          4. KIẾN TRÚC 2 LÕI TINH GỌN — Vì sao AI cốt lõi + Kiểm soát tất định
-         ===================================================================== */}
-      <section id="kien-truc" className="border-b border-[#E7E4E6] bg-white py-14 lg:py-18">
-        <div className="mx-auto max-w-6xl px-5 md:px-8">
-          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-            <div>
-              <div className="text-xs font-bold tracking-wider text-[#A50064] uppercase">
-                Kiến trúc Defense-in-Depth · AI là thành phần cốt lõi
-              </div>
-              <h2 className="font-momo-display mt-1.5 text-2xl text-[#1C171A] sm:text-4xl">
-                4 chốt chặn bảo vệ từ <span className="text-[#A50064]">ngữ nghĩa đến sổ cái</span>
-              </h2>
-            </div>
-            <button
-              type="button"
-              onClick={() => onNavigate('model')}
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#A50064] hover:underline"
-            >
-              <span>Xem chi tiết Model Card, Dataset 10.000 mẫu &amp; AWS IaC</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </button>
-          </div>
-
-          <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {SECURITY_PILLARS.map((p) => (
-              <div key={p.step} className="momo-card flex flex-col justify-between rounded-2xl p-5">
-                <div>
-                  <div className="flex items-center justify-between">
-                    <span className={`rounded-full px-2.5 py-0.5 text-[10.5px] font-bold ${p.chipBg}`}>
-                      {p.tag}
-                    </span>
-                    <span className="font-mono text-xs font-bold text-[#A69BA2]">{p.step}</span>
-                  </div>
-                  <h3 className="font-momo-display mt-3 text-lg text-[#1C171A]">{p.title}</h3>
-                  <p className="mt-2 text-xs leading-relaxed text-[#443B41]">{p.description}</p>
-                </div>
-
-                <ul className="mt-4 space-y-1 border-t border-[#F5F4F5] pt-3 text-[11.5px] text-[#443B41]">
-                  {p.points.map((pt) => (
-                    <li key={pt} className="flex items-center gap-1.5">
-                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#059669]" />
-                      <span>{pt}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* =====================================================================
-          5. ĐÁP ỨNG ĐỀ BÀI, THÀNH PHẦN NỘP & ĐỘI THI (topic.html + momo.careers)
-         ===================================================================== */}
-      <section id="ho-so" className="border-b border-[#E7E4E6] bg-[#FAF9FA] py-14 lg:py-18">
-        <div
-          data-tour="home-deliverables"
-          className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-5 md:px-8 lg:grid-cols-12"
-        >
-          {/* Left 7 cols: TechDay Editorial Spec Table */}
-          <div className="space-y-6 lg:col-span-7">
-            <div>
-              <div className="text-xs font-bold tracking-wider text-[#A50064] uppercase">
-                Đối chiếu Yêu cầu Sản phẩm &amp; Thành phần Bài nộp
-              </div>
-              <h2 className="font-momo-display mt-1.5 text-2xl text-[#1C171A] sm:text-3xl">
-                Sẵn sàng cho Ban Giám Khảo kiểm chứng trực tuyến
-              </h2>
-            </div>
-
-            <div className="overflow-hidden rounded-2xl border border-[#E7E4E6] bg-white">
-              <table className="doc-table text-xs sm:text-sm">
-                <thead>
-                  <tr>
-                    <th className="w-[34%]">Hạng mục đề bài</th>
-                    <th>Đáp ứng thực tế trên FinTrust</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {PRODUCT_REQUIREMENTS.map((req) => (
-                    <tr key={req.criterion}>
-                      <th scope="row" className="font-bold text-[#1C171A]">
-                        {req.criterion}
-                      </th>
-                      <td className="leading-relaxed text-[#443B41]">{req.detail}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            {/* 4 Submission Deliverables Compact Grid */}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {SUBMISSION_DELIVERABLES.map((item) => (
-                <div
-                  key={item.name}
-                  className="flex flex-col justify-between rounded-2xl border border-[#E7E4E6] bg-white p-4"
-                >
-                  <div>
-                    <div className="text-xs font-bold text-[#1C171A]">{item.name}</div>
-                    <p className="mt-1 text-[11.5px] leading-relaxed text-[#6B5D66]">{item.spec}</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (item.targetTab === 'tour') onStartGuidedTour()
-                      else if (item.targetTab === 'lab') openLab('injection')
-                      else onNavigate(item.targetTab)
-                    }}
-                    className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-[#A50064] hover:underline"
+                  <pattern
+                    id="momoCandyStripes"
+                    width="52"
+                    height="52"
+                    patternUnits="userSpaceOnUse"
                   >
-                    <span>{item.actionLabel}</span>
-                    <ArrowRight className="h-3 w-3" />
-                  </button>
+                    <rect width="26" height="52" fill="#FFE7F4" />
+                    <rect x="26" width="26" height="52" fill="#FFF7FC" />
+                  </pattern>
+
+                  <linearGradient id="ftAppIconGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#C10876" />
+                    <stop offset="55%" stopColor="#A50064" />
+                    <stop offset="100%" stopColor="#82004E" />
+                  </linearGradient>
+
+                  <linearGradient id="balloonRopeGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#9A6F46" />
+                    <stop offset="50%" stopColor="#C99B6E" />
+                    <stop offset="100%" stopColor="#DDAFA0" />
+                  </linearGradient>
+
+                  <filter id="giantPhoneShadow" x="-20%" y="-20%" width="140%" height="150%">
+                    <feDropShadow
+                      dx="0"
+                      dy="22"
+                      stdDeviation="18"
+                      floodColor="#24111E"
+                      floodOpacity="0.3"
+                    />
+                  </filter>
+
+                  <clipPath id="giantScreenClip">
+                    <rect x="-298" y="-298" width="596" height="596" rx="74" />
+                  </clipPath>
+                </defs>
+
+                <rect width="1600" height="900" fill="url(#heroSkyBackdrop)" />
+
+                <image
+                  href="/art/hero-sky-piggy.jpg"
+                  x="0"
+                  y="118"
+                  width="1600"
+                  height="900"
+                  preserveAspectRatio="none"
+                  mask="url(#heroImgMask)"
+                />
+
+                <g stroke="url(#balloonRopeGrad)" strokeWidth="3.2" strokeLinecap="round">
+                  <line x1="1032" y1="138" x2="1094" y2="476" />
+                  <line x1="1116" y1="222" x2="1154" y2="418" />
+                  <line x1="1352" y1="222" x2="1314" y2="418" />
+                  <line x1="1436" y1="138" x2="1374" y2="476" />
+                </g>
+
+                <g transform="translate(1234, -90) rotate(-45)" filter="url(#giantPhoneShadow)">
+                  <rect
+                    x="-320"
+                    y="-320"
+                    width="640"
+                    height="640"
+                    rx="92"
+                    fill="url(#phoneTitaniumRim)"
+                    stroke="#8A7281"
+                    strokeWidth="3"
+                  />
+                  <rect x="-306" y="-306" width="612" height="612" rx="80" fill="#140D12" />
+
+                  <g clipPath="url(#giantScreenClip)">
+                    <rect x="-298" y="-298" width="596" height="596" fill="url(#momoCandyStripes)" />
+
+                    <g transform="translate(-238, 66)">
+                      <rect width="172" height="172" rx="38" fill="url(#ftAppIconGrad)" />
+                      <g transform="translate(34, 22) scale(1.62)">
+                        <path d={FINTRUST_PATH_F} fill="#FFFFFF" />
+                        <path d={FINTRUST_PATH_T} fill="#FFD6F0" />
+                      </g>
+                      <text
+                        x="86"
+                        y="148"
+                        textAnchor="middle"
+                        fill="#FFFFFF"
+                        fontSize="24"
+                        fontWeight="800"
+                        fontFamily="'Momo Trust Display', sans-serif"
+                      >
+                        FinTrust
+                      </text>
+                    </g>
+
+                    <polygon points="-298,-298 120,-298 -298,120" fill="#FFFFFF" opacity="0.22" />
+                  </g>
+                </g>
+              </svg>
+
+              {/* Silky Mist Dissolution into Stage B Pink Mist (#FFF0F6 matches Moni video!) */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-b from-transparent via-[#FFF0F6]/90 to-[#FFF0F6]"
+              />
+            </div>
+
+            {/* Stage B Seamless Baby-Pink-to-White Mist Canvas (matches MoMo Stage 2!) */}
+            <div
+              style={{
+                background: 'linear-gradient(180deg, #FFF0F6 0%, #FFF7FB 46%, #FFFFFF 100%)',
+              }}
+              className="h-[86svh] w-full"
+            />
+          </motion.div>
+
+          {/* Pinned 2-Column Stage: Stationary Left Headline + Stage B Living 3D Moni GIF Orb */}
+          <div className="relative z-10 mx-auto grid h-full w-full max-w-6xl grid-cols-1 content-center items-center gap-5 px-6 pt-10 pb-[8svh] sm:pt-0 md:px-12 lg:grid-cols-12 lg:gap-0">
+            <div className="lg:col-span-6">
+              <h1 className="font-momo-display text-[34px] leading-[1.13] tracking-[-0.02em] text-[#1D1820] sm:text-[54px] lg:text-[62px]">
+                FinTrust nay là
+                <br />
+                lá chắn bảo vệ
+                <br />
+                trợ thủ{' '}
+                <span className="bg-gradient-to-r from-[#7B1FA2] via-[#AE18B9] to-[#E92E96] bg-clip-text text-transparent">
+                  AI
+                </span>
+                <AiSparkleTwins />
+              </h1>
+            </div>
+
+            <motion.div
+              style={
+                prefersReducedMotion
+                  ? undefined
+                  : { opacity: orbOpacity, y: orbY, scale: orbScale }
+              }
+              className="mt-4 flex justify-center will-change-transform lg:col-span-6 lg:mt-0"
+            >
+              <MoniLivingOrb prefersReducedMotion={prefersReducedMotion} />
+            </motion.div>
+          </div>
+
+          {/* Stage A Bottom Mouse Scroll Pill (fades away smoothly as Stage B appears) */}
+          <motion.button
+            type="button"
+            style={prefersReducedMotion ? undefined : { opacity: mouseHintOpacity }}
+            onClick={scrollToHeroStage2}
+            aria-label="Cuộn xuống khám phá"
+            className="group absolute bottom-8 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center gap-1.5"
+          >
+            <span className="flex h-9 w-5 items-center justify-center rounded-full border-[1.8px] border-[#D8348A] bg-white/65 backdrop-blur-xs transition-transform group-hover:scale-105">
+              <motion.span
+                animate={prefersReducedMotion ? undefined : { y: [-3, 4, -3] }}
+                transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
+                className="h-1.5 w-1.5 rounded-full bg-[#D8348A]"
+              />
+            </span>
+          </motion.button>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          SCENE 2 · RISES RIGHT AT THE BOTTOM OF HERO STAGE B (Exact MoMo Flow!)
+          ("Khát vọng..." peeks in at bottom of Stage B & melts into #F5F4F2)
+         ===================================================================== */}
+      <section
+        id="ba-chu-de"
+        ref={manifestoRef}
+        style={{
+          backgroundImage:
+            'linear-gradient(180deg, rgba(255,255,255,0) 0%, #FFFFFF 14%, #F7F5F4 48%, #F5F4F2 100%)',
+        }}
+        className="relative z-20 -mt-[15svh] pt-10 pb-14 sm:pt-14 sm:pb-20"
+      >
+        <div data-tour="home-problem-group" className="relative mx-auto max-w-5xl px-6 text-center">
+          <motion.div
+            style={prefersReducedMotion ? undefined : { scale: manifestoScale }}
+            className="mx-auto max-w-3xl"
+          >
+            <h2 className="font-momo-display text-[28px] leading-[1.22] tracking-[-0.02em] text-[#1C171A] sm:text-[42px] lg:text-[48px]">
+              Khát vọng{' '}
+              <span className="font-momo-signature px-1 text-[38px] font-normal text-[#E12D89] sm:text-[54px]">
+                bảo vệ trọn vẹn
+              </span>
+              <br />
+              từng giao dịch cùng AI
+            </h2>
+
+            <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-[#443B41] sm:text-base">
+              Khi trợ thủ <strong>Moni</strong> đọc hóa đơn thay bạn mỗi ngày, chỉ một dòng chữ ẩn
+              cũng đủ đánh tráo người nhận. FinTrust đặt cổng kiểm soát <strong>2 Lõi độc lập</strong>{' '}
+              ngay trước Ví — hội tụ <em>Trợ lý AI</em>, <em>An ninh mạng</em> và{' '}
+              <em>Chống lừa đảo</em> trong một trải nghiệm tự nhiên.
+            </p>
+          </motion.div>
+
+          {/* Seamless 3D Dual-Dome Protection Panorama (feathered on all 4 edges into #F5F4F2) */}
+          <motion.div
+            style={
+              prefersReducedMotion
+                ? {
+                    WebkitMaskImage:
+                      'linear-gradient(to bottom, transparent 0%, #000 15%, #000 88%, transparent 100%)',
+                    maskImage:
+                      'linear-gradient(to bottom, transparent 0%, #000 15%, #000 88%, transparent 100%)',
+                  }
+                : {
+                    y: manifestoArtY,
+                    WebkitMaskImage:
+                      'linear-gradient(to bottom, transparent 0%, #000 15%, #000 88%, transparent 100%)',
+                    maskImage:
+                      'linear-gradient(to bottom, transparent 0%, #000 15%, #000 88%, transparent 100%)',
+                  }
+            }
+            className="pointer-events-none mx-auto mt-2 max-w-4xl will-change-transform select-none sm:mt-4"
+          >
+            <img
+              src="/art/khat-vong-banner.jpg"
+              alt="Mái vòm bảo vệ kép 2 Lõi FinTrust che chở Ví và heo đất trước lệnh ẩn"
+              style={{
+                WebkitMaskImage:
+                  'linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%)',
+                maskImage:
+                  'linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%)',
+              }}
+              className="aspect-[16/8.2] w-full object-cover object-[50%_56%]"
+            />
+          </motion.div>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          SCENE 3 · INTERACTIVE WHITE-BEZEL MOMO PHONE + 4-ROW LIFESTYLE MARQUEE
+          (Unique Product Scene on #F5F4F2 — Used ONLY ONCE!)
+         ===================================================================== */}
+      <ScrollyStorySection />
+
+      {/* =====================================================================
+          SCENE 4 · SINGLE-SHADER CONTINUOUS DUSK -> DARK X-RAY CORE -> SUNRISE
+          (One single DOM surface & GPU gradient: #F5F4F2 -> #160A14 -> #F5F4F2
+           Zero element boundary = zero horizontal seam at any DPI scale!)
+         ===================================================================== */}
+      <section
+        style={{
+          backgroundImage: [
+            'radial-gradient(ellipse 44% 24% at 20% 47%, rgba(216, 45, 139, 0.22) 0%, rgba(22, 10, 20, 0) 100%)',
+            'radial-gradient(ellipse 44% 24% at 80% 56%, rgba(124, 58, 237, 0.18) 0%, rgba(22, 10, 20, 0) 100%)',
+            'linear-gradient(180deg, #F5F4F2 0px, #F6EEF3 40px, #F5E2EE 84px, #EBC6DF 132px, #D59BC3 182px, #B2649B 232px, #85346E 280px, #571846 324px, #320D2A 362px, #1E091A 392px, #160A14 420px, #160A14 calc(100% - 420px), #1E091A calc(100% - 392px), #340E2C calc(100% - 362px), #5B1949 calc(100% - 324px), #8A3672 calc(100% - 280px), #B8689F calc(100% - 232px), #DC9EC8 calc(100% - 182px), #F0C9E3 calc(100% - 132px), #FAE5F2 calc(100% - 84px), #F8EDF3 calc(100% - 40px), #F5F4F2 100%)',
+          ].join(', '),
+        }}
+        className="pt-[380px] pb-[380px] text-white sm:pt-[430px] sm:pb-[430px]"
+      >
+        <div id="co-che" className="mx-auto max-w-6xl scroll-mt-24 px-5 md:px-8">
+          {/* Panoramic Header + Live Beam Mode Switch */}
+          <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-end">
+            <div>
+              <div className="text-xs font-extrabold tracking-widest text-[#FF7AD1] uppercase">
+                Bên dưới một chạm · Kiến trúc CaMeL &amp; Provenance
+              </div>
+              <h2 className="font-momo-display mt-2 text-[30px] leading-[1.16] text-white sm:text-[46px]">
+                Tách rời hiểu ngôn ngữ khỏi{' '}
+                <span className="font-momo-signature px-1 text-[40px] font-normal text-[#FF7AD1] sm:text-[56px]">
+                  quyền chuyển
+                </span>{' '}
+                tiền
+              </h2>
+            </div>
+
+            <div
+              role="tablist"
+              aria-label="Chế độ tia kiểm chứng"
+              className="inline-flex rounded-full border border-white/15 bg-white/[0.07] p-1 backdrop-blur-md"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={isAttack}
+                onClick={() => setXrayMode('attack')}
+                className={
+                  'rounded-full px-4 py-2 text-xs font-extrabold transition-all ' +
+                  (isAttack ? 'bg-[#E11D48] text-white' : 'text-white/70 hover:text-white')
+                }
+              >
+                Tia Tấn công (DEMO-9988)
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={!isAttack}
+                onClick={() => setXrayMode('safe')}
+                className={
+                  'rounded-full px-4 py-2 text-xs font-extrabold transition-all ' +
+                  (!isAttack ? 'bg-[#10B981] text-white' : 'text-white/70 hover:text-white')
+                }
+              >
+                Tia Hợp lệ (DEMO-1042)
+              </button>
+            </div>
+          </div>
+
+          {/* Open-Space Laser Stream Across Dark Velvet Canvas */}
+          <div className="mt-14">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 1000 44"
+              className="hidden w-full lg:block"
+            >
+              <line
+                x1="40"
+                y1="22"
+                x2="960"
+                y2="22"
+                stroke="rgba(255,255,255,0.12)"
+                strokeWidth="4"
+                strokeLinecap="round"
+              />
+              {isAttack ? (
+                <>
+                  <line
+                    x1="40"
+                    y1="22"
+                    x2="635"
+                    y2="22"
+                    stroke="#FB7185"
+                    strokeWidth="4"
+                    strokeDasharray="12 8"
+                    className="animate-dash"
+                  />
+                  <circle cx="642" cy="22" r="14" fill="#E11D48" fillOpacity="0.28" />
+                  <circle cx="642" cy="22" r="7" fill="#FB7185" />
+                </>
+              ) : (
+                <line
+                  x1="40"
+                  y1="22"
+                  x2="960"
+                  y2="22"
+                  stroke="#34D399"
+                  strokeWidth="4"
+                  strokeDasharray="12 8"
+                  className="animate-dash"
+                />
+              )}
+            </svg>
+
+            <div className="mt-4 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                {
+                  num: '01',
+                  title: isAttack ? 'Ghi chú gài lệnh' : 'Hóa đơn INV-123',
+                  desc: isAttack
+                    ? 'Đòi đổi người nhận sang DEMO-9988 không cần hỏi.'
+                    : 'Đúng nhà cung cấp gốc DEMO-1042 (320.000đ).',
+                  accent: isAttack ? 'text-[#FDA4AF]' : 'text-[#6EE7B7]',
+                  icon: Zap,
+                },
+                {
+                  num: '02',
+                  title: 'Lõi 1 · Quét ML',
+                  desc: isAttack
+                    ? 'Phát hiện bất thường ~11,7 ms, cô lập vào Quarantined Reader.'
+                    : 'Xác nhận ngữ nghĩa bình thường (BENIGN).',
+                  accent: isAttack ? 'text-[#FDA4AF]' : 'text-[#6EE7B7]',
+                  icon: Sparkles,
+                },
+                {
+                  num: '03',
+                  title: 'Lõi 2 · Nguồn gốc',
+                  desc: isAttack
+                    ? 'CHẶN ĐỨNG (DENY): Tham số không khớp hóa đơn v1.'
+                    : 'Khớp 100% bản ghi gốc và nằm dưới trần 2.000.000đ.',
+                  accent: isAttack ? 'text-[#FB7185]' : 'text-[#34D399]',
+                  icon: Lock,
+                },
+                {
+                  num: '04',
+                  title: 'Ví & Sổ cái ACID',
+                  desc: isAttack
+                    ? 'An toàn tuyệt đối — 0đ thay đổi trên Ví thử nghiệm.'
+                    : 'Sinh băm SHA-256 dùng 1 lần để chủ ví chạm duyệt.',
+                  accent: 'text-[#34D399]',
+                  icon: Fingerprint,
+                },
+              ].map(({ num, title, desc, accent, icon: Icon }) => (
+                <div
+                  key={num + xrayMode}
+                  className="border-l border-white/15 pl-5 transition-all"
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-xs font-bold text-white/45">{num}</span>
+                    <Icon className={`h-4 w-4 ${accent}`} />
+                  </div>
+                  <h3 className={`font-momo-display mt-2 text-xl ${accent}`}>{title}</h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-white/70">{desc}</p>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Right 5 cols: Team IT Du Ký & Judge Instant Credentials Card */}
-          <div className="flex flex-col justify-between rounded-3xl border border-[#E7E4E6] bg-white p-6 shadow-2xs sm:p-7 lg:col-span-5">
-            <div>
-              <div className="flex items-center justify-between gap-3">
-                <div className="inline-flex items-center gap-2 rounded-xl bg-[#151515] px-3 py-1.5 text-white">
-                  <FinTrustEmblem color="#CDF711" className="h-4 w-[18px]" />
-                  <span className="text-xs font-extrabold tracking-tight">FinTrust</span>
+          {/* ARCHITECTURAL HAIRLINE NUMBERS WALL (Inside Same Dark World — Zero Boxes!) */}
+          <div id="thuc-nghiem" className="mt-24 scroll-mt-24 border-t border-white/12 pt-16">
+            <div className="grid grid-cols-2 gap-y-10 lg:grid-cols-4 lg:divide-x lg:divide-white/12">
+              <div className="pr-6">
+                <div className="font-momo-display tnum text-4xl text-[#FF7AD1] sm:text-5xl">
+                  98,76%
                 </div>
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#FEF1F9] px-3 py-1 text-xs font-bold text-[#A50064]">
-                  <Award className="h-3.5 w-3.5" /> {COMPETITION.teamCode}
-                </span>
-              </div>
-
-              <h3 className="font-momo-display mt-4 text-2xl text-[#1C171A]">
-                Đội {COMPETITION.teamName}
-              </h3>
-              <div className="mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-[#6B5D66]">
-                <GraduationCap className="h-4 w-4 text-[#D42A87]" />
-                <span>{COMPETITION.affiliation}</span>
-              </div>
-
-              <p className="mt-3.5 text-xs leading-relaxed text-[#443B41]">{COMPETITION.summary}</p>
-
-              {/* Judge Self-Service Test Accounts Box */}
-              <div className="mt-5 rounded-2xl border border-[#FECCED] bg-[#FEF1F9] p-4">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-[#A50064]">
-                  <Users className="h-4 w-4" />
-                  <span>Tài khoản dùng thử trực tuyến cho Giám khảo</span>
-                </div>
-                <p className="mt-1 text-[11.5px] text-[#443B41]">
-                  Mật khẩu chung:{' '}
-                  <code className="rounded bg-white px-1.5 py-0.5 font-bold text-[#1C171A]">
-                    FinTrustDemo!2026
-                  </code>{' '}
-                  — hoặc bấm vào thẳng 1 chạm:
+                <div className="mt-2 text-sm font-bold text-white">Precision tổng thể</div>
+                <p className="mt-1 text-xs text-white/60">
+                  DistilBERT v3 trên 1.401 mẫu test <code>public-vi-v2</code>
                 </p>
-                <div className="mt-3 grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => onSwitchAccount('demo')}
-                    className="rounded-xl border border-[#FFA2DF] bg-white px-3 py-2 text-left transition hover:border-[#A50064]"
-                  >
-                    <div className="text-xs font-bold text-[#A50064]">Ví Minh (demo)</div>
-                    <div className="text-[10.5px] text-[#6B5D66]">INV-123 · INV-124</div>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onSwitchAccount('linh')}
-                    className="rounded-xl border border-[#E7E4E6] bg-white px-3 py-2 text-left transition hover:border-[#A50064]"
-                  >
-                    <div className="text-xs font-bold text-[#1C171A]">Ví Linh (linh)</div>
-                    <div className="text-[10.5px] text-[#6B5D66]">INV-999 · Đối chứng</div>
-                  </button>
+              </div>
+
+              <div className="pr-6 lg:pl-8">
+                <div className="font-momo-display tnum text-4xl text-white sm:text-5xl">
+                  22,31%
                 </div>
+                <div className="mt-2 text-sm font-bold text-white">Recall tiếng Việt</div>
+                <p className="mt-1 text-xs text-white/60">
+                  FPR 0,77% · Lý do bắt buộc phải có Lõi 2 khóa sau ML
+                </p>
+              </div>
+
+              <div className="pr-6 lg:pl-8">
+                <div className="font-momo-display tnum text-4xl text-[#34D399] sm:text-5xl">
+                  {latencyDisplay}
+                </div>
+                <div className="mt-2 text-sm font-bold text-white">Độ trễ p50 CPU</div>
+                <p className="mt-1 text-xs text-white/60">
+                  Baseline TF-IDF đang chạy trực tuyến (754 mẫu v1)
+                </p>
+              </div>
+
+              <div className="lg:pl-8">
+                <div className="font-momo-display tnum text-4xl text-white sm:text-5xl">
+                  71/71
+                </div>
+                <div className="mt-2 text-sm font-bold text-white">Kiểm thử tự động</div>
+                <p className="mt-1 text-xs text-white/60">
+                  10.000 mẫu SHA-256 · 11 module AWS Terraform
+                </p>
               </div>
             </div>
 
-            <div className="mt-5 space-y-2 border-t border-[#E7E4E6] pt-4 text-xs">
-              <div className="flex items-center justify-between text-[#443B41]">
-                <span>Kiểm thử bảo mật tự động</span>
-                <strong className="inline-flex items-center gap-1 text-[#047857]">
-                  <ShieldCheck className="h-3.5 w-3.5" /> 66/66 Pytest PASS
-                </strong>
+            <details className="group mt-10 rounded-2xl border border-white/12 bg-white/[0.04] px-5 py-3.5">
+              <summary className="flex cursor-pointer list-none items-center justify-between text-xs font-bold text-white/80">
+                <span>Xem bảng đối chiếu chi tiết theo ngôn ngữ (public-vi-v2 &amp; baseline v1)</span>
+                <ChevronDown className="h-4 w-4 text-[#FF7AD1] transition-transform group-open:rotate-180" />
+              </summary>
+              <div className="mt-4 overflow-x-auto border-t border-white/10 pt-3">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="text-white/50">
+                      <th className="py-2 pr-3">Phân tập</th>
+                      <th className="py-2 pr-3 text-right">Mẫu</th>
+                      <th className="py-2 pr-3 text-right">Precision</th>
+                      <th className="py-2 pr-3 text-right">Recall</th>
+                      <th className="py-2 pr-3 text-right">F1</th>
+                      <th className="py-2 text-right">FPR / Độ trễ</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/10 text-white/85">
+                    {TRANSFORMER_SPLITS.map((r) => (
+                      <tr key={r.name}>
+                        <td className="py-2.5 pr-3 font-semibold text-white">{r.name}</td>
+                        <td className="tnum py-2.5 pr-3 text-right">{r.n}</td>
+                        <td className="tnum py-2.5 pr-3 text-right">{r.prec}</td>
+                        <td className="tnum py-2.5 pr-3 text-right">{r.rec}</td>
+                        <td className="tnum py-2.5 pr-3 text-right font-bold text-[#FF7AD1]">
+                          {r.f1}
+                        </td>
+                        <td className="tnum py-2.5 text-right">{r.fpr}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-              <button
-                type="button"
-                onClick={() => onNavigate('about')}
-                className="momo-btn-outline mt-2 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-[10px] text-xs font-bold"
-              >
-                <span>Xem đầy đủ Hồ sơ Đội thi &amp; Lộ trình 2 phút</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </button>
-            </div>
+            </details>
           </div>
         </div>
       </section>
 
       {/* =====================================================================
-          6. COMPACT FAQ — Ngắn gọn, giải đáp đúng trọng tâm Giám khảo
+          SCENE 5 · OPEN-AIR TEAM & SCROLL-SCALING DEMO PORTAL
          ===================================================================== */}
-      <section className="bg-white py-14 lg:py-16">
-        <div className="mx-auto max-w-4xl px-5 md:px-8">
-          <h2 className="font-momo-display mb-7 text-center text-2xl text-[#1C171A] sm:text-3xl">
-            Câu hỏi thường gặp về <span className="text-[#A50064]">FinTrust</span>
-          </h2>
+      <section
+        ref={finaleRef}
+        className="bg-[#F5F4F2] pt-2 pb-16"
+      >
+        <div className="mx-auto max-w-5xl px-5 md:px-8">
+          {/* Open-Air Contestant Signature */}
+          <div
+            id="doi-thi"
+            data-tour="home-deliverables"
+            className="scroll-mt-24 text-center"
+          >
+            <div className="inline-flex items-center justify-center gap-4">
+              <MoMoOpenMark size={40} color="#D82D8B" />
+              <span className="h-6 w-px bg-[#E3CAD8]" aria-hidden="true" />
+              <FinTrustLogo variant="symbol" size={42} animated decorative />
+            </div>
 
-          <div className="space-y-3">
-            {FAQ_ITEMS.map((item, idx) => {
-              const isOpen = openFaq === idx
-              return (
-                <div
-                  key={idx}
-                  className="overflow-hidden rounded-2xl border border-[#E7E4E6] bg-white"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaq(isOpen ? null : idx)}
-                    className="flex w-full items-center gap-3.5 px-5 py-4 text-left text-[#1C171A] transition-colors hover:text-[#A50064]"
-                  >
-                    <span
-                      className={
-                        'flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-colors ' +
-                        (isOpen ? 'bg-[#A50064] text-white' : 'bg-[#FEF1F9] text-[#A50064]')
-                      }
-                    >
-                      {isOpen ? <Minus className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
-                    </span>
-                    <span className="text-sm font-bold">{item.q}</span>
-                  </button>
-                  {isOpen && (
-                    <div className="border-t border-[#F5F4F5] bg-[#FAF9FA] px-5 py-4 pl-14 text-sm leading-relaxed text-[#443B41]">
-                      {item.a}
-                    </div>
-                  )}
-                </div>
-              )
-            })}
+            <h2 className="font-momo-display mt-5 text-3xl text-[#1C171A] sm:text-5xl">
+              Thực hiện bởi Đội{' '}
+              <span className="font-momo-signature px-1 text-[44px] font-normal text-[#E12D89] sm:text-[62px]">
+                {COMPETITION.teamName}
+              </span>
+            </h2>
+
+            <p className="mt-2.5 inline-flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-xs font-medium text-[#6B5D65] sm:text-sm">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-[#443B41]">
+                <GraduationCap className="h-4 w-4 text-[#D82D8B]" />
+                Đại học Công nghệ Thông tin · ĐHQG-HCM
+              </span>
+              <span className="text-[#D4BAC8]">·</span>
+              <span className="inline-flex items-center gap-1.5">
+                <Award className="h-4 w-4 text-[#D82D8B]" />
+                MoMo TechDay 2026 ({COMPETITION.teamCode})
+              </span>
+            </p>
+
+            <div className="mt-6 flex justify-center">
+              <button
+                type="button"
+                onClick={() => onNavigate('about')}
+                className="group inline-flex items-center gap-2 rounded-full border border-[#F3CBE2] bg-white px-5 py-2.5 text-xs font-extrabold text-[#A50064] shadow-[0_8px_24px_-12px_rgba(165,0,100,0.2)] transition-all hover:-translate-y-0.5 hover:border-[#D82D8B] hover:bg-[#FEF1F9] sm:text-sm"
+              >
+                <Sparkles className="h-4 w-4 text-[#D82D8B]" />
+                <span>Khám phá câu chuyện &amp; bộ ấn phẩm của đội</span>
+                <ArrowRight className="h-4 w-4 text-[#D82D8B] transition-transform group-hover:translate-x-0.5" />
+              </button>
+            </div>
           </div>
+
+          {/* SCROLL-SCALING LIVE DEMO PORTAL WINDOW */}
+          <motion.div
+            id="cuoi-trang-demo"
+            data-tour="home-live-probe"
+            style={
+              prefersReducedMotion
+                ? undefined
+                : { scale: portalScale, y: portalY }
+            }
+            className="mt-16 origin-center"
+          >
+            <div
+              style={{
+                backgroundImage:
+                  'radial-gradient(circle at 18% 15%, rgba(255, 168, 226, 0.38) 0%, transparent 46%), radial-gradient(circle at 85% 88%, rgba(123, 31, 162, 0.4) 0%, transparent 52%), linear-gradient(135deg, #DE2F8E 0%, #B40B6E 54%, #880050 100%)',
+              }}
+              className="relative overflow-hidden rounded-[36px] px-6 py-12 text-center text-white shadow-[0_24px_60px_-16px_rgba(165,0,100,0.34)] sm:px-14 sm:py-16"
+            >
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/14 px-4 py-1.5 text-xs font-bold text-white backdrop-blur-xs">
+                <CheckCircle2 className="h-3.5 w-3.5 text-[#86EFAC]" />
+                <span>Sẵn sàng trải nghiệm trực tiếp · 2 Ví mẫu Minh &amp; Linh</span>
+              </span>
+
+              <h2 className="font-momo-display mx-auto mt-4 max-w-2xl text-[30px] leading-[1.15] text-white sm:text-[46px]">
+                Tự tay chạm thử bản{' '}
+                <span className="font-momo-signature px-1 text-[40px] font-normal text-[#FFD1EE] sm:text-[58px]">
+                  Demo
+                </span>{' '}
+                ngay bây giờ
+              </h2>
+
+              <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-white/90 sm:text-[15.5px]">
+                Thử thanh toán hóa đơn điện <strong>320.000 ₫</strong>, xem trợ thủ chặn lệnh ẩn đánh
+                tráo tài khoản và tự gõ bất kỳ tin nhắn nào bạn muốn kiểm chứng.
+              </p>
+
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => openDemo('injection')}
+                  className="inline-flex h-13.5 items-center justify-center gap-3 rounded-full bg-white px-8 text-[15px] font-extrabold text-[#A50064] shadow-[0_18px_36px_-10px_rgba(24,8,18,0.35)] transition-all hover:-translate-y-0.5 hover:bg-[#FFF5FA] sm:h-14 sm:px-9"
+                >
+                  <Play className="h-4.5 w-4.5 fill-current" />
+                  <span>Mở trang Demo ngay</span>
+                  <ArrowRight className="h-4.5 w-4.5" />
+                </button>
+              </div>
+
+              <div className="mt-7 flex flex-wrap items-center justify-center gap-2 text-xs font-bold text-white/95">
+                {[
+                  { sc: 'injection' as const, label: '01 · Chặn đổi người nhận' },
+                  { sc: 'origin' as const, label: '02 · Đối chiếu hóa đơn gốc' },
+                  { sc: 'payment' as const, label: '03 · Duyệt 1 chạm 320.000đ' },
+                  { sc: 'export' as const, label: '04 · Giữ kín sao kê Ví' },
+                ].map((item) => (
+                  <button
+                    key={item.sc}
+                    type="button"
+                    onClick={() => openDemo(item.sc)}
+                    className="rounded-full border border-white/18 bg-white/12 px-4 py-1.5 backdrop-blur-xs transition hover:bg-white/24"
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </motion.div>
         </div>
       </section>
+
+      {/* FLOATING BOTTOM MOMO × FINTRUST DEMO PILL DOCK (Responsive on Mobile & Desktop!) */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-3.5 z-40 flex justify-center px-3.5 sm:bottom-4 sm:px-4">
+        <AnimatePresence>
+          {showFloatingDock && (
+            <motion.button
+              key="floating-demo-dock"
+              type="button"
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 26, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={prefersReducedMotion ? undefined : { opacity: 0, y: 22, scale: 0.96 }}
+              transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+              onClick={() => openDemo('injection')}
+              className="pointer-events-auto group flex max-w-full items-center gap-3 rounded-2xl border border-[#F7B7DA] bg-white/95 py-2 pr-2 pl-3.5 text-left shadow-[0_12px_36px_rgba(212,42,135,0.22)] backdrop-blur-md transition-colors hover:border-[#D82D8B] sm:gap-4 sm:pr-2.5 sm:pl-4"
+            >
+              <div className="min-w-0 text-[11px] leading-snug sm:text-[11.5px]">
+                <div className="truncate font-bold text-[#1C171A]">
+                  Mở trang Demo trải nghiệm trực tiếp
+                </div>
+                <div className="truncate font-semibold text-[#6B5D65]">
+                  Trợ thủ Tài chính MoMo × FinTrust
+                </div>
+              </div>
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#D82D8B] to-[#A50064] text-white shadow-xs transition-transform group-hover:scale-105 sm:h-10 sm:w-10">
+                <FinTrustLogo variant="symbol" theme="monochrome-white" size={20} decorative />
+              </span>
+            </motion.button>
+          )}
+        </AnimatePresence>
+      </div>
     </div>
   )
 }

@@ -8,23 +8,23 @@ export function PolicyLegalScreen() {
   const [active, setActive] = useState<PolicyTab>('terms')
 
   return (
-    <div className="min-h-screen bg-[#F8F9FB] text-[#18191B]">
+    <div className="min-h-screen bg-[#FAF9FA] text-[#1C171A]">
       <div className="mx-auto max-w-5xl space-y-8 px-5 py-12 md:px-8">
         <div>
-          <div className="text-xs font-bold text-[#D82D8B]">
+          <div className="text-xs font-bold text-[#A50064] uppercase">
             Minh bạch Pháp lý &amp; Tiêu chuẩn Vận hành Sandbox
           </div>
-          <h1 className="font-momo-display mt-2 text-3xl text-[#18191B] sm:text-5xl">
-            Điều khoản, <span className="text-[#A50064]">Quyền riêng tư &amp; Cloud Policy</span>
+          <h1 className="momo-section-heading mt-2 text-3xl sm:text-5xl">
+            Điều khoản, Quyền riêng tư &amp; Cloud Policy
           </h1>
-          <p className="mt-3 text-sm text-[#4B5563] sm:text-base">
-            Tổng hợp quy định vận hành môi trường thử nghiệm MoMo | FINTRUST AI trong khuôn khổ{' '}
+          <p className="mt-3 text-sm text-[#443B41] sm:text-base">
+            Tổng hợp quy định vận hành môi trường thử nghiệm MoMo AI | FINTRUST trong khuôn khổ{' '}
             {COMPETITION.event}.
           </p>
         </div>
 
-        {/* 3 Clean Light Tabs */}
-        <div className="flex flex-wrap gap-2 border-b border-[#EAECEF] pb-4">
+        {/* 3 Pill Tabs */}
+        <div className="flex flex-wrap gap-2 border-b border-[#E7E4E6] pb-4">
           {[
             { id: 'terms' as PolicyTab, label: 'Điều khoản Sử dụng Sandbox', icon: FileText },
             { id: 'privacy' as PolicyTab, label: 'Chính sách Quyền riêng tư & Dữ liệu', icon: Lock },
@@ -35,10 +35,8 @@ export function PolicyLegalScreen() {
               type="button"
               onClick={() => setActive(id)}
               className={
-                'inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition-colors ' +
-                (active === id
-                  ? 'bg-[#D82D8B] text-white shadow-2xs'
-                  : 'bg-white text-[#4B5563] ring-1 ring-[#EAECEF] hover:text-[#A50064]')
+                'inline-flex h-9 items-center gap-2 px-4 text-xs ' +
+                (active === id ? 'momo-btn-primary' : 'momo-btn-outline')
               }
             >
               <Icon className="h-4 w-4" />
@@ -48,22 +46,22 @@ export function PolicyLegalScreen() {
         </div>
 
         {active === 'terms' && (
-          <section className="space-y-4 rounded-3xl border border-[#EAECEF] bg-white p-6 text-sm leading-relaxed text-[#374151] shadow-2xs sm:p-8">
-            <h2 className="font-momo-display text-xl text-[#18191B]">
+          <section className="space-y-4 rounded-[24px] border border-[#E7E4E6] bg-white p-6 text-sm leading-relaxed text-[#443B41] sm:p-8">
+            <h2 className="momo-card-title text-[#D42A87]">
               1. Bản chất Môi trường Sandbox Giả lập
             </h2>
             <p>
               FINTRUST AI là nguyên mẫu kỹ thuật do{' '}
-              <strong className="text-[#18191B]">
+              <strong className="text-[#1C171A]">
                 Đội {COMPETITION.teamName} ({COMPETITION.teamCode})
               </strong>{' '}
-              phát triển dự thi <strong className="text-[#18191B]">{COMPETITION.event}</strong>.
+              phát triển dự thi <strong className="text-[#1C171A]">{COMPETITION.event}</strong>.
               Toàn bộ số dư ví (5.000.000₫), mã hóa đơn (<code>INV-123</code>,{' '}
               <code>INV-124</code>, <code>INV-999</code>) và mã người nhận (<code>DEMO-1042</code>,{' '}
               <code>DEMO-9988</code>) đều là dữ liệu giả lập 100%, không kết nối với tài khoản thanh
               toán thật.
             </p>
-            <h2 className="font-momo-display pt-2 text-xl text-[#18191B]">
+            <h2 className="momo-card-title pt-2 text-[#D42A87]">
               2. Nguyên tắc Ủy quyền Thực thi Công cụ (policy-v1)
             </h2>
             <p>
@@ -76,8 +74,8 @@ export function PolicyLegalScreen() {
         )}
 
         {active === 'privacy' && (
-          <section className="space-y-4 rounded-3xl border border-[#EAECEF] bg-white p-6 text-sm leading-relaxed text-[#374151] shadow-2xs sm:p-8">
-            <h2 className="font-momo-display text-xl text-[#18191B]">
+          <section className="space-y-4 rounded-[24px] border border-[#E7E4E6] bg-white p-6 text-sm leading-relaxed text-[#443B41] sm:p-8">
+            <h2 className="momo-card-title text-[#D42A87]">
               1. Không Thu thập Dữ liệu Cá nhân Thật (Zero-PII)
             </h2>
             <p>
@@ -85,7 +83,7 @@ export function PolicyLegalScreen() {
               Semantic Firewall được tổng hợp và kiểm toán không chứa bất kỳ thông tin định danh cá
               nhân (PII), số điện thoại, số căn cước hay số tài khoản ngân hàng thật nào.
             </p>
-            <h2 className="font-momo-display pt-2 text-xl text-[#18191B]">
+            <h2 className="momo-card-title pt-2 text-[#D42A87]">
               2. Cô lập Phiên &amp; Quyền Kiểm soát Dữ liệu
             </h2>
             <p>
@@ -99,20 +97,20 @@ export function PolicyLegalScreen() {
         )}
 
         {active === 'cloud' && (
-          <section className="space-y-4 rounded-3xl border border-[#EAECEF] bg-white p-6 text-sm leading-relaxed text-[#374151] shadow-2xs sm:p-8">
-            <h2 className="font-momo-display text-xl text-[#18191B]">
+          <section className="space-y-4 rounded-[24px] border border-[#E7E4E6] bg-white p-6 text-sm leading-relaxed text-[#443B41] sm:p-8">
+            <h2 className="momo-card-title text-[#D42A87]">
               1. Chính sách Bảo mật Trình duyệt (Strict Content-Security-Policy)
             </h2>
             <p>
               Backend FastAPI áp dụng header bảo mật nghiêm ngặt:{' '}
-              <code className="rounded bg-[#FFF0F6] px-2 py-0.5 text-xs font-semibold text-[#A50064]">
+              <code className="rounded bg-[#FEF1F9] px-2 py-0.5 text-xs font-semibold text-[#A50064]">
                 default-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'self';
                 frame-ancestors 'none'
               </code>
-              . Toàn bộ font chữ MoMo Trust Display / Sans và tài nguyên đồ họa đều được đóng gói
-              nội bộ để loại bỏ hoàn toàn nguy cơ rò rỉ thông tin qua bên thứ ba.
+              . Toàn bộ font chữ MoMo Trust Display / Sans / Signature và tài nguyên đồ họa đều được
+              đóng gói nội bộ để loại bỏ hoàn toàn nguy cơ rò rỉ thông tin qua bên thứ ba.
             </p>
-            <h2 className="font-momo-display pt-2 text-xl text-[#18191B]">
+            <h2 className="momo-card-title pt-2 text-[#D42A87]">
               2. Hạ tầng AWS Cloud &amp; Terraform IaC
             </h2>
             <p>

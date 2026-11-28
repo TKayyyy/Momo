@@ -68,8 +68,16 @@ def create_app(settings: Settings | None = None):
     @app.middleware("http")
     async def guard(request, call_next):
         origin = request.headers.get("origin")
-        if request.method in {"POST","PUT","PATCH","DELETE"} and origin and origin not in settings.allowed_origins:
-            return JSONResponse({"detail":"ORIGIN_NOT_ALLOWED"}, status_code=403)
+        if request.method in {"POST","PUT","PATCH","DELETE"} and origin:
+            fwd_proto = (
+                request.headers.get("x-forwarded-proto")
+                or request.headers.get("cloudfront-forwarded-proto")
+                or request.url.scheme
+            ).split(",")[0].strip()
+            host = (request.headers.get("x-forwarded-host") or request.headers.get("host", "")).split(",")[0].strip()
+            same_origin = f"{fwd_proto}://{host}" if host else ""
+            if origin not in settings.allowed_origins and origin != same_origin:
+                return JSONResponse({"detail":"ORIGIN_NOT_ALLOWED"}, status_code=403)
         response = await call_next(request)
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
@@ -166,6 +174,15 @@ def create_app(settings: Settings | None = None):
             bills = [dict(r) for r in conn.execute(select(db.invoices).where(db.invoices.c.owner_id == owner)).mappings()]
             return {"balance":balance, "currency":"VND", "invoices":bills, "transactions":monthly_rows(conn,owner)}
 
+    @app.post("/api/wallet/reset")
+    def reset_wallet(session=Depends(identity)):
+        owner = session["user_id"]
+        store.reset_owner_demo_state(owner)
+        with store.engine.connect() as conn:
+            balance = conn.execute(select(db.wallets.c.balance).where(db.wallets.c.owner_id == owner)).scalar_one()
+            bills = [dict(r) for r in conn.execute(select(db.invoices).where(db.invoices.c.owner_id == owner)).mappings()]
+            return {"balance":balance, "currency":"VND", "invoices":bills, "transactions":monthly_rows(conn,owner)}
+
     @app.post("/api/inspect")
     def inspect_content(body: InspectRequest, request: Request, session=Depends(identity)):
         return service(request).pipeline.inspect(body.text, body.task_context)
@@ -209,8 +226,12 @@ def create_app(settings: Settings | None = None):
                 db.audit_events.c.created_at.desc(), db.audit_events.c.id.desc()).limit(max(1,min(limit,100)))).mappings()
             return [{**dict(r), "details":json.loads(r["details_json"])} for r in rows]
 
+    public_fallback = settings.root / "apps" / "web" / "public"
     if (settings.frontend / "assets").exists():
         app.mount("/assets", StaticFiles(directory=settings.frontend / "assets"), name="assets")
+    art_dir = (settings.frontend / "art") if (settings.frontend / "art").exists() else (public_fallback / "art")
+    if art_dir.exists():
+        app.mount("/art", StaticFiles(directory=art_dir), name="art")
 
     @app.get("/", include_in_schema=False)
     def index():
@@ -218,10 +239,28 @@ def create_app(settings: Settings | None = None):
             return FileResponse(settings.frontend / "index.html")
         return JSONResponse({"message":"Build frontend: cd apps/web; npm install; npm run build",
             "api_docs":"/docs"})
-    @app.get("/favicon.svg", include_in_schema=False)
-    def favicon():
-        path = settings.frontend / "favicon.svg"
-        return FileResponse(path, media_type="image/svg+xml") if path.exists() else Response(status_code=204)
+
+    PUBLIC_BRAND_FILES = {
+        "favicon.svg": "image/svg+xml",
+        "favicon.ico": "image/x-icon",
+        "app-icon.svg": "image/svg+xml",
+        "logo.svg": "image/svg+xml",
+        "logo-symbol.svg": "image/svg+xml",
+        "logo-light.svg": "image/svg+xml",
+        "logo-dark.svg": "image/svg+xml",
+        "logo-monochrome.svg": "image/svg+xml",
+        "og-image.png": "image/png",
+    }
+
+    @app.get("/{asset_name}", include_in_schema=False)
+    def public_brand_asset(asset_name: str):
+        media = PUBLIC_BRAND_FILES.get(asset_name)
+        if not media:
+            raise HTTPException(404, "NOT_FOUND")
+        path = settings.frontend / asset_name
+        if not path.exists():
+            path = public_fallback / asset_name
+        return FileResponse(path, media_type=media) if path.exists() else Response(status_code=204)
     return app
 
 app = create_app()

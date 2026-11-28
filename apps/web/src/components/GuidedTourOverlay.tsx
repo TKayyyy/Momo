@@ -67,9 +67,9 @@ export function GuidedTourOverlay({
       tab: 'home',
       selector: '[data-tour="home-problem-group"]',
       badge: 'Bước 1/5 · Đề bài & 3 Chủ đề',
-      title: 'Imagine the Future Workspace — Hội tụ cả 3 chủ đề AI',
+      title: 'Trợ thủ AI Moni × FinTrust — Hội tụ cả 3 chủ đề AI',
       description:
-        'FinTrust giải quyết trọn vẹn 3 chủ đề MoMo TechDay 2026 (Trợ lý AI, An ninh mạng, Chống lừa đảo) cho cả chủ ví cá nhân lẫn đội ngũ vận hành FinTech.',
+        'FinTrust giải quyết trọn vẹn 3 chủ đề MoMo TechDay 2026 (Trợ lý AI Moni, An ninh mạng, Chống lừa đảo) cho cả chủ ví cá nhân lẫn đội ngũ vận hành FinTech.',
       pointerLabel: 'NHÓM BÀI TOÁN & 3 CHỦ ĐỀ',
     },
     {
@@ -79,7 +79,7 @@ export function GuidedTourOverlay({
       badge: 'Bước 2/5 · Demo Sống 30 giây',
       title: 'Kiểm chứng trực tiếp ngay tại Trang chủ',
       description:
-        'Chạm để chạy thật qua máy chủ FastAPI: quan sát Trợ thủ AI bên trái và phán quyết Lõi 1 ML + Lõi 2 Provenance bên phải mà không cần cài đặt local.',
+        'Chạm để chạy thật qua máy chủ FastAPI: quan sát Trợ thủ AI Moni bên trái (khung bảo mật QR 3 góc) và phán quyết Lõi 1 ML + Lõi 2 Provenance bên phải.',
       pointerLabel: 'DEMO TRỰC TIẾP 2 LÕI BẢO VỆ',
       actionLabel: 'Chạy thử Chặn lừa đảo DEMO-9988',
       onAction: () => onRunInlineDemo('injection'),
@@ -204,9 +204,9 @@ export function GuidedTourOverlay({
   return (
     <>
       {!open && (
-        <div className="fixed right-5 bottom-5 z-40 flex flex-col items-end gap-3">
+        <div className="fixed right-5 bottom-5 z-40 hidden flex-col items-end gap-3 lg:flex">
           {welcomeVisible && (
-            <div className="w-[330px] max-w-[calc(100vw-2.5rem)] rounded-2xl border border-[#FECCED] bg-white p-4 text-[#1C171A] shadow-[0_20px_50px_rgba(28,23,26,0.16)]">
+            <div className="w-[330px] max-w-[calc(100vw-2.5rem)] rounded-2xl border border-[#D42A87] bg-white p-4 text-[#1C171A]">
               <div className="flex items-start justify-between gap-2">
                 <span className="rounded-full bg-[#FEF1F9] px-2.5 py-0.5 text-[11px] font-bold text-[#A50064]">
                   Hướng dẫn nhanh 5 bước
@@ -215,14 +215,14 @@ export function GuidedTourOverlay({
                   type="button"
                   onClick={onDismissWelcome}
                   aria-label="Đóng lời chào"
-                  className="rounded-full p-1 text-[#6B5D66] hover:bg-[#FAF9FA] hover:text-[#1C171A]"
+                  className="rounded-full p-1 text-[#796B73] hover:bg-[#FEF1F9] hover:text-[#1C171A]"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
-              <h3 className="mt-2 text-sm font-bold text-[#1C171A]">
-                Khám phá FinTrust · MoMo TechDay 2026
+              <h3 className="mt-2 text-sm font-bold text-[#D42A87]">
+                Khám phá FinTrust × Trợ thủ AI Moni
               </h3>
               <p className="mt-1 text-xs leading-relaxed text-[#443B41]">
                 Xem nhanh cách nhóm gom 3 chủ đề đề bài và chạy thử sản phẩm trực tuyến.
@@ -232,7 +232,7 @@ export function GuidedTourOverlay({
                 <button
                   type="button"
                   onClick={onStartTour}
-                  className="momo-btn-primary inline-flex flex-1 items-center justify-center gap-1.5 rounded-[10px] px-3 py-2 text-xs font-bold"
+                  className="momo-btn-primary inline-flex h-9 flex-1 items-center justify-center gap-1.5 px-3"
                 >
                   <MousePointerClick className="h-3.5 w-3.5" />
                   <span>Bắt đầu Tour</span>
@@ -240,7 +240,7 @@ export function GuidedTourOverlay({
                 <button
                   type="button"
                   onClick={onDismissWelcome}
-                  className="rounded-[10px] border border-[#E7E4E6] bg-[#FAF9FA] px-3 py-2 text-xs font-bold text-[#443B41] hover:text-[#1C171A]"
+                  className="momo-btn-outline h-9 px-3.5"
                 >
                   Để sau
                 </button>
@@ -251,7 +251,7 @@ export function GuidedTourOverlay({
           <button
             type="button"
             onClick={onStartTour}
-            className="momo-btn-primary inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-bold shadow-[0_12px_28px_rgba(165,0,100,0.26)]"
+            className="momo-btn-primary inline-flex h-10 items-center gap-2 px-5"
           >
             <Compass className="h-4 w-4" />
             <span>Hướng dẫn Demo</span>
@@ -268,12 +268,11 @@ export function GuidedTourOverlay({
                 left: rect.left,
                 width: rect.width,
                 height: rect.height,
-                boxShadow:
-                  '0 0 0 9999px rgba(28, 23, 26, 0.56), 0 0 0 4px rgba(212, 42, 135, 0.28)',
+                boxShadow: '0 0 0 9999px rgba(28, 23, 26, 0.56)',
               }}
               className="pointer-events-none fixed z-50 rounded-2xl border-2 border-[#D42A87] transition-all duration-300"
             >
-              <div className="absolute -top-8 left-3 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#A50064] px-3 py-1 text-[10.5px] font-bold text-white shadow-md">
+              <div className="absolute -top-8 left-3 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#A50064] px-3 py-1 text-[10.5px] font-bold text-white">
                 <MousePointerClick className="h-3.5 w-3.5" />
                 <span>{currentStep.pointerLabel}</span>
               </div>
@@ -284,7 +283,7 @@ export function GuidedTourOverlay({
 
           <div
             className={
-              'pointer-events-auto fixed left-1/2 z-50 w-[510px] max-w-[calc(100vw-1.5rem)] -translate-x-1/2 rounded-3xl border border-[#FFA2DF] bg-white p-5 text-[#1C171A] shadow-[0_24px_64px_rgba(28,23,26,0.22)] transition-all duration-300 ' +
+              'pointer-events-auto fixed left-1/2 z-50 w-[510px] max-w-[calc(100vw-1.5rem)] -translate-x-1/2 rounded-[24px] border border-[#D42A87] bg-white p-5 text-[#1C171A] transition-all duration-300 ' +
               (placeCardAtTop ? 'top-20' : 'bottom-5')
             }
           >
@@ -314,16 +313,14 @@ export function GuidedTourOverlay({
                   type="button"
                   onClick={onCloseTour}
                   title="Đóng hướng dẫn (ESC)"
-                  className="ml-2 rounded-full p-1 text-[#6B5D66] hover:bg-[#FAF9FA] hover:text-[#1C171A]"
+                  className="ml-2 rounded-full p-1 text-[#796B73] hover:bg-[#FEF1F9] hover:text-[#1C171A]"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
             </div>
 
-            <h3 className="mt-3 text-base font-bold leading-snug text-[#1C171A] sm:text-lg">
-              {currentStep.title}
-            </h3>
+            <h3 className="momo-card-title mt-3 text-[#D42A87]">{currentStep.title}</h3>
             <p className="mt-1.5 text-xs leading-relaxed text-[#443B41] sm:text-sm">
               {currentStep.description}
             </p>
@@ -332,7 +329,7 @@ export function GuidedTourOverlay({
               <button
                 type="button"
                 onClick={currentStep.onAction}
-                className="momo-btn-primary mt-3.5 inline-flex w-full items-center justify-center gap-2 rounded-[10px] px-4 py-2.5 text-xs font-bold"
+                className="momo-btn-primary mt-3.5 inline-flex h-10 w-full items-center justify-center gap-2 px-4"
               >
                 <Play className="h-3.5 w-3.5 fill-current" />
                 <span>{currentStep.actionLabel}</span>
@@ -343,7 +340,7 @@ export function GuidedTourOverlay({
               <button
                 type="button"
                 onClick={onCloseTour}
-                className="text-xs font-semibold text-[#6B5D66] hover:text-[#1C171A]"
+                className="text-xs font-semibold text-[#796B73] hover:text-[#1C171A]"
               >
                 Bỏ qua (ESC)
               </button>
@@ -353,7 +350,7 @@ export function GuidedTourOverlay({
                   type="button"
                   disabled={stepIndex === 0}
                   onClick={() => onStepChange(Math.max(0, stepIndex - 1))}
-                  className="inline-flex h-9 items-center gap-1 rounded-[10px] border border-[#E7E4E6] bg-white px-3 text-xs font-bold text-[#1C171A] transition hover:bg-[#FAF9FA] disabled:opacity-40"
+                  className="momo-btn-outline inline-flex h-9 items-center gap-1 px-3.5 disabled:opacity-40"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
                   <span>Trước</span>
@@ -363,7 +360,7 @@ export function GuidedTourOverlay({
                   <button
                     type="button"
                     onClick={() => onStepChange(stepIndex + 1)}
-                    className="momo-btn-primary inline-flex h-9 items-center gap-1.5 rounded-[10px] px-4 text-xs font-bold"
+                    className="momo-btn-primary inline-flex h-9 items-center gap-1.5 px-4"
                   >
                     <span>Tiếp theo</span>
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -372,7 +369,7 @@ export function GuidedTourOverlay({
                   <button
                     type="button"
                     onClick={onCloseTour}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-[#059669] px-4 text-xs font-bold text-white transition hover:bg-[#047857]"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#059669] px-4 text-xs font-bold text-white transition hover:bg-[#047857]"
                   >
                     <CheckCircle2 className="h-3.5 w-3.5" />
                     <span>Hoàn tất Tour</span>

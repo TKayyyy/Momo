@@ -13,7 +13,7 @@ type FaqTopic = 'ALL' | 'SECURITY' | 'WALLET' | 'CLOUD'
 
 const EXTENDED_FAQS: { topic: Exclude<FaqTopic, 'ALL'>; q: string; a: string }[] = [
   ...FAQ_ITEMS.map((item, idx) => ({
-    topic: (idx < 3 ? 'SECURITY' : idx < 5 ? 'WALLET' : 'CLOUD') as Exclude<FaqTopic, 'ALL'>,
+    topic: (idx < 3 ? 'SECURITY' : idx < 4 ? 'WALLET' : 'CLOUD') as Exclude<FaqTopic, 'ALL'>,
     q: item.q,
     a: item.a,
   })),
@@ -30,7 +30,7 @@ const EXTENDED_FAQS: { topic: Exclude<FaqTopic, 'ALL'>; q: string; a: string }[]
   {
     topic: 'CLOUD',
     q: 'Làm sao ứng dụng React + Vite có thể triển khai tĩnh lên AWS S3 + CloudFront OAC mà vẫn bảo mật?',
-    a: 'Toàn bộ giao diện, font MoMo Trust Display / Sans và hình minh họa đều được đóng gói tĩnh 100% nội bộ, không phụ thuộc CDN bên ngoài. CloudFront phân phối trang tĩnh qua OAC, đồng thời định tuyến yêu cầu API về API Gateway + Lambda ARM64 với chính sách CSP strict-self.',
+    a: 'Toàn bộ giao diện, font MoMo Trust Display / Sans / Signature và họa tiết vector tiền giấy đều được đóng gói tĩnh 100% nội bộ, không phụ thuộc CDN bên ngoài. CloudFront phân phối trang tĩnh qua OAC, đồng thời định tuyến yêu cầu API về API Gateway + Lambda ARM64 với chính sách CSP strict-self.',
   },
 ]
 
@@ -47,30 +47,30 @@ export function FaqScreen({ user, onQuickStartDemo, onNavigate }: Props) {
   })
 
   return (
-    <div className="min-h-screen bg-[#F8F9FB] text-[#18191B]">
+    <div className="min-h-screen bg-[#FAF9FA] text-[#1C171A]">
       <div className="mx-auto max-w-5xl space-y-10 px-5 py-12 md:px-8">
-        {/* Search Hero */}
-        <section className="rounded-3xl border border-[#F3D5E6] bg-gradient-to-b from-[#FFF4F9] to-white p-7 text-center shadow-2xs sm:p-10">
+        {/* Search Hero in Pale Pink Wash */}
+        <section className="momo-pink-panel p-7 text-center sm:p-10">
           <div className="mx-auto inline-flex items-center gap-2 text-xs font-bold text-[#A50064]">
-            <HelpCircle className="h-4 w-4 text-[#D82D8B]" />
-            <span>Trung tâm Trợ giúp &amp; Hỏi đáp · MoMo | FINTRUST</span>
+            <HelpCircle className="h-4 w-4 text-[#D42A87]" />
+            <span>Trung tâm Trợ giúp &amp; Hỏi đáp · MoMo AI × FINTRUST</span>
           </div>
 
-          <h1 className="font-momo-display mt-3 text-3xl text-[#18191B] sm:text-5xl">
-            Bạn hỏi, <span className="text-[#A50064]">FINTRUST trả lời</span>
+          <h1 className="momo-section-heading mt-3 text-3xl sm:text-5xl">
+            Bạn hỏi, FINTRUST trả lời
           </h1>
-          <p className="mx-auto mt-3 max-w-2xl text-sm text-[#4B5563] sm:text-base">
+          <p className="mx-auto mt-3 max-w-2xl text-sm text-[#443B41] sm:text-base">
             Tra cứu nhanh cơ chế phòng chống Indirect Prompt Injection, quy trình xác nhận chủ ví 1
             lần (HITL) và kiến trúc triển khai AWS Cloud.
           </p>
 
           <div className="relative mx-auto mt-6 max-w-xl">
-            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#71717A]" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#796B73]" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Tìm câu hỏi: Prompt Injection, Provenance, SHA-256, CloudFront..."
-              className="h-12 w-full rounded-full border border-[#EAECEF] bg-white pl-11 pr-5 text-sm text-[#18191B] placeholder-[#9CA3AF] shadow-2xs focus:border-[#D82D8B] focus:outline-none"
+              placeholder="Tìm câu hỏi: Prompt Injection, Provenance, Moni AI, SHA-256..."
+              className="momo-input h-10 w-full pl-10 pr-4 text-sm"
             />
           </div>
 
@@ -88,10 +88,9 @@ export function FaqScreen({ user, onQuickStartDemo, onNavigate }: Props) {
                 type="button"
                 onClick={() => setTopic(key)}
                 className={
-                  'rounded-full px-4 py-1.5 text-xs font-bold transition-colors ' +
-                  (topic === key
-                    ? 'bg-[#D82D8B] text-white'
-                    : 'bg-white text-[#4B5563] ring-1 ring-[#EAECEF] hover:text-[#A50064]')
+                  topic === key
+                    ? 'momo-btn-primary h-8 px-4 text-xs'
+                    : 'momo-btn-outline h-8 px-4 text-xs'
                 }
               >
                 {label}
@@ -101,23 +100,26 @@ export function FaqScreen({ user, onQuickStartDemo, onNavigate }: Props) {
         </section>
 
         {/* Accordion List */}
-        <section className="space-y-3.5">
+        <section className="space-y-3">
           {filtered.map((item, idx) => {
             const isOpen = openIdx === idx
+            const panelId = `faq-panel-${idx}`
             return (
               <div
                 key={item.q}
-                className="overflow-hidden rounded-2xl border border-[#EAECEF] bg-white shadow-2xs"
+                className="overflow-hidden rounded-2xl border border-[#E7E4E6] bg-white"
               >
                 <button
                   type="button"
+                  aria-expanded={isOpen}
+                  aria-controls={panelId}
                   onClick={() => setOpenIdx(isOpen ? null : idx)}
-                  className="flex w-full items-center gap-3.5 px-5 py-4 text-left text-[#18191B] transition-colors hover:text-[#A50064] md:px-7"
+                  className="flex w-full items-center gap-3.5 px-5 py-4 text-left text-[#1C171A] transition-colors hover:text-[#D42A87] md:px-7"
                 >
                   <span
                     className={
                       'flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-colors ' +
-                      (isOpen ? 'bg-[#D82D8B] text-white' : 'bg-[#FFF0F6] text-[#A50064]')
+                      (isOpen ? 'bg-[#D42A87] text-white' : 'bg-[#FEF1F9] text-[#A50064]')
                     }
                   >
                     {isOpen ? <Minus className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
@@ -125,7 +127,11 @@ export function FaqScreen({ user, onQuickStartDemo, onNavigate }: Props) {
                   <span className="text-sm font-bold sm:text-base">{item.q}</span>
                 </button>
                 {isOpen && (
-                  <div className="border-t border-[#F3F4F6] bg-[#FAFBFD] px-5 py-4 pl-14 text-sm leading-relaxed text-[#4B5563] md:px-7 md:pl-16">
+                  <div
+                    id={panelId}
+                    role="region"
+                    className="border-t border-[#F5F4F5] bg-[#FEF1F9]/55 px-5 py-4 pl-14 text-sm leading-relaxed text-[#443B41] md:px-7 md:pl-16"
+                  >
                     {item.a}
                   </div>
                 )}
@@ -134,23 +140,23 @@ export function FaqScreen({ user, onQuickStartDemo, onNavigate }: Props) {
           })}
 
           {!filtered.length && (
-            <div className="rounded-2xl border border-[#EAECEF] bg-white p-10 text-center text-sm text-[#6B7280]">
+            <div className="rounded-2xl border border-[#E7E4E6] bg-white p-10 text-center text-sm text-[#796B73]">
               Không tìm thấy câu hỏi khớp từ khóa “{query}”.
             </div>
           )}
         </section>
 
         {/* Bottom CTA */}
-        <section className="flex flex-col items-center justify-between gap-4 rounded-3xl border border-[#EAECEF] bg-white p-6 shadow-2xs sm:flex-row">
+        <section className="flex flex-col items-center justify-between gap-4 rounded-[24px] border border-[#E7E4E6] bg-white p-6 sm:flex-row">
           <div className="flex items-center gap-3.5">
             <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#ECFDF5] text-[#047857]">
               <ShieldCheck className="h-6 w-6" />
             </div>
             <div>
-              <h2 className="font-momo-display text-lg text-[#18191B]">
+              <h2 className="momo-card-title">
                 Muốn tự tay kiểm chứng câu trả lời trên hệ thống thật?
               </h2>
-              <p className="text-xs text-[#6B7280]">
+              <p className="text-xs text-[#796B73]">
                 Chạy trực tiếp các kịch bản hoặc quét bất kỳ văn bản nào bằng Lõi 1 ML.
               </p>
             </div>
@@ -160,7 +166,7 @@ export function FaqScreen({ user, onQuickStartDemo, onNavigate }: Props) {
             <button
               type="button"
               onClick={() => onNavigate('report')}
-              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[#F3C8DF] bg-[#FFF5FA] px-4 text-xs font-bold text-[#A50064] hover:bg-[#FCE7F3]"
+              className="momo-btn-outline inline-flex h-10 items-center gap-1.5 px-4"
             >
               <span>Quét thử văn bản</span>
             </button>
@@ -169,7 +175,7 @@ export function FaqScreen({ user, onQuickStartDemo, onNavigate }: Props) {
               onClick={() =>
                 user ? onNavigate('lab', 'injection') : onQuickStartDemo('lab', 'injection')
               }
-              className="momo-btn-primary inline-flex h-10 items-center gap-1.5 rounded-full px-5 text-xs font-bold"
+              className="momo-btn-primary inline-flex h-10 items-center gap-1.5 px-5"
             >
               <span>Mở Phòng Lab AI</span>
               <ArrowRight className="h-3.5 w-3.5" />

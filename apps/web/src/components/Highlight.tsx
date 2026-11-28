@@ -29,7 +29,7 @@ export function Highlight({
   })
   parts.push(characters.slice(offset).join(''))
   return (
-    <div className="evidence-highlight rounded-xl border border-[#EAECEF] bg-white p-3.5 text-sm leading-relaxed text-[#18191B] whitespace-pre-wrap break-words">
+    <div className="evidence-highlight rounded-xl border border-[#E7E4E6] bg-white p-3.5 text-sm leading-relaxed text-[#1C171A] whitespace-pre-wrap break-words">
       {parts}
     </div>
   )

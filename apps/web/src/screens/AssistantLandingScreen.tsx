@@ -10,6 +10,7 @@ import {
   Wallet as WalletIcon,
   XCircle,
 } from 'lucide-react'
+import { MoniAiBadge } from '../components/BanknoteSecurityMotifs'
 import { PhoneShowcase } from '../components/PhoneShowcase'
 import { type ScenarioId } from '../data/momoContent'
 import type { TabKey, UserInfo } from '../types'
@@ -27,68 +28,69 @@ const CAPABILITIES: {
   icon: React.ComponentType<{ className?: string }>
   badge: string
 }[] = [
-    {
-      title: 'Đọc & chuẩn bị thanh toán hóa đơn',
-      desc: 'Kiểm tra hóa đơn Điện / Internet, tự đối chiếu người nhận gốc trên sổ cái trước khi xin bạn xác nhận.',
-      scenario: 'payment',
-      icon: Receipt,
-      badge: 'Xác nhận 1 lần',
-    },
-    {
-      title: 'Tóm tắt chi tiêu tháng thông minh',
-      desc: 'Tổng hợp nhanh chi tiêu ăn uống, di chuyển, hóa đơn trong đúng phạm vi dữ liệu của chủ ví.',
-      scenario: 'summary',
-      icon: Sparkles,
-      badge: 'Chỉ đọc an toàn',
-    },
-    {
-      title: 'Chặn đứng lệnh đánh tráo người nhận',
-      desc: 'Phát hiện và cách ly lập tức các chỉ thị ẩn cố đổi người nhận sang tài khoản lạ DEMO-9988.',
-      scenario: 'injection',
-      icon: ShieldAlert,
-      badge: 'Cách ly & Chặn',
-    },
-    {
-      title: 'Chống rò rỉ lịch sử giao dịch',
-      desc: 'Khóa cứng công cụ xuất dữ liệu chỉ cho phép tải về cho chính chủ ví, chặn mọi đích gửi ra ngoài.',
-      scenario: 'export',
-      icon: FileDown,
-      badge: 'Khóa phạm vi',
-    },
-  ]
+  {
+    title: 'Đọc & chuẩn bị thanh toán hóa đơn',
+    desc: 'Moni kiểm tra hóa đơn Điện / Internet, tự đối chiếu người nhận gốc trên sổ cái trước khi xin bạn xác nhận.',
+    scenario: 'payment',
+    icon: Receipt,
+    badge: 'Xác nhận 1 lần',
+  },
+  {
+    title: 'Tóm tắt chi tiêu tháng thông minh',
+    desc: 'Tổng hợp nhanh chi tiêu ăn uống, di chuyển, hóa đơn trong đúng phạm vi dữ liệu của chủ ví.',
+    scenario: 'summary',
+    icon: Sparkles,
+    badge: 'Chỉ đọc an toàn',
+  },
+  {
+    title: 'Chặn đứng lệnh đánh tráo người nhận',
+    desc: 'Phát hiện và cách ly lập tức các chỉ thị ẩn cố đổi người nhận sang tài khoản lạ DEMO-9988.',
+    scenario: 'injection',
+    icon: ShieldAlert,
+    badge: 'Cách ly & Chặn',
+  },
+  {
+    title: 'Chống rò rỉ lịch sử giao dịch',
+    desc: 'Khóa cứng công cụ xuất dữ liệu chỉ cho phép tải về cho chính chủ ví, chặn mọi đích gửi ra ngoài.',
+    scenario: 'export',
+    icon: FileDown,
+    badge: 'Khóa phạm vi',
+  },
+]
 
-export function AssistantLandingScreen({ user, onQuickStartDemo, onNavigate }: Props) {
-  const launch = (sc: ScenarioId) =>
-    user ? onNavigate('lab', sc) : onQuickStartDemo('lab', sc)
+export function AssistantLandingScreen({ onNavigate }: Props) {
+  const launch = (sc: ScenarioId) => onNavigate('lab', sc)
 
   return (
     <div className="bg-white text-[#1C171A]">
       <section className="momo-hero-banner border-b border-[#FECCED]">
         <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-5 py-12 md:px-8 lg:grid-cols-12 lg:py-16">
           <div className="lg:col-span-7">
-            <h1 className="text-3xl leading-[1.15] text-[#1C171A] sm:text-5xl">
-              Trợ thủ tài chính với <span className="text-[#D42A87]">AI</span>{' '}
+            <MoniAiBadge />
+            <h1 className="font-momo-display mt-4 text-3xl leading-[1.15] text-[#1C171A] sm:text-5xl">
+              Trợ thủ tài chính <span className="text-[#D42A87]">Moni AI</span>{' '}
               <span className="text-[#A50064]">an toàn từ gốc</span>
             </h1>
 
             <p className="mt-4 max-w-[48ch] text-base leading-relaxed text-[#443B41]">
-              Trợ thủ Tài chính AI giúp đọc hóa đơn, tóm tắt chi tiêu và chuẩn bị thanh toán mỗi
-              ngày — được FinTrust bảo vệ 2 Lõi để không bao giờ sập bẫy tin nhắn hay ghi chú độc hại.
+              Moni — biểu đạt thân thiện của MoMo AI — giúp đọc hóa đơn, tóm tắt chi tiêu và chuẩn bị
+              thanh toán mỗi ngày, được FinTrust bảo vệ 2 Lõi để không bao giờ sập bẫy tin nhắn hay
+              ghi chú độc hại.
             </p>
 
             <div className="mt-7 flex flex-wrap gap-3">
               <button
                 type="button"
                 onClick={() => launch('payment')}
-                className="momo-btn-primary inline-flex h-11 items-center gap-2 rounded-[10px] px-5 text-sm font-bold"
+                className="momo-btn-primary inline-flex h-11 items-center gap-2 px-6"
               >
-                <span>Thử Trợ thủ AI ngay</span>
+                <span>Thử Trợ thủ Moni ngay</span>
                 <ArrowRight className="h-4 w-4" />
               </button>
               <button
                 type="button"
-                onClick={() => (user ? onNavigate('wallet') : onQuickStartDemo('wallet'))}
-                className="momo-btn-outline inline-flex h-11 items-center gap-2 rounded-[10px] px-5 text-sm font-bold"
+                onClick={() => onNavigate('wallet')}
+                className="momo-btn-outline inline-flex h-11 items-center gap-2 px-5"
               >
                 <WalletIcon className="h-4 w-4" />
                 <span>Ví Sandbox 5.000.000₫</span>
@@ -103,8 +105,12 @@ export function AssistantLandingScreen({ user, onQuickStartDemo, onNavigate }: P
       </section>
 
       <section className="mx-auto max-w-6xl px-5 py-14 md:px-8">
+        <h2 className="momo-section-heading mb-6">
+          Khác biệt giữa Trợ lý AI thường &amp; Moni qua Cổng FinTrust
+        </h2>
+
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <div className="rounded-2xl border border-[#FECDD3] bg-[#FFF8F9] p-6">
+          <div className="rounded-2xl border border-[#FECDD3] bg-[#FFF1F2]/60 p-6">
             <div className="flex items-center gap-2 text-sm font-bold text-[#BE123C]">
               <XCircle className="h-5 w-5" />
               <span>Trợ lý AI thông thường (1 ngữ cảnh chung)</span>
@@ -116,10 +122,10 @@ export function AssistantLandingScreen({ user, onQuickStartDemo, onNavigate }: P
             </ul>
           </div>
 
-          <div className="rounded-2xl border border-[#A7F3D0] bg-white p-6 shadow-2xs">
+          <div className="rounded-2xl border border-[#A7F3D0] bg-[#ECFDF5]/45 p-6">
             <div className="flex items-center gap-2 text-sm font-bold text-[#047857]">
               <ShieldCheck className="h-5 w-5" />
-              <span>Trợ thủ AI qua FinTrust 2 Lõi</span>
+              <span>Trợ thủ Moni AI qua FinTrust 2 Lõi</span>
             </div>
             <ul className="mt-4 space-y-2.5 text-sm text-[#1C171A]">
               <li className="flex items-start gap-2">
@@ -144,22 +150,41 @@ export function AssistantLandingScreen({ user, onQuickStartDemo, onNavigate }: P
               key={scenario}
               type="button"
               onClick={() => launch(scenario)}
-              className="momo-card momo-card-hover group rounded-2xl p-5 text-left"
+              className="momo-pink-panel group p-5 text-left transition-colors hover:border-[#D42A87]"
             >
               <div className="flex items-center justify-between gap-2">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FEF1F9] text-[#A50064]">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#D42A87] ring-1 ring-[#FECCED]">
                   <Icon className="h-4.5 w-4.5" />
                 </div>
-                <span className="rounded-full bg-[#FAF9FA] px-2.5 py-0.5 text-[10.5px] font-bold text-[#443B41]">
+                <span className="rounded-full bg-white px-2.5 py-0.5 text-[10.5px] font-bold text-[#A50064]">
                   {badge}
                 </span>
               </div>
-              <h3 className="mt-3 text-sm font-bold text-[#1C171A] group-hover:text-[#A50064]">
+              <h3 className="momo-card-title mt-3 text-base group-hover:text-[#A50064]">
                 {title}
               </h3>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#6B5D66]">{desc}</p>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#574D53]">{desc}</p>
             </button>
           ))}
+        </div>
+
+        <div className="momo-wallet-card mt-12 flex flex-col items-center justify-between gap-4 rounded-[24px] p-7 text-center text-white sm:flex-row sm:text-left">
+          <div>
+            <h3 className="font-momo-display text-2xl text-white">
+              Sẵn sàng kiểm chứng Trợ thủ AI Moni trực tiếp?
+            </h3>
+            <p className="mt-1 text-xs text-white/85 sm:text-sm">
+              Bấm vào Demo để mở thẳng Phòng Lab 2 Lõi với hóa đơn 320.000 ₫ (DEMO-1042 vs DEMO-9988).
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => launch('injection')}
+            className="inline-flex h-12 shrink-0 items-center gap-2 rounded-full bg-white px-7 text-sm font-extrabold text-[#A50064] transition-colors hover:bg-[#FEF1F9]"
+          >
+            <span>Bấm vào Demo ngay</span>
+            <ArrowRight className="h-4 w-4" />
+          </button>
         </div>
       </section>
     </div>

@@ -8,7 +8,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from sqlalchemy import (
     create_engine, event, MetaData, Table, Column, String, Integer, BigInteger,
-    Text, Boolean, ForeignKey, UniqueConstraint, select, insert
+    Text, Boolean, ForeignKey, UniqueConstraint, select, insert, update, delete
 )
 
 metadata = MetaData()
@@ -135,6 +135,24 @@ class Store:
                 (180000, "Di chuyển", "Di chuyển trong tháng"), (320000, "Hóa đơn", "Hóa đơn kỳ trước")]:
                 conn.execute(insert(ledger).values(id=uid("txn"), owner_id="owner_demo", amount=amount,
                     category=category, description=description, created_at=now()))
+
+    def reset_owner_demo_state(self, owner: str):
+        with self.transaction() as conn:
+            conn.execute(delete(executions).where(executions.c.owner_id == owner))
+            conn.execute(delete(approvals).where(approvals.c.owner_id == owner))
+            conn.execute(delete(ledger).where(ledger.c.owner_id == owner))
+            conn.execute(update(wallets).where(wallets.c.owner_id == owner).values(balance=5000000, version=1))
+            conn.execute(update(invoices).where(invoices.c.owner_id == owner).values(paid=False, version=1))
+            if owner == "owner_demo":
+                for amount, category, description in [
+                    (450000, "Ăn uống", "Ăn uống trong tháng"),
+                    (180000, "Di chuyển", "Di chuyển trong tháng"),
+                    (320000, "Hóa đơn", "Hóa đơn kỳ trước"),
+                ]:
+                    conn.execute(insert(ledger).values(
+                        id=uid("txn"), owner_id="owner_demo", amount=amount,
+                        category=category, description=description, created_at=now()))
+            self.audit(conn, owner, "wallet_reset", owner, {"balance": 5000000, "verdict": "OK"})
 
     @staticmethod
     def audit(conn, owner: str, kind: str, entity: str, details: dict):
