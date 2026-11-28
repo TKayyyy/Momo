@@ -1,14 +1,17 @@
-# Terraform Infrastructure
+# Terraform Infrastructure — 3-Stage Cloud Maturity Architecture
 
-Deploy **FinTrust AI** on AWS using a **thin environment composition layer** (`terraform/environments/<env>`) backed by cohesive, reusable modules (`terraform/modules/<domain>`), following [Terraform Best Practices](https://www.terraform-best-practices.com/).
+Deploy **FinTrust AI** on AWS using a **thin environment composition layer** (`terraform/environments/<env>`) backed by 11 cohesive, reusable modules (`terraform/modules/<domain>`), following [Terraform Best Practices](https://www.terraform-best-practices.com/).
 
-## Architecture Layers
+## Architecture Layers & Environment Parity
 
 - **Resource & Infrastructure Modules (`terraform/modules/`)**: Encapsulate every AWS domain cleanly (`network`, `vpc-endpoints`, `security`, `registry`, `database`, `auth`, `ai`, `api-gateway`, `edge`, `serverless-compute`, `observability`) with pinned provider constraints (`versions.tf`) and isolated inputs/outputs.
-- **Environment Compositions (`terraform/environments/`)**: Contain **zero raw AWS resources** — only `backend.tf`, `providers.tf`, `versions.tf`, `locals.tf`, `variables.tf`, `outputs.tf`, and `main.tf` wiring modules together in an acyclic DAG:
-  - `dev` → **`v3` Ultra-Lean Serverless** (`us-east-1`, active primary target)
-  - `staging` → **`v1` Zero-Trust PrivateLink Container** (ECS Fargate + ALB + WAF + Multi-AZ RDS)
-  - `prod` → **`v0` Enterprise Fintech HA** (3-Tier Multi-AZ + Aurora + RDS Proxy + ElastiCache + SageMaker + Outbox)
+- **Environment Compositions (`terraform/environments/`)**: Contain **zero raw AWS resources** — only `backend.tf`, `providers.tf`, `versions.tf`, `locals.tf`, `variables.tf`, `outputs.tf`, and `main.tf` wiring modules together in an acyclic DAG across 3 ascending maturity stages:
+  - `dev` → **`Stage 1 · Lean Serverless Sandbox`** (`us-east-1`, active contest sandbox: CloudFront + S3 OAC + HTTP API v2 + ARM64 Lambda Container + Single-AZ RDS + 1 Bedrock VPCE, ~\$4.5–\$13 / 15 days)
+  - `staging` → **`Stage 2 · Zero-Trust Container Pre-Prod`** (2-Tier Multi-AZ VPC + WAF v2 + ALB + ECS Fargate `0 cold-start` + Offline JWKS via Secrets Manager VPCE + Multi-AZ RDS + 5 Interface VPCEs)
+  - `prod` → **`Stage 3 · Bank-Grade Enterprise HA`** (`ap-southeast-1` 3-Tier Multi-AZ VPC + Shield Adv. + WAF + ECS Auto Scaling + Outbox Worker in `Private App Subnet` + ElastiCache + RDS Proxy/Aurora in `Isolated Data Subnet` + SageMaker AI Endpoint + SQS/DLQ/SNS + KMS CMK)
+
+> **Environment Parity Note (`staging` ↔ `prod`)**:
+> When operating at **Stage 2** scale, `staging` and `prod` share the same ECS Fargate + Multi-AZ RDS container topology. Once promoted to **Stage 3** Enterprise scale, `staging` mirrors Stage 3's exact module topology (including Outbox Worker, ElastiCache, RDS Proxy/Aurora, SQS, and SageMaker Endpoint) at **single-node / reduced instance sizing** (`min=1`, `db.t4g.medium`) to guarantee 100% pre-release parity without duplicating HA costs.
 
 ## Requirements
 
@@ -20,8 +23,8 @@ Deploy **FinTrust AI** on AWS using a **thin environment composition layer** (`t
 
 | Module | Purpose |
 | --- | --- |
-| [network](modules/network/README.md) | Wraps `terraform-aws-modules/vpc/aws` (`v6.5.1`) for private-only (`v3`), 2-tier (`v1`), or 3-tier (`v0`) VPC topologies. |
-| [vpc-endpoints](modules/vpc-endpoints/README.md) | Provisions PrivateLink Interface and Gateway VPC Endpoints (only `bedrock-runtime` in `dev`). |
+| [network](modules/network/README.md) | Wraps `terraform-aws-modules/vpc/aws` (`v6.5.1`) for private-only (`Stage 1`), 2-tier (`Stage 2`), or 3-tier (`Stage 3`) VPC topologies with zero NAT Gateway. |
+| [vpc-endpoints](modules/vpc-endpoints/README.md) | Provisions PrivateLink Interface and Gateway VPC Endpoints (only `bedrock-runtime` in `dev` `Stage 1`). |
 | [security](modules/security/README.md) | Locks down VPC default SG (`default-sg.tf`), defines Zero-Trust SGs, and creates least-privilege IAM roles. |
 | [registry](modules/registry/README.md) | Creates private immutable Amazon ECR repository with image scanning and lifecycle retention. |
 | [database](modules/database/README.md) | Provisions isolated RDS PostgreSQL 16 with KMS encryption and mandatory TLS (`rds.force_ssl = 1`). |
@@ -32,7 +35,7 @@ Deploy **FinTrust AI** on AWS using a **thin environment composition layer** (`t
 | [serverless-compute](modules/serverless-compute/README.md) | Provisions ARM64 Lambda Container functions (`api` + `db_init`) and wires API Gateway routes. |
 | [observability](modules/observability/README.md) | Provisions CloudTrail Management Trail (with S3 lifecycle) and AWS Budgets cost alerts. |
 
-## Standard Workflow (`dev` / `v3`)
+## Standard Workflow (`dev` / `Stage 1`)
 
 Run all commands from the repository root using `-chdir`:
 
@@ -72,7 +75,7 @@ terraform -chdir=terraform/environments/dev apply dev.tfplan
 terraform -chdir=terraform/environments/dev output inventory
 ```
 
-See [verification instructions](tests/README.md) and the full walkthrough in [`docs/deploy-dev-v3.md`](../docs/deploy-dev-v3.md).
+See [verification instructions](tests/README.md) and the full walkthrough in [`docs/deploy-stage1-dev.md`](../docs/deploy-stage1-dev.md).
 
 ## State and Local Files
 

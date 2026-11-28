@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    End-to-end smoke test for FinTrust AI dev (v3): CloudFront SPA, /api/health, JWT Authorizer gate, Cognito login.
+    End-to-end smoke test for FinTrust AI dev (Stage 1): CloudFront SPA, /api/health, JWT Authorizer gate, Cognito login.
 #>
 [CmdletBinding()]
 param(

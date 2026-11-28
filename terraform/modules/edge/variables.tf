@@ -39,7 +39,7 @@ variable "price_class" {
 }
 
 variable "web_acl_arn" {
-  description = "Optional AWS WAF v2 WebACL ARN (null in dev v3)"
+  description = "Optional AWS WAF v2 WebACL ARN (null in dev Stage 1)"
   type        = string
   default     = null
 }

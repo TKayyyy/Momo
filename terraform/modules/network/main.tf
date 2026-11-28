@@ -10,10 +10,10 @@ module "vpc" {
   private_subnets  = var.private_subnet_cidrs
   database_subnets = var.database_subnet_cidrs
 
-  create_igw                       = var.create_igw
-  enable_nat_gateway               = var.enable_nat_gateway
-  single_nat_gateway               = var.enable_nat_gateway
-  create_database_subnet_group     = length(var.database_subnet_cidrs) > 0
+  create_igw                         = var.create_igw
+  enable_nat_gateway                 = var.enable_nat_gateway
+  single_nat_gateway                 = var.enable_nat_gateway
+  create_database_subnet_group       = length(var.database_subnet_cidrs) > 0
   create_database_subnet_route_table = length(var.database_subnet_cidrs) > 0
 
   # Required for PrivateLink VPC Interface Endpoints (private_dns_enabled = true)

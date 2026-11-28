@@ -1,4 +1,4 @@
-"""Thin AWS Lambda adapter for FinTrust AI (dev / v3 Ultra-Lean Serverless).
+"""Thin AWS Lambda adapter for FinTrust AI (dev / Stage 1 · Lean Serverless Sandbox).
 
 Provides two Lambda handlers from the same ARM64 container image:
   1. api_handler     -> Mangum ASGI adapter wrapping FastAPI + Lõi AI + Control Layer

@@ -1,6 +1,6 @@
-<#
+﻿<#
 .SYNOPSIS
-    Build & push FinTrust AI ARM64 Lambda container image to ECR (from git branch `main` + infra/docker)
+    Build & push FinTrust AI ARM64 Lambda container image to ECR (Stage 1 · Lean Serverless Sandbox)
     and optionally build & sync the React SPA to S3 + invalidate CloudFront.
 
 .EXAMPLE

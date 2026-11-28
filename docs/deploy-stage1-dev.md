@@ -1,14 +1,14 @@
-# Hướng dẫn Deploy môi trường `dev` — Kiến trúc `v3` Ultra-Lean Serverless (`us-east-1`)
+# Hướng dẫn Deploy môi trường `dev` — Kiến trúc `Stage 1 · Lean Serverless Sandbox` (`us-east-1`)
 
-Tài liệu hướng dẫn từng bước để triển khai **FinTrust AI** lên môi trường **`dev`** theo sơ đồ [`fintrust-aws-arch-v3-ultralight.png`](fintrust-aws-arch-v3-ultralight.png), tối ưu chi phí cho kỳ chấm thi **MoMo TechDay 2026** (từ nay đến **11/12/2026**).
+Tài liệu hướng dẫn từng bước để triển khai **FinTrust AI** lên môi trường **`dev` (`Stage 1`)** theo sơ đồ [`fintrust-aws-arch-stage1-serverless.png`](fintrust-aws-arch-stage1-serverless.png), tối ưu chi phí cho kỳ chấm thi **MoMo TechDay 2026** (từ nay đến **11/12/2026**) mà vẫn đảm bảo chuẩn cô lập mạng Private VPC và sổ cái PostgreSQL ACID.
 
-![Kiến trúc AWS v3 Ultra-Lean Serverless](fintrust-aws-arch-v3-ultralight.png)
+![Kiến trúc AWS Stage 1 — Lean Serverless Sandbox](fintrust-aws-arch-stage1-serverless.png)
 
 ---
 
-## 1. Tổng quan chi phí & lý do thiết kế `v3` (`us-east-1` · 15 ngày)
+## 1. Tổng quan chi phí & lý do thiết kế `Stage 1` (`us-east-1` · 15 ngày)
 
-| Thành phần AWS | Cấu hình trong Terraform `dev` | Chi phí ước tính (15 ngày) |
+| Thành phần AWS | Cấu hình trong Terraform `dev` (`Stage 1`) | Chi phí ước tính (15 ngày) |
 |---|---|---:|
 | **Amazon CloudFront + S3 (OAC)** | `PriceClass_100`, HTTPS `*.cloudfront.net`, SPA function rewrite | ~\$0 *(Free Tier)* |
 | **Amazon Cognito** | User Pool + SPA Client (`demo` / `linh`), không self-signup | \$0 *(Always Free ≤ 10k MAU)* |
@@ -20,10 +20,10 @@ Tài liệu hướng dẫn từng bước để triển khai **FinTrust AI** lê
 | **CloudWatch + CloudTrail + Budgets** | Log retention 14 ngày, 1 Management Trail, cảnh báo \$5 / \$10 / \$15 | \$0 *(Free Tier)* |
 | **Tổng cộng (15 ngày)** | | **~\$4.5–\$6** *(Free Tier RDS)* / **~\$11.5–\$13** |
 
-> **Tại sao `v3` không cần NAT Gateway hay ECR/CloudWatch VPC Endpoint?**
+> **Tại sao `Stage 1` không cần NAT Gateway hay ECR/CloudWatch VPC Endpoint?**
 > - **Lambda pull image từ ECR** và **đẩy log ra CloudWatch** qua control plane nội bộ của AWS (miễn phí, không đi qua VPC route table).
 > - **API Gateway HTTP API v2** nằm ngoài VPC và xác thực chữ ký **Cognito JWT (JWKS)** *trước khi* gọi Lambda → Lambda không cần ra Internet để tải JWKS.
-> - **RDS PostgreSQL** nằm cùng Private Subnet AZ1 với Lambda → nối thẳng nội bộ `:5432`.
+> - **RDS PostgreSQL** nằm cùng Private Subnet AZ1 với Lambda → nối thẳng nội bộ `:5432` (cấu hình sẵn DB Subnet Group 2 AZ để nâng cấp Multi-AZ ở `Stage 2` không cần dựng lại mạng).
 > - **Bedrock Converse + ApplyGuardrail** đi qua **1 VPC Interface Endpoint `bedrock-runtime`** duy nhất trong AZ1.
 
 ---
@@ -76,15 +76,15 @@ git --version
 
 ---
 
-## 4. Kiểm tra đồng bộ với nhánh code `main` trước khi build
+## 4. Chế độ xác thực trên nhánh `main` (Dual-Mode Auth)
 
-Script build lấy snapshot sạch từ nhánh code **`main`** qua `git archive main` rồi ghép `docker/Dockerfile.lambda` và `docker/lambda_handler.py` từ nhánh `infra` này.
+Mã nguồn ứng dụng và hạ tầng đã được hợp nhất chung trên nhánh **`main`**. Script build xuất snapshot sạch từ `git archive` rồi đóng gói cùng `docker/Dockerfile.lambda` và `docker/lambda_handler.py`.
 
-> **Lưu ý quan trọng**: Nhánh `main` hiện tại (`4e35318`) đang dùng xác thực cookie phiên nội bộ và adapter LLM OpenAI-compatible. Xem danh sách 5 cập nhật nhỏ cần làm ở nhánh `main` tại [`docs/app-integration-checklist.md`](app-integration-checklist.md) (tuyệt đối **không thay đổi Lõi AI**).
->
-> Nếu bạn muốn **deploy thử hạ tầng `dev` ngay lập tức với commit `4e35318` hiện có** trước khi ghép Cognito vào Frontend:
-> - Đặt `enable_cognito_jwt_authorizer = false` trong `terraform/environments/dev/terraform.tfvars`.
-> - Sau khi hoàn tất tích hợp Cognito ở nhánh `main`, đổi lại `enable_cognito_jwt_authorizer = true` và chạy `terraform apply`!
+- **Chế độ A — Triển khai ngay lập tức với session cookie nội bộ hiện có**:
+  - Đặt `enable_cognito_jwt_authorizer = false` trong `terraform/environments/dev/terraform.tfvars`.
+  - Toàn bộ SPA, `/api/login`, `/api/inspect`, `/api/run`, `/api/wallet/reset` hoạt động ngay qua CloudFront HTTPS đồng nguồn mà không cần sửa code ứng dụng.
+- **Chế độ B — Bật đầy đủ Native Cognito JWT Authorizer & Bedrock PrivateLink**:
+  - Xem danh sách 5 điểm nối cấu hình nhẹ tại [`docs/app-integration-checklist.md`](app-integration-checklist.md) (tuyệt đối **không thay đổi Lõi AI**), giữ `enable_cognito_jwt_authorizer = true` và chạy `terraform apply`.
 
 ---
 
@@ -104,7 +104,7 @@ Mở `terraform\environments\dev\terraform.tfvars` và chỉnh ít nhất 2 dòn
 
 ## 6. Cách A — Deploy tự động 1 lệnh (Khuyến nghị)
 
-Từ thư mục gốc repo (đang ở nhánh `infra`):
+Từ thư mục gốc repo:
 
 ```powershell
 .\scripts\deploy-dev.ps1 -ImageTag v0.1.0 -DemoPassword "FinTrustDemo!2026"
@@ -112,11 +112,11 @@ Từ thư mục gốc repo (đang ở nhánh `infra`):
 
 Script tự động thực hiện đúng **6 pha chuẩn** để tránh lỗi *chicken-and-egg* (Lambda cần image có sẵn trên ECR trước khi `terraform apply` toàn bộ):
 1. `terraform init` + `terraform validate` + `terraform apply -target=module.registry` (tạo ECR trước).
-2. Export code từ `git archive main` + ghép `Dockerfile.lambda` & `lambda_handler.py` → build `linux/arm64` (với `--provenance=false --sbom=false`) → push lên ECR.
-3. Chạy `terraform apply` toàn bộ composition `v3` (~6–8 phút do RDS PostgreSQL và CloudFront khởi tạo).
-4. Gọi `fintrust-dev-db-init` Lambda trong Private VPC để khởi tạo 12 bảng PostgreSQL & seed dữ liệu demo.
+2. Export snapshot từ `git archive main` + ghép `Dockerfile.lambda` & `lambda_handler.py` → build `linux/arm64` (với `--provenance=false --sbom=false`) → push lên ECR.
+3. Chạy `terraform apply` toàn bộ composition `Stage 1` (~6–8 phút do RDS PostgreSQL và CloudFront khởi tạo).
+4. Gọi `fintrust-dev-db-init` Lambda trong Private VPC để khởi tạo bảng PostgreSQL & seed dữ liệu demo.
 5. Chạy `seed-cognito-users.ps1` tạo sẵn tài khoản **`demo`** (`owner_demo`) và **`linh`** (`owner_linh`) ở trạng thái `CONFIRMED`.
-6. Build React SPA qua container `node:22-bookworm-slim` (không cần cài Node trên Windows) → `aws s3 sync` vào S3 private → invalidate CloudFront `/*` → chạy `smoke-test-dev.ps1`.
+6. Build React SPA qua container `node:22-bookworm-slim` (không cần cài Node trên máy host) → `aws s3 sync` vào S3 private → invalidate CloudFront `/*` → chạy `smoke-test-dev.ps1`.
 
 ---
 
@@ -137,7 +137,7 @@ $ECR_URL = terraform -chdir=terraform/environments/dev output -raw ecr_repositor
 ```
 > **Bắt buộc trên Docker Desktop Windows**: phải có `--provenance=false --sbom=false --platform linux/arm64` (đã tích hợp sẵn trong script). Nếu thiếu, AWS Lambda sẽ báo lỗi *image manifest media type not supported*.
 
-### Bước 3: Triển khai toàn bộ hạ tầng `dev` (`v3`)
+### Bước 3: Triển khai toàn bộ hạ tầng `dev` (`Stage 1`)
 ```powershell
 terraform -chdir=terraform/environments/dev plan -out=dev.tfplan
 terraform -chdir=terraform/environments/dev apply dev.tfplan
@@ -172,10 +172,10 @@ Xem thêm checklist kiểm định Zero-Trust (0 IGW/NAT, Default SG trống, S3
 ## 8. Vận hành trong suốt kỳ chấm thi (`03/12 → 11/12/2026`)
 
 ### 8.1. Reset ví & hóa đơn demo giữa các lượt BGK chấm
-Vì hóa đơn (`INV-123`, `INV-124`, `INV-999`) sau khi thanh toán sẽ đổi `paid = true`, bạn có thể reset lại toàn bộ ví về 5.000.000 VND và mở lại toàn bộ hóa đơn bằng 1 lệnh duy nhất:
+Ngoài nút **Khôi phục số dư ban đầu** (`POST /api/wallet/reset`) ngay trên giao diện web `#/demo`, quản trị viên có thể reset toàn bộ 2 ví (`owner_demo`, `owner_linh`) từ AWS CLI qua Lambda nội bộ:
 
 ```powershell
-$DB_INIT_FN = (Push-Location terraform\environments\dev; terraform output -raw lambda_db_init_function_name; Pop-Location)
+$DB_INIT_FN = terraform -chdir=terraform/environments/dev output -raw lambda_db_init_function_name
 aws lambda invoke --region us-east-1 --function-name $DB_INIT_FN --cli-binary-format raw-in-base64-out --payload '{"action":"reset_demo"}' reset-out.json
 Get-Content reset-out.json
 ```
@@ -185,8 +185,7 @@ Vì ECR bật `image_tag_mutability = "IMMUTABLE"`, mỗi lần cập nhật cod
 
 ```powershell
 .\scripts\build-and-push-dev.ps1 -AppRef main -Region us-east-1 -ImageTag v0.1.1 -DeployFrontend
-cd terraform\environments\dev
-terraform apply -var="lambda_image_tag=v0.1.1"
+terraform -chdir=terraform/environments/dev apply -var="lambda_image_tag=v0.1.1"
 ```
 
 ### 8.3. Xem Log trực tiếp (CloudWatch Logs)
@@ -203,9 +202,9 @@ aws logs tail /aws/apigateway/fintrust-dev-http-api --region us-east-1 --follow
 |---|---|---|
 | Lambda tạo lỗi `image manifest media type is not supported` | Docker Desktop mặc định tạo OCI attestation manifest | Đảm bảo build với `--provenance=false --sbom=false --platform linux/arm64` (dùng `scripts/build-and-push-dev.ps1`). |
 | API trả `403 Forbidden` từ CloudFront `/api/*` | Forward `Host` header của CloudFront sang API Gateway | Module `edge` đã khóa sẵn `Managed-CachingDisabled` + `Managed-AllViewerExceptHostHeader` — không đổi sang `AllViewer`. |
-| API trả `401 Unauthorized` dù đã login Cognito | Truyền nhầm hoặc thiếu `Authorization: Bearer <IdToken>` | Dùng **`IdToken`** (chứa `aud = client_id` và `custom:owner_id`) và đảm bảo `enable_cognito_jwt_authorizer` khớp với chế độ auth của nhánh `main`. |
+| API trả `401 Unauthorized` dù đã login Cognito | Truyền nhầm hoặc thiếu `Authorization: Bearer <IdToken>` | Dùng **`IdToken`** (chứa `aud = client_id` và `custom:owner_id`) và đảm bảo `enable_cognito_jwt_authorizer` khớp với chế độ auth của backend. |
 | Bedrock trả `AccessDeniedException` | Tài khoản chưa bật quyền truy cập model Nova Lite hoặc sai `bedrock_model_id` | Kiểm tra `us.amazon.nova-lite-v1:0` trong Amazon Bedrock Console (`us-east-1`) và IAM policy `fintrust-dev-bedrock-least-privilege`. |
-| Lambda lạnh đầu tiên mất ~3–5 giây | Cold-start lần đầu nạp `scikit-learn` + `baseline.joblib` và gắn ENI VPC | Bình thường với Lambda Container Free Tier; các request tiếp theo < 80 ms. Trước giờ chấm chung kết 5 phút, gọi `GET /api/health` 1 lần để làm ấm. |
+| Lambda lạnh đầu tiên mất ~3–5 giây | Cold-start lần đầu nạp `scikit-learn` + `baseline.joblib` và gắn ENI VPC | Bình thường với Lambda Container Free Tier; các request tiếp theo < 80 ms. Trước giờ chấm chung kết 5 phút, gọi `GET /api/health` 1 lần để làm ấm, hoặc nâng lên `Stage 2` (ECS Fargate `0 cold-start`). |
 | RDS báo `too many connections` | SQLAlchemy giữ pool lâu trên nhiều Lambda container | Bật `NullPool` khi `FINTRUST_DB_USE_NULLPOOL=true` theo mục 1 của [`app-integration-checklist.md`](app-integration-checklist.md). |
 
 ---

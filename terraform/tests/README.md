@@ -1,4 +1,4 @@
-﻿# Verification Instructions (`dev` / `v3` Ultra-Lean Serverless)
+﻿# Verification Instructions (`dev` / `Stage 1 · Lean Serverless Sandbox`)
 
 Verify the deployed FinTrust AI `dev` infrastructure end-to-end before submitting the live demo URL to MoMo TechDay 2026 judges.
 

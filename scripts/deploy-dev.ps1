@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    End-to-end automated deployment of FinTrust AI dev (v3 Ultra-Lean Serverless on us-east-1).
+    End-to-end automated deployment of FinTrust AI dev (Stage 1 · Lean Serverless Sandbox on us-east-1).
 
 .EXAMPLE
     .\scripts\deploy-dev.ps1 -ImageTag v0.1.0 -DemoPassword "FinTrustDemo!2026"
@@ -21,11 +21,11 @@ $ApproveFlag = if ($AutoApprove) { @("-auto-approve") } else { @() }
 
 foreach ($cmd in @("terraform", "aws", "docker", "git")) {
     if (-not (Get-Command $cmd -ErrorAction SilentlyContinue)) {
-        throw "Missing required CLI: $cmd. See docs/deploy-dev-v3.md for installation instructions."
+        throw "Missing required CLI: $cmd. See docs/deploy-stage1-dev.md for installation instructions."
     }
 }
 
-Write-Host "=== FinTrust AI · Deploy DEV (v3 Ultra-Lean Serverless · $Region) ===" -ForegroundColor Magenta
+Write-Host "=== FinTrust AI · Deploy DEV (Stage 1 · Lean Serverless Sandbox · $Region) ===" -ForegroundColor Magenta
 
 Push-Location $TfDevDir
 try {
@@ -55,7 +55,7 @@ if ($LASTEXITCODE -ne 0) { throw "Lambda image build/push failed." }
 
 Push-Location $TfDevDir
 try {
-    Write-Host "`n[Phase 3/6] terraform apply (Full v3 Serverless Stack)..." -ForegroundColor Cyan
+    Write-Host "`n[Phase 3/6] terraform apply (Full Stage 1 Serverless Stack)..." -ForegroundColor Cyan
     terraform apply -var="lambda_image_tag=$ImageTag" -var="demo_password=$DemoPassword" @ApproveFlag
     if ($LASTEXITCODE -ne 0) { throw "Full terraform apply failed." }
 
@@ -90,5 +90,5 @@ Write-Host "`n[Phase 5/6] Seeding Cognito users (demo / linh) & deploying React 
 Write-Host "`n[Phase 6/6] Running end-to-end smoke tests..." -ForegroundColor Cyan
 & (Join-Path $PSScriptRoot "smoke-test-dev.ps1") -Region $Region -CloudFrontUrl $CfUrl -CognitoClientId $ClientId -Password $DemoPassword
 
-Write-Host "`n=== DEV (v3) DEPLOYMENT COMPLETE ===" -ForegroundColor Green
+Write-Host "`n=== DEV (Stage 1) DEPLOYMENT COMPLETE ===" -ForegroundColor Green
 Write-Host "Live URL: $CfUrl" -ForegroundColor Yellow

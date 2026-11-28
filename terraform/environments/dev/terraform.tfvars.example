@@ -8,8 +8,8 @@ private_subnet_cidrs = ["10.30.1.0/24", "10.30.2.0/24"]
 
 lambda_image_tag = "v0.1.0"
 
-# Enforces API Gateway Native Cognito JWT Authorizer on /api/{proxy+} (matches v3 diagram).
-# Set to false ONLY when smoke-testing legacy cookie auth on main before Cognito integration.
+# Enforces API Gateway Native Cognito JWT Authorizer on /api/{proxy+} (matches Stage 1 diagram).
+# Set to false when deploying session-cookie auth directly from main prior to Cognito UI wiring.
 enable_cognito_jwt_authorizer = true
 
 bedrock_model_id = "us.amazon.nova-lite-v1:0"

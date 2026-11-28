@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Safely tear down all AWS dev (v3) resources after MoMo TechDay 2026 finals (11/12/2026) to return spend to $0.
+    Safely tear down all AWS dev (Stage 1) resources after MoMo TechDay 2026 finals (11/12/2026) to return spend to $0.
 #>
 [CmdletBinding()]
 param(
@@ -18,7 +18,7 @@ Push-Location $TfDevDir
 try {
     terraform destroy @ApproveFlag
     if ($LASTEXITCODE -ne 0) { throw "terraform destroy failed." }
-    Write-Host "All dev (v3) AWS resources destroyed cleanly." -ForegroundColor Green
+    Write-Host "All dev (Stage 1) AWS resources destroyed cleanly." -ForegroundColor Green
 } finally {
     Pop-Location
 }

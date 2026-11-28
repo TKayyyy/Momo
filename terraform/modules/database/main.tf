@@ -31,16 +31,16 @@ resource "aws_db_parameter_group" "pg16" {
 resource "aws_db_instance" "this" {
   identifier = "${var.name}-ledger-pg"
 
-  engine               = "postgres"
-  engine_version       = var.engine_version
-  instance_class       = var.instance_class
-  allocated_storage    = var.allocated_storage
-  storage_type         = "gp3"
-  storage_encrypted    = true
-  db_name              = var.db_name
-  username             = var.db_username
-  password             = random_password.master.result
-  port                 = 5432
+  engine            = "postgres"
+  engine_version    = var.engine_version
+  instance_class    = var.instance_class
+  allocated_storage = var.allocated_storage
+  storage_type      = "gp3"
+  storage_encrypted = true
+  db_name           = var.db_name
+  username          = var.db_username
+  password          = random_password.master.result
+  port              = 5432
 
   multi_az               = var.multi_az
   availability_zone      = var.multi_az ? null : var.availability_zone

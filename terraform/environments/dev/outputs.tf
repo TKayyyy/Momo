@@ -1,6 +1,6 @@
 # Structured inventory overview (for quick inspection via `terraform output inventory`)
 output "inventory" {
-  description = "Grouped summary of deployed dev (v3) infrastructure resources"
+  description = "Grouped summary of deployed dev (Stage 1) infrastructure resources"
   value = {
     cloudfront_url             = module.edge.cloudfront_url
     cloudfront_distribution_id = module.edge.distribution_id

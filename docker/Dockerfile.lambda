@@ -1,5 +1,5 @@
-# AWS Lambda Container Image (ARM64) for FinTrust AI dev (v3 Ultra-Lean Serverless)
-# Built from a temporary snapshot of the app branch (`main`) + infra/docker/lambda_handler.py
+# AWS Lambda Container Image (ARM64) for FinTrust AI dev (Stage 1 · Lean Serverless Sandbox)
+# Built from a clean git archive snapshot of `main` + docker/lambda_handler.py
 # Build flag requirement on Docker Desktop:
 #   docker buildx build --platform linux/arm64 --provenance=false --sbom=false ...
 

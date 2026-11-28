@@ -1,6 +1,6 @@
-<#
+﻿<#
 .SYNOPSIS
-    Idempotently create confirmed Cognito users (`demo` and `linh`) for FinTrust AI dev (v3).
+    Idempotently create confirmed Cognito users (`demo` and `linh`) for FinTrust AI dev (Stage 1).
 #>
 [CmdletBinding()]
 param(

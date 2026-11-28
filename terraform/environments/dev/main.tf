@@ -1,5 +1,5 @@
 # =============================================================================
-# FinTrust AI — Environment: dev (Architecture v3 · Ultra-Lean Serverless)
+# FinTrust AI — Environment: dev (Stage 1 · Lean Serverless Sandbox)
 # Pure Composition Layer: wires reusable modules in strict acyclic DAG order.
 # =============================================================================
 
@@ -120,7 +120,7 @@ module "edge" {
   api_origin_domain_name     = module.api_gateway.api_domain_name
   api_origin_protocol_policy = "https-only"
   price_class                = "PriceClass_100"
-  web_acl_arn                = null # No WAF in dev v3 (-$4 / 15d)
+  web_acl_arn                = null # No WAF in dev Stage 1 (-$4 / 15d)
   force_destroy_bucket       = true
   enable_versioning          = false
   tags                       = local.tags

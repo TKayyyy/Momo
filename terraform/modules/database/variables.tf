@@ -20,7 +20,7 @@ variable "availability_zone" {
 }
 
 variable "multi_az" {
-  description = "Enable Multi-AZ standby (false for dev v3, true for staging v1)"
+  description = "Enable Multi-AZ standby (false for dev Stage 1, true for staging Stage 2)"
   type        = bool
   default     = false
 }

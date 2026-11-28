@@ -9,7 +9,7 @@ variable "environment" {
 }
 
 variable "aws_region" {
-  description = "Primary APAC fintech region (ap-southeast-1 per v0 Enterprise diagram)"
+  description = "Primary APAC fintech region (ap-southeast-1 per Stage 3 Enterprise diagram)"
   type        = string
   default     = "ap-southeast-1"
 }

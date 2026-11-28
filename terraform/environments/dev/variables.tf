@@ -5,7 +5,7 @@ variable "project_name" {
 }
 
 variable "environment" {
-  description = "Environment name (dev maps to v3 Ultra-Lean Serverless)"
+  description = "Environment name (dev maps to Stage 1 · Lean Serverless Sandbox)"
   type        = string
   default     = "dev"
 }
@@ -84,7 +84,7 @@ variable "demo_password" {
 }
 
 variable "enable_cognito_jwt_authorizer" {
-  description = "Enforce API Gateway Native Cognito JWT Authorizer on /api/{proxy+} (matches v3 diagram)"
+  description = "Enforce API Gateway Native Cognito JWT Authorizer on /api/{proxy+} (matches Stage 1 diagram)"
   type        = bool
   default     = true
 }

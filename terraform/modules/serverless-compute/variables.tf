@@ -19,7 +19,7 @@ variable "image_uri" {
 }
 
 variable "subnet_ids" {
-  description = "Private subnet IDs for Lambda ENIs (AZ1 for dev v3)"
+  description = "Private subnet IDs for Lambda ENIs (AZ1 for dev Stage 1)"
   type        = list(string)
 }
 

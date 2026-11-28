@@ -5,7 +5,7 @@ provider "aws" {
     tags = {
       Project      = var.project_name
       Environment  = var.environment
-      Architecture = "v1-production"
+      Architecture = "stage2-container"
       ManagedBy    = "Terraform"
       Competition  = "MoMo-TechDay-2026"
     }

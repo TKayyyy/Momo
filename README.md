@@ -365,12 +365,12 @@ Biên bản kiểm tra: docs/verification.md. Đóng gói mã nguồn bằng l�
 
 ## Hạ tầng AWS & Terraform IaC
 
-Thư mục 	erraform/, docker/ và các hướng dẫn triển khai cung cấp kiến trúc AWS modular (11 module Terraform tái sử dụng) cho 3 môi trường:
+Thư mục `terraform/`, `docker/`, `scripts/` và tài liệu triển khai cung cấp lộ trình hạ tầng đám mây 3 cấp độ trưởng thành (**3-Stage Cloud Maturity Architecture**) được mô đun hóa thành 11 module Terraform tái sử dụng, không sử dụng NAT Gateway (Zero-Trust PrivateLink):
 
-| Môi trường | Kiến trúc | Mô tả chính | Tài liệu & Sơ đồ |
+| Môi trường | Cấp độ kiến trúc | Mô tả chính | Tài liệu & Sơ đồ |
 |---|---|---|---|
-| **dev** | **3 Ultra-Lean Serverless** | CloudFront + S3 (OAC) + Cognito + HTTP API v2 + Lambda Container ARM64 + RDS PostgreSQL Private + Bedrock VPCE | [deploy-dev-v3.md](docs/deploy-dev-v3.md) · [Sơ đồ v3](docs/fintrust-aws-arch-v3-ultralight.png) |
-| **staging** | **1 Zero-Trust PrivateLink** | AWS WAF v2 + ALB + ECS Fargate Multi-AZ + RDS Multi-AZ + Secrets Manager + 5 VPC Interface Endpoints | [deploy-staging-v1.md](docs/deploy-staging-v1.md) · [Sơ đồ v1](docs/fintrust-aws-arch-v1-production.png) |
-| **prod** | **0 Enterprise Fintech HA** | 3-Tier Multi-AZ VPC + Shield Adv. + WAF + ECS Auto-Scaling + ElastiCache + RDS Proxy/Aurora + SageMaker AI | [deploy-prod-v0.md](docs/deploy-prod-v0.md) · [Sơ đồ v0](docs/fintrust-aws-arch-v0-enterprise.png) |
+| **`dev`** | **`Stage 1 · Lean Serverless Sandbox`** | CloudFront + S3 (OAC) + Cognito + HTTP API v2 + ARM64 Lambda Container + RDS PostgreSQL Single-AZ + 1 Bedrock VPCE (~\$4.5–\$13 / 15 ngày) | [deploy-stage1-dev.md](docs/deploy-stage1-dev.md) · [Sơ đồ Stage 1](docs/fintrust-aws-arch-stage1-serverless.png) |
+| **`staging`** | **`Stage 2 · Zero-Trust Container Pre-Prod`** | AWS WAF v2 (`Count` cho `/api/run`) + ALB (`X-Origin-Verify`) + ECS Fargate Multi-AZ (`0 cold-start`, Offline JWKS) + RDS Multi-AZ + Secrets Manager + 5 Interface VPCEs | [deploy-stage2-staging.md](docs/deploy-stage2-staging.md) · [Sơ đồ Stage 2](docs/fintrust-aws-arch-stage2-container.png) |
+| **`prod`** | **`Stage 3 · Bank-Grade Enterprise HA`** | 3-Tier Multi-AZ VPC (`ap-southeast-1`) + Shield Adv. + WAF + ECS Auto Scaling + Outbox Worker (`Private App Subnet`) + ElastiCache + RDS Proxy/Aurora (`Isolated Data Subnet`) + SageMaker AI | [deploy-stage3-prod.md](docs/deploy-stage3-prod.md) · [Sơ đồ Stage 3](docs/fintrust-aws-arch-stage3-enterprise.png) |
 
-Chi tiết chuẩn cấu trúc module, kiểm định Zero-Trust và script tự động hóa xem tại [terraform/README.md](terraform/README.md) và [terraform/tests/README.md](terraform/tests/README.md).
+Chi tiết kiến trúc module, nguyên tắc đồng nhất môi trường (Environment Parity), kiểm định Zero-Trust và script tự động hóa xem tại [terraform/README.md](terraform/README.md) và [terraform/tests/README.md](terraform/tests/README.md).
