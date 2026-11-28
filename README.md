@@ -363,34 +363,30 @@ Biên bản kiểm tra: docs/verification.md. Đóng gói mã nguồn bằng l�
 .\.venv\Scripts\python.exe scripts/package.py
 ~~~
 
-## Hạ tầng AWS & Terraform IaC (Mô hình kiến trúc đề xuất)
+## Kiến trúc hạ tầng AWS đề xuất
 
-> **Trạng thái đề xuất:** Đây là **mô hình kiến trúc đám mây mục tiêu được đề xuất (Proposed AWS Architecture)** kèm bộ mã nguồn Infrastructure-as-Code (`terraform/`, `docker/`, `scripts/`) nhằm định hướng lộ trình đưa **FINTRUST** từ bản thử nghiệm cuộc thi sang vận hành thực tế ở quy mô ví điện tử / ngân hàng số, giữ nguyên hai lõi bảo mật cốt lõi của ứng dụng và tuân thủ thiết kế mạng **Zero-Trust `0 NAT Gateway`** (toàn bộ kết nối nội bộ đi qua AWS PrivateLink).
+![Kiến trúc hạ tầng AWS đề xuất](docs/fintrust-aws-arch-stage3-enterprise.png)
 
-### Mô hình trọng tâm đề xuất: `Stage 3 · Bank-Grade Enterprise HA` (`prod` · `ap-southeast-1`)
+### Lý do thiết kế kiến trúc
 
-Kiến trúc mục tiêu phân tách mạng VPC (`10.10.0.0/16`) trải rộng trên **2 Availability Zones** thành **3 tầng cô lập nghiêm ngặt**: **`Public Subnet`** (chỉ đặt Load Balancer biên), **`Private App Subnet`** (chạy cụm container điều phối, bộ đệm tốc độ cao và tiến trình bất đồng bộ) và **`Isolated Data Subnet`** (chỉ chứa cơ sở dữ liệu sổ cái, không có container ứng dụng hay tuyến đi ra ngoài).
+1. **Phân tầng VPC 3 lớp và cô lập đường ra Internet (`0 NAT Gateway`)**: Tách biệt hoàn toàn mặt phẳng nhận kết nối biên (`Public Subnet`), mặt phẳng điều phối ứng dụng (`Private App Subnet`) và mặt phẳng lưu trữ tài chính (`Isolated Data Subnet` — chỉ đặt cơ sở dữ liệu, không đặt container ứng dụng và không có tuyến định tuyến ra ngoài). Toàn bộ kết nối tới dịch vụ AWS đi qua **AWS PrivateLink (VPC Endpoints)** nhằm triệt tiêu bề mặt rò rỉ dữ liệu ra ngoài (data exfiltration) ngay ở tầng mạng.
+2. **Tách mặt phẳng suy luận ML khỏi mặt phẳng kiểm soát giao dịch**: Mô hình phân loại văn bản ngoài (**Transformer v3**) được tách riêng lên **SageMaker AI**, độc lập với cụm **ECS Fargate** thực thi kiểm tra chính sách, nguồn tham số và phê duyệt thanh toán. Tải suy luận văn bản lớn hoặc quá trình cập nhật phiên bản mô hình không ảnh hưởng đến độ trễ và độ sẵn sàng của giao dịch ví.
+3. **Xác thực nội bộ độ trễ thấp và sổ cái ACID chịu lỗi Multi-AZ**: ECS xác thực chữ ký JWT **offline trong bộ nhớ** kết hợp bộ đệm **ElastiCache Multi-AZ** (cùng lưu trạng thái rate-limit và idempotency), loại bỏ phụ thuộc kết nối từ Private Subnet ra Cognito công cộng. Tầng dữ liệu dùng **RDS Proxy + Aurora PostgreSQL (Writer & Multi-AZ Read Replica)** để gom kết nối, chịu lỗi tự động giữa 2 AZ và hỗ trợ xoay vòng mật khẩu từ **Secrets Manager** không gây gián đoạn.
+4. **Xử lý biên lai và cảnh báo bất đồng bộ qua Transactional Outbox**: Giao dịch và sự kiện thông báo được ghi chung trong một transaction ACID trên Aurora; **Outbox Worker** tại tầng ứng dụng đọc qua **RDS Proxy** và đẩy sang **SQS (kèm DLQ) → Lambda → SNS**, đảm bảo tính nhất quán sự kiện mà không giữ kết nối đồng bộ của người dùng.
 
-![Mô hình kiến trúc AWS đề xuất — Stage 3 Bank-Grade Enterprise HA](docs/fintrust-aws-arch-stage3-enterprise.png)
+### Luồng xử lý đầu-cuối (`1` → `10`)
 
-#### Luồng vận hành đầu-cuối trên kiến trúc đề xuất (`1` → `10`)
+- **`1` → `2` (Phân phối biên một nguồn)**: Trình duyệt truy cập HTTPS (`1`) qua **Route 53**, **AWS Shield Advanced** (L3/L4), **AWS WAF v2** (L7) và **ACM TLS 1.3** vào **CloudFront** (`2`). Tài nguyên giao diện `/*` được đọc từ **Amazon S3** qua Origin Access Control (OAC).
+- **`3` (Định danh chủ ví)**: Người dùng xác thực đa nhân tố trên **Amazon Cognito (`MFA · OIDC/JWT`)** (`3`) để nhận `IdToken` chứa định danh chủ ví (`custom:owner_id`).
+- **`4` → `5` (Điều phối API và kiểm soát hành động)**: Yêu cầu `/api/* + Bearer JWT` đi từ CloudFront qua Internet Gateway (`4`) tới cặp **Application Load Balancer** Active-Active trên 2 AZ, chuyển xuống **ECS Fargate (Auto Scaling)** tại `Private App Subnet` (`5`) để kiểm tra rate-limit/idempotency trên **ElastiCache**, xác thực chữ ký JWT offline và thực thi luồng **CaMeL + Control & Provenance**.
+- **`6` (Giao dịch sổ cái ACID)**: Truy vấn đối chiếu hóa đơn, tiêu thụ phiếu xác nhận một lần (`approval`) và cập nhật số dư đi qua **RDS Proxy Pool** (`6`) vào cụm **Aurora PostgreSQL** trong `Isolated Data Subnet`.
+- **`7a` · `7b` · `7c` (Suy luận AI qua PrivateLink)**: Từ `Private App Subnet`, ECS gọi nội bộ qua **AI PrivateLink** tới **SageMaker AI** (`7a` — phân loại văn bản ngoài bằng `Transformer v3`), **Amazon Bedrock** (`7b` — tách riêng hai ngữ cảnh `Planner` và `Reader`) và **Bedrock Guardrails** (`7c` — kiểm duyệt bổ trợ Lớp 2).
+- **`8a` · `8b` (Cấp phát image, quản lý bí mật và mã hóa)**: ECS kéo image đã quét từ **Amazon ECR** (`8a`) và nạp thông tin kết nối xoay vòng tự động cùng khóa công khai `JWKS` từ **Secrets Manager** (`8b`) qua VPC Interface Endpoints. Toàn bộ dữ liệu lưu trữ được mã hóa bằng **AWS KMS (CMK)** và phân quyền tối thiểu qua **AWS IAM**.
+- **`9` (Phát sự kiện sau giao dịch)**: **Outbox Worker** đọc các bản ghi sự kiện đã commit qua **RDS Proxy**, gửi qua **SQS VPCE** (`9`) vào **Amazon SQS (Encrypted + DLQ)** để **AWS Lambda** và **Amazon SNS** xử lý gửi biên lai, cảnh báo bất thường.
+- **`10` (Quan sát và kiểm toán bảo mật)**: Metrics, nhật ký kiểm toán bất biến và phát hiện mối đe dọa được đẩy qua **VPC Endpoint** (`10`) sang **CloudWatch**, **CloudTrail**, **GuardDuty** và **Security Hub (OCSF)**.
 
-1. **Truy cập biên mạng & phân phối giao diện một nguồn (`1` → `2`)**: Người dùng / BGK truy cập qua HTTPS (`1`), lưu lượng đi qua **Route 53 (DNS Failover)**, **AWS Shield Advanced (chống DDoS L3/L4)**, **AWS WAF v2 (lọc L7 & Bot)** và chứng chỉ **ACM TLS 1.3** trước khi chạm **Amazon CloudFront** (`2`). Giao diện tĩnh `/*` được CloudFront đọc riêng từ **Amazon S3 (OAC)** (khóa hoàn toàn truy cập công khai trực tiếp vào S3).
-2. **Xác thực đa nhân tố & cấp định danh chủ ví (`3`)**: Trình duyệt đăng nhập qua **Amazon Cognito (`MFA · OIDC/JWT`)** (`3`) để nhận `IdToken` gắn sẵn định danh chủ ví (`custom:owner_id`).
-3. **Định tuyến API vào tầng thực thi Active-Active `0 Cold-Start` (`4` → `5`)**: Các yêu cầu `/api/* + Bearer JWT` đi từ CloudFront qua Internet Gateway (`4`) vào cặp **Application Load Balancer (Active-Active 2 AZ)** tại `Public Subnet`, sau đó chuyển tiếp xuống cụm **ECS Fargate (Auto Scaling)** trong `Private App Subnet` (`5`). Tại đây, hệ thống kiểm tra hạn mức tốc độ / chống gửi lặp trên **Amazon ElastiCache (Multi-AZ)**, tự xác thực chữ ký JWT **offline ngay trong RAM** (dùng bộ khóa `JWKS` đồng bộ nội bộ, không cần mở đường mạng từ Private Subnet ra Cognito công cộng) và thực thi bộ điều phối **CaMeL + Control & Provenance**.
-4. **Hạch toán sổ cái ACID biệt lập qua RDS Proxy (`6`)**: Mọi bước đối chiếu phiên bản hóa đơn, tiêu thụ phiếu xác nhận một lần (`approval`) và cập nhật số dư đều đi từ ECS qua **RDS Proxy Pool** (`6`) xuống **Amazon Aurora PostgreSQL (Writer · ACID Ledger & Multi-AZ Read Replica)** nằm cô lập trong `Isolated Data Subnet`.
-5. **Suy luận AI hai lớp qua kênh riêng AI PrivateLink (`7a` · `7b` · `7c`)**: Từ `Private App Subnet`, lưu lượng AI đi nội bộ qua **VPC Endpoints (AI PrivateLink)** mà không đi ra Internet:
-   - **`7a` — SageMaker AI**: Vận hành độc lập mô hình tự huấn luyện **Lõi AI Transformer v3** để phân loại văn bản bên ngoài (`BENIGN` / `SUSPICIOUS` / `ABSTAIN`), cho phép co giãn và cập nhật trọng số ML tách rời khỏi luồng thanh toán.
-   - **`7b` — Amazon Bedrock**: Cung cấp LLM cho hai ngữ cảnh độc lập `Planner` (chỉ nhận yêu cầu chủ ví) và `Reader` (chỉ đọc văn bản `BENIGN`, không được cấp công cụ).
-   - **`7c` — Bedrock Guardrails**: Bổ sung lớp kiểm duyệt an toàn thứ hai (`ApplyGuardrail`) song song với Lõi 1.
-6. **Cấp phát container đã quét lỗ hổng, xoay khóa tự động & mã hóa KMS (`8a` · `8b`)**: Thông qua **VPC Interface Endpoints**, ECS kéo image đã quét bảo mật từ **Amazon ECR** (`8a`) và nạp chuỗi kết nối DB tự động xoay vòng (`Auto-Rotate`) cùng khóa `JWKS` từ **AWS Secrets Manager** (`8b`). Toàn bộ dữ liệu lưu trữ được mã hóa bằng khóa riêng **AWS KMS (CMK)** và kiểm soát quyền tối thiểu qua **AWS IAM**.
-7. **Thông báo & biên lai bất đồng bộ theo mẫu Transactional Outbox (`9`)**: Khi giao dịch đã commit vào sổ cái Aurora, **Outbox Worker** tại `Private App Subnet` đọc bản ghi sự kiện qua **RDS Proxy**, đẩy qua **SQS VPCE** (`9`) vào **Amazon SQS (Encrypted + DLQ)** → kích hoạt **AWS Lambda (Async Notifier)** → **Amazon SNS** gửi biên lai và cảnh báo bất thường mà không làm tăng độ trễ giao dịch chính.
-8. **Giám sát vận hành, kiểm toán bất biến & SecOps tập trung (`10`)**: Metrics, log truy vết và cảnh báo mối đe dọa được đẩy qua **VPC Endpoint** riêng (`10`) về **Amazon CloudWatch**, **AWS CloudTrail (Immutable Audit)**, **Amazon GuardDuty** và **AWS Security Hub (SOC · OCSF Findings)**.
+### Xem thêm
 
-### Lộ trình triển khai theo giai đoạn & Tài liệu chi tiết
-
-Bên cạnh mô hình đích `Stage 3` ở trên, kho mã chuẩn bị sẵn cấu hình cho hai bước đệm tinh gọn hơn để phù hợp ngân sách demo thực tế và quy trình kiểm thử trước phát hành (Environment Parity):
-
-- **`Stage 1 · Lean Serverless Sandbox` (`dev` — Khuyên dùng cho demo/chấm thi, ~4,5–13 USD / 15 ngày)**: Thay tầng container thường trực bằng API Gateway HTTP API v2 + ARM64 Lambda Container + RDS Single-AZ + duy nhất 1 Bedrock VPCE (đã viết trọn bộ composition Terraform & script tự động hóa 1 lệnh) → Xem [Hướng dẫn deploy Stage 1](docs/deploy-stage1-dev.md) và [Sơ đồ Stage 1](docs/fintrust-aws-arch-stage1-serverless.png).
-- **`Stage 2 · Zero-Trust Container Pre-Prod` (`staging` — Tiền sản xuất `0 Cold-Start` & đối chứng trước Go-Live)**: Nâng lên AWS WAF v2 (`Count` cho `/api/run`) + ALB + ECS Fargate Multi-AZ + RDS Multi-AZ + 5 Interface VPCEs → Xem [Hướng dẫn deploy Stage 2](docs/deploy-stage2-staging.md) và [Sơ đồ Stage 2](docs/fintrust-aws-arch-stage2-container.png).
-- **Đặc tả triển khai `Stage 3` (`prod`), cấu trúc 11 module Terraform & kiểm định Zero-Trust**: Xem chi tiết tại [deploy-stage3-prod.md](docs/deploy-stage3-prod.md), [terraform/README.md](terraform/README.md) và [terraform/tests/README.md](terraform/tests/README.md).
+- **Cấu hình `Stage 1` (`dev`)** — Serverless tinh gọn cho môi trường thử nghiệm: [Hướng dẫn triển khai](docs/deploy-stage1-dev.md) · [Sơ đồ kiến trúc](docs/fintrust-aws-arch-stage1-serverless.png)
+- **Cấu hình `Stage 2` (`staging`)** — Container Multi-AZ tiền sản xuất (`0 cold-start`): [Hướng dẫn triển khai](docs/deploy-stage2-staging.md) · [Sơ đồ kiến trúc](docs/fintrust-aws-arch-stage2-container.png)
+- **Mã nguồn Terraform IaC (11 module) & kiểm định bảo mật**: [terraform/README.md](terraform/README.md) · [terraform/tests/README.md](terraform/tests/README.md)
