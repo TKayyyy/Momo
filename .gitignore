@@ -1,4 +1,25 @@
-.venv/ __pycache__/ *.pyc .pytest_cache/ .coverage *.egg-info/ .env .env.* !.env.example var/ apps/web/node_modules/ apps/web/dist/ models/checkpoints/ research/references/ datasets/external/ evaluation/reports/*.jsonl !evaluation/reports/detection*-predictions.jsonl datasets/licenses/visafe-* *.tmp *.part *.zip 
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+*.egg-info/
+.env
+.env.*
+!.env.example
+var/
+apps/web/node_modules/
+apps/web/dist/
+models/checkpoints/
+research/references/
+datasets/external/
+evaluation/reports/*.jsonl
+!evaluation/reports/detection*-predictions.jsonl
+datasets/licenses/visafe-*
+*.tmp
+*.part
+*.zip
+
 # Terraform IaC
 .terraform/
 *.tfstate
@@ -19,4 +40,4 @@ terraform.rc
 *.bkp
 .$*.bkp
 .DS_Store
-Thumbs.db 
+Thumbs.db
