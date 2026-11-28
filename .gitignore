@@ -19,9 +19,9 @@ terraform.rc
 __pycache__/
 *.pyc
 .pytest_cache/
-apps/
-src/
-tests/
+/apps/
+/src/
+/tests/
 var/
 
 # Editor / Draw.io temporary backups
