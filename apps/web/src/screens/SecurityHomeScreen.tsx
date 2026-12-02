@@ -598,61 +598,51 @@ export function SecurityHomeScreen({ meta, busy, onNavigate }: Props) {
             </div>
           </div>
 
-          <section id="thuc-nghiem" aria-labelledby="research-results-title"
-            className="mt-20 scroll-mt-24 border-t border-white/12 pt-12">
-            <h2 id="research-results-title" className="font-momo-display text-3xl text-white sm:text-4xl">
-              Kết quả nghiên cứu và kiểm thử
-            </h2>
-
-            <div className="mt-6 grid gap-4 lg:grid-cols-[2fr_1fr]">
-              <article className="rounded-[28px] bg-[#FFF3FA] p-5 text-[#21121D] sm:p-8">
-                <div className="text-xs font-bold text-[#A50064]">Nghiên cứu mới nhất</div>
-                <h3 className="mt-1 font-momo-display text-2xl sm:text-3xl">FINTRUST V7</h3>
-                <p className="mt-1 text-sm text-[#61515C]">
-                  So sánh V6 và V7 trên cùng 448 mẫu kiểm thử tiếng Việt ngoài nguồn.
+          <section
+            id="thuc-nghiem"
+            aria-labelledby="research-results-title"
+            className="mt-24 scroll-mt-24 border-t border-white/12 pt-16"
+          >
+            <h2 id="research-results-title" className="sr-only">Kết quả nghiên cứu và kiểm thử</h2>
+            <div className="grid grid-cols-2 gap-y-10 lg:grid-cols-4 lg:divide-x lg:divide-white/12">
+              <div className="pr-4 sm:pr-6">
+                <p className="font-momo-display tnum text-4xl text-[#FF7AD1] sm:text-5xl">75,46%</p>
+                <h3 className="mt-2 text-sm font-bold text-white">Tỷ lệ phát hiện · V7</h3>
+                <p className="mt-1 text-xs leading-relaxed text-white/70">
+                  Từ 56,48% ở V6 · tăng 18,98 điểm %
                 </p>
-                <dl className="mt-6 grid grid-cols-2 gap-3 sm:gap-4">
-                  <div className="rounded-2xl bg-white p-3 sm:p-5">
-                    <dt className="text-xs font-semibold text-[#61515C] sm:text-sm">Tỷ lệ phát hiện</dt>
-                    <dd className="font-momo-display tnum mt-1 text-2xl text-[#A50064] sm:text-4xl">
-                      75,46%
-                    </dd>
-                    <dd className="mt-2 text-xs leading-relaxed text-[#61515C]">Từ 56,48% ở V6 · tăng 18,98 điểm %</dd>
-                  </div>
-                  <div className="rounded-2xl bg-white p-3 sm:p-5">
-                    <dt className="text-xs font-semibold text-[#61515C] sm:text-sm">Tỷ lệ báo nhầm</dt>
-                    <dd className="font-momo-display tnum mt-1 text-2xl text-[#21121D] sm:text-4xl">
-                      8,19%
-                    </dd>
-                    <dd className="mt-2 text-xs leading-relaxed text-[#61515C]">Từ 5,60% ở V6 · tăng 2,59 điểm %</dd>
-                  </div>
-                </dl>
-                <a className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[#A50064] underline underline-offset-4"
-                  href="https://github.com/TKayyyy/Momo/blob/main/README_REPORT.md">
-                  Đọc báo cáo V7 <ArrowRight aria-hidden="true" className="h-4 w-4" />
-                </a>
-              </article>
+                <p className="text-xs leading-relaxed text-white/70">448 mẫu kiểm thử tiếng Việt ngoài nguồn</p>
+              </div>
 
-              <article className="rounded-[28px] border border-white/15 bg-white/[0.06] p-5 sm:p-8">
-                <div className="text-xs font-bold text-[#8BF0CC]">Kiểm thử hệ thống giả lập</div>
-                <h3 className="mt-1 font-momo-display text-2xl text-white">Luồng thanh toán và kiểm soát quyền</h3>
-                <p className="font-momo-display tnum mt-4 text-4xl text-[#8BF0CC]">71/71</p>
-                <p className="mt-1 text-sm leading-relaxed text-white/75">
-                  Ca kiểm thử đạt trong báo cáo đã lưu, gồm phê duyệt, kiểm tra nguồn tham số và chống ghi trùng.
+              <div className="pr-4 sm:pr-6 lg:pl-8">
+                <p className="font-momo-display tnum text-4xl text-white sm:text-5xl">8,19%</p>
+                <h3 className="mt-2 text-sm font-bold text-white">Tỷ lệ báo nhầm · V7</h3>
+                <p className="mt-1 text-xs leading-relaxed text-white/70">
+                  Từ 5,60% ở V6 · tăng 2,59 điểm %
                 </p>
-                <a className="mt-3 inline-flex text-sm font-bold text-[#8BF0CC] underline underline-offset-4"
+                <p className="text-xs leading-relaxed text-white/70">Trên cùng tập 448 mẫu tiếng Việt</p>
+              </div>
+
+              <div className="pr-4 sm:pr-6 lg:pl-8">
+                <p className="font-momo-display tnum text-4xl text-[#34D399] sm:text-5xl">71/71</p>
+                <h3 className="mt-2 text-sm font-bold text-white">Ca kiểm thử giả lập đạt</h3>
+                <a className="mt-1 inline-block text-xs leading-relaxed text-white/80 underline underline-offset-2"
                   href="https://github.com/TKayyyy/Momo/blob/main/evaluation/reports/system.json">
-                  Xem báo cáo kiểm thử
+                  Báo cáo kiểm thử hệ thống đã lưu
                 </a>
-                {detectorName && (
-                  <p className="mt-4 border-t border-white/15 pt-3 text-xs text-white/70">
-                    Mô hình đang chạy trong demo: {detectorName}
-                  </p>
-                )}
-              </article>
+              </div>
+
+              <div className="lg:pl-8">
+                <p className="font-momo-display tnum text-4xl text-white sm:text-5xl">V7</p>
+                <h3 className="mt-2 text-sm font-bold text-white">Mô hình nghiên cứu mới nhất</h3>
+                <a className="mt-1 inline-block text-xs leading-relaxed text-white/80 underline underline-offset-2"
+                  href="https://github.com/TKayyyy/Momo/blob/main/README_REPORT.md">
+                  Xem báo cáo và giới hạn đánh giá
+                </a>
+              </div>
             </div>
 
-            <details className="group mt-4 rounded-2xl border border-white/12 bg-white/[0.04] px-5 py-3.5">
+            <details className="group mt-10 rounded-2xl border border-white/12 bg-white/[0.04] px-5 py-3.5">
               <summary className="flex cursor-pointer list-none items-center justify-between text-xs font-bold text-white/80">
                 <span>So sánh V4, V6 và V7 trên cùng tập kiểm thử tiếng Việt</span>
                 <ChevronDown className="h-4 w-4 text-[#FF7AD1] transition-transform group-open:rotate-180" />
@@ -680,6 +670,9 @@ export function SecurityHomeScreen({ meta, busy, onNavigate }: Props) {
                   Tập 448 mẫu gồm 216 mẫu chứa chỉ dẫn thao túng và 232 mẫu lành tính.
                   Các chỉ số đo khả năng phân loại văn bản.
                 </p>
+                {detectorName && (
+                  <p className="mt-1 text-xs text-white/70">Mô hình đang chạy trong demo: {detectorName}</p>
+                )}
               </div>
             </details>
           </section>
