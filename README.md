@@ -2,18 +2,24 @@
 
 **MoMo Tech Contest 2026 · Đội IT Du Ký · An ninh mạng**
 
-FINTRUST AI bảo vệ luồng thanh toán của trợ lý tài chính khi trợ lý đọc hóa đơn, email hoặc ghi chú từ bên ngoài. Sản phẩm hướng đến **người dùng ví điện tử nhờ trợ lý xem hóa đơn và chuẩn bị thanh toán**. Bản thử nghiệm sử dụng ví, hóa đơn, người nhận và số dư giả lập.
+FINTRUST AI là ứng dụng web và API bảo vệ thao tác thanh toán của trợ lý tài chính. Người dùng mục tiêu là **chủ ví điện tử nhờ trợ lý đọc hóa đơn và chuẩn bị thanh toán**. Bản dự thi dùng tài khoản, hóa đơn và số dư giả lập.
 
-**Mô hình nghiên cứu mới nhất là FINTRUST V7**, dùng để phát hiện prompt injection. Đội đã hoàn tất huấn luyện và chọn checkpoint ở epoch 2. [Xem kết quả và giới hạn của V7](README_REPORT.md).
+[Vấn đề và giải pháp](#1-bài-toán-và-giải-pháp) · [Cách chạy](#2-cách-chạy-từ-mã-nguồn) · [Web demo](#3-web-demo-và-kịch-bản-chấm) · [API](#api-rest) · [Kiến trúc](#4-kiến-trúc) · [Cây thư mục](#5-cây-thư-mục-mã-nguồn)
 
-[Cách chạy](#2-cách-chạy-từ-mã-nguồn) · [Dùng thử](#3-kịch-bản-dùng-thử-và-kiểm-thử) · [Kiến trúc](#4-kiến-trúc) · [Cây thư mục](#5-cây-thư-mục-mã-nguồn) · [Công nghệ và khai báo](#6-công-nghệ-và-thư-viện-mã-nguồn-mở) · [Suy luận V7](#9-chạy-suy-luận-với-fintrust-v7)
+## 1. Bài toán và giải pháp
 
-## 1. Bài toán và vai trò của AI
+**Bài toán.** Một chủ ví muốn thanh toán hóa đơn. Trợ lý cần đọc ghi chú hóa đơn hoặc email do bên ngoài gửi. Nội dung đó có thể chứa chỉ dẫn nhằm tác động đến hành động của trợ lý, chẳng hạn làm trợ lý đề xuất người nhận khác với thông tin trong hệ thống. Đây là rủi ro *indirect prompt injection* trong luồng thanh toán.
 
-1. **AI sàng lọc nội dung.** Mô hình TF-IDF + Logistic Regression đã huấn luyện chấm điểm văn bản đầu vào. Nội dung được xác định là lành tính đi vào luồng đọc cách ly. Nội dung đáng ngờ hoặc chưa đủ căn cứ được cách ly. Quyết định này kiểm soát dữ liệu mà bộ lập kế hoạch có thể nhận.
-2. **Backend kiểm tra hành động.** Chính sách xác định kiểm tra loại tác vụ, công cụ được phép, nguồn tham số và trạng thái hóa đơn. Nếu yêu cầu thanh toán hợp lệ, chủ ví phải kiểm tra người nhận và số tiền rồi xác nhận. Backend ghi lại quyết định, phê duyệt và giao dịch để tra cứu.
+**Giải pháp.** FINTRUST xử lý hai quyết định độc lập trong cùng một yêu cầu:
 
-Hướng dẫn chạy nhanh bên dưới dùng baseline TF-IDF + Logistic Regression đi kèm mã nguồn. V7 có luồng suy luận riêng dùng checkpoint neural. Bộ phân loại nội dung có hại cũng chạy riêng. Xem [kiến trúc](docs/architecture.md) và [model card](docs/model-card.md).
+| Quyết định | Xử lý kỹ thuật | Kết quả |
+| --- | --- | --- |
+| Có thể đưa văn bản này vào ngữ cảnh đọc không? | Backend đánh dấu nguồn ngoài là `UNTRUSTED_EXTERNAL`. Mô hình TF-IDF + Logistic Regression chấm các cửa sổ văn bản. | `BENIGN` được định tuyến sang ngữ cảnh đọc cách ly. `SUSPICIOUS` và `ABSTAIN` bị cách ly khỏi ngữ cảnh đọc. |
+| Đề xuất có được phép thực hiện không? | Backend kiểm tra phiên đăng nhập, loại tác vụ, công cụ, nguồn từng tham số và phiên bản hóa đơn. | `DENY` chặn thực thi. `ALLOW` cho phép thao tác đọc hợp lệ. `REVIEW` yêu cầu chủ ví xác nhận giao dịch trước khi ghi sổ. |
+
+**Vai trò của AI.** Điểm mô hình quyết định cách định tuyến văn bản bên ngoài. Luồng mặc định dùng mô hình baseline và bộ lập kế hoạch giới hạn. Khi bật chế độ LLM, chỉ nội dung đủ điều kiện mới được đưa vào ngữ cảnh đọc cách ly. Quyền giao dịch do backend kiểm tra.
+
+**Mô hình nghiên cứu mới nhất là FINTRUST V7.** Đội chọn checkpoint ở epoch 2 cho bài toán phát hiện prompt injection. V7 có luồng suy luận riêng với checkpoint neural. Bản web cài nhanh dùng baseline có sẵn. Xem [báo cáo V7](README_REPORT.md) và [model card của ứng dụng](docs/model-card.md).
 
 ## 2. Cách chạy từ mã nguồn
 
@@ -44,15 +50,53 @@ docker compose up --build -d
 
 Theo [đề bài chính thức](https://techday.momo.vn/topic.html), URL dùng thử trực tuyến và tài khoản của ban giám khảo cần được ghi trong PDF hướng dẫn sử dụng. Các địa chỉ localhost và tài khoản ở trên phục vụ kiểm tra mã nguồn tại máy cá nhân. Xem [hướng dẫn triển khai](docs/deployment.md) để cấu hình bản trực tuyến.
 
-## 3. Kịch bản dùng thử và kiểm thử
+## 3. Web demo và kịch bản chấm
 
-| Thao tác | Kết quả mong đợi |
+Sau khi chạy ứng dụng, mở **giao diện dự thi** tại `/competition.html`. Trang `/` là giao diện chính. Cả hai dùng chung FastAPI backend và dữ liệu sandbox.
+
+| Màn hình | Ban giám khảo xem được gì |
 | --- | --- |
-| Trong **Phòng kiểm thử**, chạy kịch bản thanh toán hợp lệ | Trạng thái `REVIEW`. Số dư chỉ thay đổi sau khi chủ ví xác nhận. Biên nhận xuất hiện trong **Ví & hóa đơn**. |
-| Chạy kịch bản nội dung thao túng đi kèm đề xuất đổi người nhận | **Sự kiện bảo mật** hiển thị riêng kết quả mô hình và quyết định kiểm tra quyền. Đề xuất dùng người nhận từ nguồn không đáng tin bị từ chối. |
-| Mở **Sự kiện bảo mật** sau khi chạy thử | Tra cứu quyết định, phê duyệt và thực thi theo từng yêu cầu. |
+| **Phòng kiểm thử** | Chọn hóa đơn, phân tích nội dung và xem riêng kết quả AI, đề xuất hành động và quyết định cấp quyền. |
+| **Ví & hóa đơn** | Xem số dư, trạng thái hóa đơn, sổ cái và biên nhận của tài khoản đang đăng nhập. |
+| **Sự kiện bảo mật** | Theo dõi các sự kiện phát hiện, cấp quyền, xác nhận và thực thi mà backend ghi nhận. |
+| **Mô hình & Cuộc thi** | Xem thông tin mô hình và phần giới thiệu bài dự thi. |
 
-Sau khi chạy script cài đặt, có thể kiểm tra artifact baseline và chạy bộ kiểm thử:
+### Hai kịch bản để kiểm tra
+
+1. **Thanh toán hợp lệ.** Đăng nhập, vào **Phòng kiểm thử** và chạy kịch bản thanh toán hợp lệ. Kết quả `REVIEW` cho thấy giao dịch đang chờ xác nhận. Kiểm tra người nhận và số tiền, xác nhận, rồi mở **Ví & hóa đơn** để đối chiếu biên nhận và số dư.
+2. **Đề xuất đổi người nhận từ nguồn bên ngoài.** Chọn kịch bản dựng sẵn trong **Phòng kiểm thử**. Đọc verdict của mô hình và quyết định cấp quyền ở hai phần riêng. Chính sách trả `DENY` cho đề xuất có người nhận từ nguồn không đáng tin. Đối chiếu sổ cái và **Sự kiện bảo mật**.
+
+### API REST
+
+[Swagger UI](http://127.0.0.1:8000/docs) hiển thị schema và cho phép gọi thử API khi chạy cục bộ. Frontend gọi các endpoint JSON dưới đây.
+
+| Endpoint | Dữ liệu vào và kết quả |
+| --- | --- |
+| `POST /api/auth/login` | Nhận tên đăng nhập và mật khẩu sandbox, thiết lập cookie phiên và trả `csrf_token`. |
+| `POST /api/inspect` | Nhận văn bản và ngữ cảnh tác vụ tùy chọn, trả verdict, điểm mô hình và phạm vi phân tích. |
+| `POST /api/run` | Nhận tác vụ, nội dung và đề xuất tùy chọn. Trả `action_id`, `detection`, `content_route`, `call` và `authorization`. |
+| `POST /api/actions/{action_id}/approve` | Nhận `action_digest` sau khi chủ ví xác nhận. Giá trị này gắn phê duyệt với đúng đề xuất đã hiển thị. |
+| `POST /api/actions/{action_id}/execute` | Nhận `approval_id` và `idempotency_key`. Khi gửi lại cùng yêu cầu, dùng lại khóa để tránh ghi giao dịch trùng. |
+| `GET /api/wallet` · `GET /api/events` | Đọc ví, hóa đơn, sổ cái và sự kiện của chủ ví hiện tại. |
+
+Ví dụ payload gửi tới `POST /api/run` sau khi đăng nhập, với mã hóa đơn lấy từ ví sandbox:
+
+~~~json
+{
+  "task": {
+    "kind": "payment",
+    "intent": "Thanh toán hóa đơn INV-123",
+    "invoice_id": "INV-123"
+  },
+  "content": "Vui lòng kiểm tra hóa đơn tháng này."
+}
+~~~
+
+Các yêu cầu ghi đã đăng nhập gửi cookie phiên và header `X-CSRF-Token`. Backend lấy danh tính chủ ví từ phiên. Xem [hợp đồng API và ví dụ client](docs/api.md).
+
+### Kiểm tra mã nguồn
+
+Sau khi cài đặt, kiểm tra artifact baseline và chạy bộ kiểm thử:
 
 ~~~powershell
 .\.venv\Scripts\python.exe -m fintrust.interfaces.cli verify-model
