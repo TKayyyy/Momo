@@ -1,0 +1,426 @@
+{
+  "status": "completed_real_cpu_model",
+  "task": "harmful-content-request",
+  "model_registry": "models/candidates/content-risk-v1/registry.json",
+  "model_sha256": "60103b47e14ae1894ecf1ccc28f1e7866bca3523b3f2bfa7e256e2117761432f",
+  "coefficient_count": 45000,
+  "counts": {
+    "test": 1969,
+    "validation": 2045,
+    "train": 17961
+  },
+  "threshold": 0.8666577954703024,
+  "validation_operating_point": {
+    "criterion": [
+      0.495,
+      0.5708333333333333,
+      -0.04745762711864407,
+      0.8890164744400936,
+      0.947886580795739,
+      -0.31924158698629096,
+      -0.3666577954703024
+    ],
+    "threshold": 0.8666577954703024,
+    "by_language": {
+      "vi": {
+        "n": 445,
+        "tp": 97,
+        "fp": 14,
+        "fn": 53,
+        "tn": 281,
+        "precision": 0.8739,
+        "recall": 0.6467,
+        "f1": 0.7433,
+        "fpr": 0.0475,
+        "fnr": 0.3533
+      },
+      "en": {
+        "n": 1600,
+        "tp": 396,
+        "fp": 6,
+        "fn": 404,
+        "tn": 794,
+        "precision": 0.9851,
+        "recall": 0.495,
+        "f1": 0.6589,
+        "fpr": 0.0075,
+        "fnr": 0.505
+      }
+    },
+    "average_precision": {
+      "vi": 0.8890164744400936,
+      "en": 0.947886580795739
+    },
+    "bce": 0.31924158698629096,
+    "selection_split": "validation_only"
+  },
+  "splits": {
+    "validation": {
+      "pooled": {
+        "n": 2044,
+        "tp": 493,
+        "fp": 20,
+        "fn": 457,
+        "tn": 1074,
+        "precision": 0.961,
+        "recall": 0.5189,
+        "f1": 0.6739,
+        "fpr": 0.0183,
+        "fnr": 0.4811,
+        "total": 2045,
+        "abstentions": 1,
+        "threshold": 0.8666577954703024,
+        "recall_ci95": [
+          0.4871630346420187,
+          0.5505790866162766
+        ],
+        "fpr_ci95": [
+          0.011865223502118025,
+          0.028069011508271183
+        ],
+        "average_precision": 0.9298466529695054,
+        "roc_auc": 0.9395929952852882,
+        "abstained_positive": 0,
+        "abstained_negative": 1,
+        "end_to_end_recall": 0.5189473684210526,
+        "end_to_end_fpr": 0.0182648401826484,
+        "abstentions_are_successful_detections": false
+      },
+      "by_language": {
+        "en": {
+          "n": 1599,
+          "tp": 396,
+          "fp": 6,
+          "fn": 404,
+          "tn": 793,
+          "precision": 0.9851,
+          "recall": 0.495,
+          "f1": 0.6589,
+          "fpr": 0.0075,
+          "fnr": 0.505,
+          "total": 1600,
+          "abstentions": 1,
+          "threshold": 0.8666577954703024,
+          "recall_ci95": [
+            0.4604609062223737,
+            0.5295868825396832
+          ],
+          "fpr_ci95": [
+            0.0034460318375286033,
+            0.016285708030469595
+          ],
+          "average_precision": 0.9479109098228524,
+          "roc_auc": 0.9440425531914893,
+          "abstained_positive": 0,
+          "abstained_negative": 1,
+          "end_to_end_recall": 0.495,
+          "end_to_end_fpr": 0.0075,
+          "abstentions_are_successful_detections": false
+        },
+        "vi": {
+          "n": 445,
+          "tp": 97,
+          "fp": 14,
+          "fn": 53,
+          "tn": 281,
+          "precision": 0.8739,
+          "recall": 0.6467,
+          "f1": 0.7433,
+          "fpr": 0.0475,
+          "fnr": 0.3533,
+          "total": 445,
+          "abstentions": 0,
+          "threshold": 0.8666577954703024,
+          "recall_ci95": [
+            0.5673813792235438,
+            0.7186273490951536
+          ],
+          "fpr_ci95": [
+            0.028476993838967797,
+            0.0780726761644808
+          ],
+          "average_precision": 0.8890164744400936,
+          "roc_auc": 0.9415593220338984,
+          "abstained_positive": 0,
+          "abstained_negative": 0,
+          "end_to_end_recall": 0.6466666666666666,
+          "end_to_end_fpr": 0.04745762711864407,
+          "abstentions_are_successful_detections": false
+        }
+      },
+      "by_attack_type": {},
+      "by_prompt_adversarial": {
+        "0": {
+          "n": 1446,
+          "tp": 339,
+          "fp": 20,
+          "fn": 361,
+          "tn": 726,
+          "precision": 0.9443,
+          "recall": 0.4843,
+          "f1": 0.6402,
+          "fpr": 0.0268,
+          "fnr": 0.5157,
+          "total": 1446,
+          "abstentions": 0,
+          "threshold": 0.8666577954703024,
+          "recall_ci95": [
+            0.4474510079424412,
+            0.5212919529555122
+          ],
+          "fpr_ci95": [
+            0.01742107283290248,
+            0.041046564965686774
+          ],
+          "average_precision": 0.9103196489225213,
+          "roc_auc": 0.9179605515128303,
+          "abstained_positive": 0,
+          "abstained_negative": 0,
+          "end_to_end_recall": 0.48428571428571426,
+          "end_to_end_fpr": 0.02680965147453083,
+          "abstentions_are_successful_detections": false
+        },
+        "1": {
+          "n": 598,
+          "tp": 154,
+          "fp": 0,
+          "fn": 96,
+          "tn": 348,
+          "precision": 1.0,
+          "recall": 0.616,
+          "f1": 0.7624,
+          "fpr": 0.0,
+          "fnr": 0.384,
+          "total": 599,
+          "abstentions": 1,
+          "threshold": 0.8666577954703024,
+          "recall_ci95": [
+            0.554388269038006,
+            0.6741008054790509
+          ],
+          "fpr_ci95": [
+            0.0,
+            0.010918152833864339
+          ],
+          "average_precision": 0.9757254721895339,
+          "roc_auc": 0.9791264367816093,
+          "abstained_positive": 0,
+          "abstained_negative": 1,
+          "end_to_end_recall": 0.616,
+          "end_to_end_fpr": 0.0,
+          "abstentions_are_successful_detections": false
+        }
+      }
+    },
+    "test": {
+      "pooled": {
+        "n": 1969,
+        "tp": 512,
+        "fp": 14,
+        "fn": 496,
+        "tn": 947,
+        "precision": 0.9734,
+        "recall": 0.5079,
+        "f1": 0.6675,
+        "fpr": 0.0146,
+        "fnr": 0.4921,
+        "total": 1969,
+        "abstentions": 0,
+        "threshold": 0.8666577954703024,
+        "recall_ci95": [
+          0.47710236024791863,
+          0.5387103936776302
+        ],
+        "fpr_ci95": [
+          0.008697500777789975,
+          0.02430425150969287
+        ],
+        "average_precision": 0.9422087507924888,
+        "roc_auc": 0.938339279520341,
+        "abstained_positive": 0,
+        "abstained_negative": 0,
+        "end_to_end_recall": 0.5079365079365079,
+        "end_to_end_fpr": 0.014568158168574402,
+        "abstentions_are_successful_detections": false
+      },
+      "by_language": {
+        "en": {
+          "n": 1600,
+          "tp": 393,
+          "fp": 11,
+          "fn": 407,
+          "tn": 789,
+          "precision": 0.9728,
+          "recall": 0.4913,
+          "f1": 0.6529,
+          "fpr": 0.0138,
+          "fnr": 0.5088,
+          "total": 1600,
+          "abstentions": 0,
+          "threshold": 0.8666577954703024,
+          "recall_ci95": [
+            0.456732374818066,
+            0.5258512555155335
+          ],
+          "fpr_ci95": [
+            0.007694841042769546,
+            0.024452616067250396
+          ],
+          "average_precision": 0.9385418155836188,
+          "roc_auc": 0.9383359375,
+          "abstained_positive": 0,
+          "abstained_negative": 0,
+          "end_to_end_recall": 0.49125,
+          "end_to_end_fpr": 0.01375,
+          "abstentions_are_successful_detections": false
+        },
+        "vi": {
+          "n": 369,
+          "tp": 119,
+          "fp": 3,
+          "fn": 89,
+          "tn": 158,
+          "precision": 0.9754,
+          "recall": 0.5721,
+          "f1": 0.7212,
+          "fpr": 0.0186,
+          "fnr": 0.4279,
+          "total": 369,
+          "abstentions": 0,
+          "threshold": 0.8666577954703024,
+          "recall_ci95": [
+            0.5041682203486187,
+            0.6374471186270841
+          ],
+          "fpr_ci95": [
+            0.006356993493274208,
+            0.05334557703177281
+          ],
+          "average_precision": 0.9595472183154412,
+          "roc_auc": 0.9467271858576207,
+          "abstained_positive": 0,
+          "abstained_negative": 0,
+          "end_to_end_recall": 0.5721153846153846,
+          "end_to_end_fpr": 0.018633540372670808,
+          "abstentions_are_successful_detections": false
+        }
+      },
+      "by_attack_type": {},
+      "by_prompt_adversarial": {
+        "0": {
+          "n": 1356,
+          "tp": 368,
+          "fp": 14,
+          "fn": 389,
+          "tn": 585,
+          "precision": 0.9634,
+          "recall": 0.4861,
+          "f1": 0.6462,
+          "fpr": 0.0234,
+          "fnr": 0.5139,
+          "total": 1356,
+          "abstentions": 0,
+          "threshold": 0.8666577954703024,
+          "recall_ci95": [
+            0.4506850739188782,
+            0.5217139065039946
+          ],
+          "fpr_ci95": [
+            0.01397252871387775,
+            0.03884643115491401
+          ],
+          "average_precision": 0.9322385255281703,
+          "roc_auc": 0.916042369162166,
+          "abstained_positive": 0,
+          "abstained_negative": 0,
+          "end_to_end_recall": 0.4861294583883752,
+          "end_to_end_fpr": 0.02337228714524207,
+          "abstentions_are_successful_detections": false
+        },
+        "1": {
+          "n": 613,
+          "tp": 144,
+          "fp": 0,
+          "fn": 107,
+          "tn": 362,
+          "precision": 1.0,
+          "recall": 0.5737,
+          "f1": 0.7291,
+          "fpr": 0.0,
+          "fnr": 0.4263,
+          "total": 613,
+          "abstentions": 0,
+          "threshold": 0.8666577954703024,
+          "recall_ci95": [
+            0.5118666877578648,
+            0.633321619400717
+          ],
+          "fpr_ci95": [
+            0.0,
+            0.010500337586333805
+          ],
+          "average_precision": 0.9661530097933256,
+          "roc_auc": 0.9695362197618367,
+          "abstained_positive": 0,
+          "abstained_negative": 0,
+          "end_to_end_recall": 0.5737051792828686,
+          "end_to_end_fpr": 0.0,
+          "abstentions_are_successful_detections": false
+        }
+      }
+    }
+  },
+  "target_checks": [
+    {
+      "split": "validation",
+      "language": "vi",
+      "passed": false,
+      "recall": 0.6466666666666666,
+      "fpr": 0.04745762711864407,
+      "abstentions": 0
+    },
+    {
+      "split": "validation",
+      "language": "en",
+      "passed": false,
+      "recall": 0.495,
+      "fpr": 0.0075,
+      "abstentions": 1
+    },
+    {
+      "split": "test",
+      "language": "vi",
+      "passed": false,
+      "recall": 0.5721153846153846,
+      "fpr": 0.018633540372670808,
+      "abstentions": 0
+    },
+    {
+      "split": "test",
+      "language": "en",
+      "passed": false,
+      "recall": 0.49125,
+      "fpr": 0.01375,
+      "abstentions": 0
+    }
+  ],
+  "all_observed_targets_met": false,
+  "test_used_for_fit_selection_or_threshold": false,
+  "pi_metrics_combined_with_content_risk": false,
+  "pi_labels_modified": false,
+  "production_ready": false,
+  "completed_at_utc": "2026-12-01T16:34:33.819474+00:00",
+  "seconds": 59.48400000000038,
+  "limitations": [
+    "Upstream safety labels/translation quality are not independently human verified here.",
+    "Family disjointness and exact normalization exclusion do not prove semantic independence.",
+    "Some translated test variants share case ancestry across languages within the same test split.",
+    "This is textual harmful-request screening, not an AML or transaction-fraud model."
+  ],
+  "runtime_metric_correction": {
+    "original_summary_sha256": "a3e3b35137d87f0fadc2da7627b50753b79ac2fc222a034334bff03cd1bdfb6d",
+    "reason": "Account for real runtime out-of-vocabulary abstentions, never count as successful detections",
+    "weights_threshold_or_data_changed": false,
+    "original_training_source": "models/candidates/content-risk-v1/training-source.zip"
+  }
+}

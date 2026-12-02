@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "experiment": "v5-reviewed-data-finetune",
+  "purpose": "Compare reviewed vs original train labels with the same initialization, model, objective and hyperparameters. Pilot verifies engineering only.",
+  "initialization": "models/checkpoints/fintrust-distilmbert-v4-50k",
+  "initialization_sha256": "b98e08b13581c46403db1d7687eb27dc496b8b473776de1611269299641c540a",
+  "dataset_profile": "datasets/profiles/vi-v5-reviewed",
+  "seed": 20261201,
+  "epochs": 2,
+  "batch_size": 4,
+  "gradient_accumulation": 8,
+  "learning_rate": 0.000005,
+  "weight_decay": 0.01,
+  "label_smoothing": 0.0,
+  "warmup_fraction": 0.06,
+  "max_gradient_norm": 1.0,
+  "precision": "cuda-fp16-with-grad-scaler",
+  "gradient_checkpointing": true,
+  "weighting": "same v4 language/class/origin weights; report actual capped mass",
+  "max_length": 256,
+  "overlap": 64,
+  "window_limit": 128,
+  "inference_batch_size": 8,
+  "checkpoint_every_attempts": 100,
+  "pilot": {
+    "train_documents": 256,
+    "validation_documents": 96,
+    "epochs": 1,
+    "checkpoint_every_attempts": 4,
+    "include_reviewed_relabels": true
+  },
+  "checkpoint_selection": "Include epoch 0. Maximize minimum VI/EN validation recall under <=5% FPR for each language using ONE global cutoff; then mean recall, lower worst FPR, VI AP, EN AP, lower BCE. Never test.",
+  "deployment_target": {"minimum_recall": 0.9, "maximum_fpr": 0.05, "languages": ["vi", "en"]},
+  "activation": "Never automatic. Full-runtime calibration and a fresh independent audit are required.",
+  "context_aware_model": false,
+  "known_limits": [
+    "Assistant-reviewed candidate labels, not independent human gold labels.",
+    "Most records remain unreviewed upstream labels; 26k deterministic templates remain training-only.",
+    "Existing validation and tests have already been viewed; pilot scores are not generalization evidence.",
+    "Higher recall is an experimental target, not a guaranteed result."
+  ]
+}

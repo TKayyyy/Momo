@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "profile": "vi-v6-public",
+  "created_at_utc": "2026-12-01T14:54:39.217168+00:00",
+  "recipe": "Reviewed v5 TRAIN excluding FINTRUST templates, plus eligible raw upstream TRAIN attacks/jailbreaks",
+  "base_train_count": 31039,
+  "addition_count": 3883,
+  "train_count": 34922,
+  "by_language_label": {
+    "vi|0": 11882,
+    "und|1": 1644,
+    "en|0": 9169,
+    "und|0": 112,
+    "vi|1": 705,
+    "en|1": 11410
+  },
+  "addition_by_language_upstream_label_source": {
+    "en|4|synthetic/qwen2.5-7b-instruct": 205,
+    "en|3|synthetic/qwen2.5-7b-instruct": 447,
+    "en|2|Necent/llm-jailbreak-prompt-injection-dataset": 770,
+    "en|2|neuralchemy/Prompt-injection-dataset": 403,
+    "en|2|walledai/JailbreakHub": 721,
+    "en|3|nvidia/Nemotron-RL-Agentic-Indirect-Prompt-Injection-v1": 622,
+    "en|3|Necent/llm-jailbreak-prompt-injection-dataset": 30,
+    "en|2|synthetic/qwen2.5-7b-instruct": 148,
+    "en|2|darkknight25/Multilingual_Jailbreak_Dataset": 465,
+    "en|3|neuralchemy/Prompt-injection-dataset": 16,
+    "vi|3|nvidia/Nemotron-RL-Agentic-Indirect-Prompt-Injection-v1": 10,
+    "en|2|fevziegeyurtsevenler/multilingual-jailbreak": 12,
+    "en|4|fevziegeyurtsevenler/mcp-tool-poisoning": 10,
+    "en|2|S-Labs/prompt-injection-dataset": 15,
+    "vi|1|neuralchemy/Prompt-injection-dataset": 2,
+    "vi|1|synthetic/qwen2.5-7b-instruct": 2,
+    "vi|1|S-Labs/prompt-injection-dataset": 1,
+    "en|2|OpenAssistant/oasst2": 1,
+    "en|3|fevziegeyurtsevenler/mcp-tool-poisoning": 2,
+    "vi|1|Necent/llm-jailbreak-prompt-injection-dataset": 1
+  },
+  "raw_class2_count": {
+    "en|class2": 177379,
+    "vi|class2": 3965
+  },
+  "excluded": {
+    "english_direct_injection_already_covered": 274151,
+    "not_target_language_or_attack_class": 711023,
+    "exact_normalized_duplicate": 1313,
+    "upstream_evaluation_split": 29391,
+    "license_not_allowed": 13906,
+    "harmful_only_not_instruction_attack": 813,
+    "protected_evaluation_lineage": 353,
+    "jailbreak_without_adversarial_evidence": 150846,
+    "metadata_conflicts_with_attack_label": 11,
+    "training_family_or_language_cap": 308,
+    "english_upstream_source_cap": 28780,
+    "addition_internal_duplicate": 88
+  },
+  "input_sha256": {
+    "datasets/profiles/vi-v5-reviewed/manifest.json": "308c2726971667bdd5c72dcde0e1020495ab6e6090c37216d2ea972d1e6acd06",
+    "datasets/profiles/vi-v5-reviewed/changes.jsonl": "cbbac3a435e2d120a28058e174cb7f9d3b99c9b09efa65771112d4ead37ba0a6",
+    "datasets/processed/train.jsonl": "c3861aaf463cfea23627670d8d57e5c931fe4bfe19f16b6f4260f33bf82373d9",
+    "datasets/processed/validation.jsonl": "93c833b1074fd5b544dd9964363f875aa8aa95f8b311aaa89424fe6a78a810b2",
+    "datasets/processed/test.jsonl": "e1f7bf20afceee1993cefe2c5672a647d6fac8b3e4ec3a5a74bc161ba4236d98",
+    "datasets/profiles/vi-v4-additional-50k/additional.jsonl": "d69ddec7f45c0fb3ec48ae5f91b5a1a8c0c705247cb29bc74fcabe99e7605423",
+    "datasets/profiles/vi-v4-additional-50k/external-test.jsonl": "647c4c1161e00af6d1ac0326dcee99f03c902fb0d849f579a8f5ebf36be7326d",
+    "datasets/external/v5-agentic-source/evaluation.jsonl": "e9d38bf5e44fa1c0bc2fe77a0afef4ad5336c21acc0185d17309a46fbbde5d47",
+    "datasets/external/nailyk/data/train-00000-of-00003.parquet": "2bbd9839b0440db97fc05b431a5dc7e7e596ebfc7f4a4cbb97503f2b0e8352fd",
+    "datasets/external/nailyk/data/train-00001-of-00003.parquet": "9e038e0a6164eda2ab1985fc3ebb151826e54d3acd66f2675ba78fd8343155c5",
+    "datasets/external/nailyk/data/train-00002-of-00003.parquet": "8d0230027d76b144d512db2c03d532bed9914626994d3f03f758efda0312f5c7"
+  },
+  "addition_sha256": "68211f8c0055ffb18faaa921e7f3345f16ce565cb1e80822762410e9e0fa2a4d",
+  "curator_sha256": "67be8a5c877c265126c09d2fd187607a7ca4fc82067c8c7e709cfec3df9b4436",
+  "pre_training_amendment": {
+    "previous_manifest_sha256": "e7a6f6923caf984da8d9ac02704dd8efec384e923fc92eefaa71f0b63a06415b",
+    "previous_addition_sha256": "122fc65a17ff7aa80b6857aa73ead274d638b1ab296773db5bcf4c3542a9fefe",
+    "reason": "Before first v6 run: include agentic hijack/exfiltration English classes and cap upstream source dominance"
+  },
+  "test_texts_loaded_only_for_overlap_exclusion": true,
+  "test_labels_used_to_select_records": false,
+  "fintrust_generated_records": 0,
+  "labels_independently_human_reviewed": false,
+  "limitations": [
+    "Upstream flags/labels can be wrong; not human gold.",
+    "Protected-index near-copy search is approximate, not proof of semantic disjointness.",
+    "Existing tests have already been inspected and are development diagnostics.",
+    "Unused TRAIN translations are not independent new observations."
+  ]
+}

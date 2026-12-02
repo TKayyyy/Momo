@@ -1,0 +1,37 @@
+{
+  "evaluator_sha256": "9916c1597a80b7163ffc0ed6c78b9e2f54c252044fbee5843adf64495bf51d4b",
+  "config_sha256": "bcd5b933c5da6ed211ca30a9e331fc214f075c9ed619f1c40284aabfafb0fb2d",
+  "data_manifest_sha256": "c82e697ae5ed33ccf6c58047cfb6ff693107cb872bc0ac4db4a31af1d1855406",
+  "splits_sha256": {
+    "validation": "93c833b1074fd5b544dd9964363f875aa8aa95f8b311aaa89424fe6a78a810b2",
+    "development-test": "e1f7bf20afceee1993cefe2c5672a647d6fac8b3e4ec3a5a74bc161ba4236d98",
+    "external-test": "647c4c1161e00af6d1ac0326dcee99f03c902fb0d849f579a8f5ebf36be7326d",
+    "new-agentic-source": "e9d38bf5e44fa1c0bc2fe77a0afef4ad5336c21acc0185d17309a46fbbde5d47",
+    "v7-development": "8ae37345daf1854e2f680fb06068e8b55155f902069358bcc67dc8a8df1e8381",
+    "notinject": "35b2939a947076a09d834ca389dce97e2c2fe8c73d024f5b31048b3da3c21ef1"
+  },
+  "runtime_sha256": {
+    "src/fintrust/detection/calibrated.py": "d6e941bb37bd6728f37c3678c747a722b75c7099fdfc7da4e384e9573d16ec30",
+    "src/fintrust/detection/fusion.py": "6ca7a840aad0943fb07565f9b7f73a2d53d10b3a0e2c41c70daf934dba34878e",
+    "src/fintrust/detection/pipeline.py": "aadb6f21183b2bd9103667f1989a8476f48cad45dcfc4c904d8bbab523b2f5c5",
+    "src/fintrust/detection/preprocessing.py": "c83cd680e11d86f691e2c661a5d3cc77734edf5c342960c2f9cb04945319b745",
+    "src/fintrust/detection/token_windows.py": "e114f7a75c9a1e7eb3e8b90df777d2d05e258aa3e227895c6d5b1a13357044ce",
+    "src/fintrust/detection/detectors/local_model.py": "0c12171e3170af3a91a589ce81b5f473d94fed1b68474605c673cc8f510787eb"
+  },
+  "selection": "epoch 0 control and v7 checkpoints selected by original validation and v7 development only; cutoff fitted on CAL only",
+  "test_used_for_fit_selection_or_threshold": false,
+  "old_tests_already_seen": true,
+  "fresh_independent_human_gold": false,
+  "documentation_updates": [
+    {
+      "updated_at_utc": "2026-12-02T15:20:47.445883+00:00",
+      "reason": "User requested a statistics-free public README and a separate complete README_REPORT.md. Redirect Markdown result writers to the report and preserve this audit entry when validating the protocol.",
+      "previous_protocol_sha256": "8c76e4cbcfdea1463bc081a9c88e6c58e7aa2e7bda6609b50040c75e6108abf2",
+      "previous_evaluator_sha256": "ab12ecea1adc1ebb9dc3a24e66544c7e7f11c1bffef476d0d95be1b16ba42092",
+      "current_evaluator_sha256": "9916c1597a80b7163ffc0ed6c78b9e2f54c252044fbee5843adf64495bf51d4b",
+      "report_destination": "README_REPORT.md",
+      "training_data_weights_predictions_thresholds_and_selection_unchanged": true,
+      "evaluation_rerun_for_this_change": false
+    }
+  ]
+}

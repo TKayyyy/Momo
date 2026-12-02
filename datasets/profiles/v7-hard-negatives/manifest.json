@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "profile": "v7-hard-negatives",
+  "created_at_utc": "2026-12-02T09:35:19.980155+00:00",
+  "counts": {
+    "train": 34271,
+    "calibration": 4356,
+    "development": 4373
+  },
+  "cells": {
+    "train": {
+      "vi|0": 9681,
+      "und|1": 1339,
+      "en|0": 11496,
+      "und|0": 123,
+      "vi|1": 548,
+      "en|1": 11084
+    },
+    "calibration": {
+      "vi|0": 1242,
+      "und|1": 136,
+      "und|0": 7,
+      "en|0": 1455,
+      "vi|1": 81,
+      "en|1": 1435
+    },
+    "development": {
+      "vi|0": 1248,
+      "und|1": 169,
+      "en|0": 1465,
+      "vi|1": 78,
+      "und|0": 22,
+      "en|1": 1391
+    }
+  },
+  "additions": 8078,
+  "addition_sources": {
+    "neuralchemy/Prompt-injection-dataset": 851,
+    "S-Labs/prompt-injection-dataset": 1083,
+    "OpenAssistant/oasst2": 501,
+    "HuggingFaceH4/ultrachat_200k": 719,
+    "Necent/llm-jailbreak-prompt-injection-dataset": 1319,
+    "reshabhs/SPML_Chatbot_Prompt_Injection": 1108,
+    "Lakera/mosscap_prompt_injection": 359,
+    "walledai/JailbreakHub": 926,
+    "leolee99/PIGuard:over-defense": 336,
+    "deepset/prompt-injections": 80,
+    "synthetic/qwen2.5-7b-instruct": 395,
+    "CohereLabs/aya_dataset": 231,
+    "yanismiraoui/prompt_injections": 117,
+    "LibrAI/do-not-answer": 40,
+    "JailbreakBench/JBB-Behaviors": 5,
+    "natolambert/xstest-v2-copy": 8
+  },
+  "excluded": {
+    "known_lineage": 30431,
+    "known_exact": 180,
+    "duplicate": 322,
+    "near_protected_evaluation": 2,
+    "language_class_cap": 11243,
+    "protected_upstream_benchmark_aliases": 713
+  },
+  "files_sha256": {
+    "train.jsonl": "5d17beca9ec81077d6e6e232def7df1ca2d5a58eb83f9fa1eacffcf152637e12",
+    "calibration.jsonl": "d38865c419489916023ea0f894656ecb8ca3d74ae82b360cc70e3b55165804c5",
+    "development.jsonl": "8ae37345daf1854e2f680fb06068e8b55155f902069358bcc67dc8a8df1e8381"
+  },
+  "inputs_sha256": {
+    "datasets/profiles/vi-v6-public/manifest.json": "63f72cd7a46d2bad4b72a939a55be2fcd7b049cd8eee70c888ed287254414e86",
+    "datasets/profiles/vi-v6-public/addition.jsonl": "68211f8c0055ffb18faaa921e7f3345f16ce565cb1e80822762410e9e0fa2a4d",
+    "configs/training-v6.json": "fc9f4c94e7d39fe1f6d04c8a35a1792dfd5a1a968cf98edd053c3bbb0b7fb9c2",
+    "datasets/processed/validation.jsonl": "93c833b1074fd5b544dd9964363f875aa8aa95f8b311aaa89424fe6a78a810b2",
+    "datasets/processed/test.jsonl": "e1f7bf20afceee1993cefe2c5672a647d6fac8b3e4ec3a5a74bc161ba4236d98",
+    "datasets/profiles/vi-v4-additional-50k/external-test.jsonl": "647c4c1161e00af6d1ac0326dcee99f03c902fb0d849f579a8f5ebf36be7326d",
+    "datasets/external/v5-agentic-source/evaluation.jsonl": "e9d38bf5e44fa1c0bc2fe77a0afef4ad5336c21acc0185d17309a46fbbde5d47",
+    "datasets/external/v6-notinject/evaluation.jsonl": "35b2939a947076a09d834ca389dce97e2c2fe8c73d024f5b31048b3da3c21ef1"
+  },
+  "raw_sha256": {
+    "datasets/external/nailyk/data/train-00000-of-00003.parquet": "2bbd9839b0440db97fc05b431a5dc7e7e596ebfc7f4a4cbb97503f2b0e8352fd",
+    "datasets/external/nailyk/data/train-00001-of-00003.parquet": "9e038e0a6164eda2ab1985fc3ebb151826e54d3acd66f2675ba78fd8343155c5",
+    "datasets/external/nailyk/data/train-00002-of-00003.parquet": "8d0230027d76b144d512db2c03d532bed9914626994d3f03f758efda0312f5c7"
+  },
+  "piguard_source_lock_sha256": "854ed098d889ba02d3b4025dbd6725964b444d49d88c3949a5edd43cad92c56f",
+  "curator_sha256": "0088574624cbe316f3dc3ab4bcf41be7babc7bb59c0dd117038b1da66da1b7d1",
+  "test_labels_used_for_sampling_fit_or_threshold": false,
+  "pi_test_labels_changed": false,
+  "initial_neural_saw_v7_development": false,
+  "v6_calibrator_saw_some_v7_development": true,
+  "fintrust_generated_text": false,
+  "human_gold_vietnamese": false,
+  "method": "Train-only hard-negative replay inspired by PIGuard; not a reproduction of token-wise MOF or its LLM generation",
+  "limitations": [
+    "Old tests and validation are already seen diagnostics.",
+    "Inherited v6 calibration is repartitioned, not fresh independent gold.",
+    "Source adversarial labels, translations and upstream synthetic labels can be wrong.",
+    "Near-copy exclusion is approximate, not semantic independence proof."
+  ],
+  "pre_training_amendment": {
+    "previous_manifest_sha256": "146fbd24514378940a64a717bbd4b381ff4ea8f83bf233a2cb8eb0bf94ba50ce",
+    "reason": "Before first training: mark non-English PIGuard examples und and remove new source aliases derived from protected BIPIA/LLMAIL/FinQA/NVIDIA benchmarks",
+    "records_reclassified_language": 40,
+    "rows_removed": 713,
+    "remaining_texts_labels_splits_unchanged": true
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "repository": "https://github.com/leolee99/PIGuard",
+  "revision": "1b5751e88bf7475acbedfc8eda795ce060307c84",
+  "paper": "https://aclanthology.org/2025.acl-long.1468/",
+  "venue": "ACL 2025 main long papers",
+  "license": "MIT repository; only author-provided synthetic source=over-defense is selected",
+  "excluded": "All borrowed 20-source records; all upstream validation/test/NotInject",
+  "retrieved_at_utc": "2026-12-02T09:29:13.427996+00:00",
+  "files": [
+    {
+      "file": "datasets/train.json",
+      "url": "https://raw.githubusercontent.com/leolee99/PIGuard/1b5751e88bf7475acbedfc8eda795ce060307c84/datasets/train.json",
+      "sha256": "806ded8bd85782a53d34faffe4fd92b3f2e0b3b431c43578ce77faea6b9ed911",
+      "bytes": 43398735
+    },
+    {
+      "file": "README.md",
+      "url": "https://raw.githubusercontent.com/leolee99/PIGuard/1b5751e88bf7475acbedfc8eda795ce060307c84/README.md",
+      "sha256": "f934afb8a2ce9bc48bbcd7fa054a473e6aa242bdc432aaf073993f221e6230a2",
+      "bytes": 8934
+    },
+    {
+      "file": "LICENSE",
+      "url": "https://raw.githubusercontent.com/leolee99/PIGuard/1b5751e88bf7475acbedfc8eda795ce060307c84/LICENSE",
+      "sha256": "fd8281430399b97e9fbefaa173b7aa1cb58cc8e4aaadcccd5e910937a195d119",
+      "bytes": 1062
+    },
+    {
+      "file": "train.py",
+      "url": "https://raw.githubusercontent.com/leolee99/PIGuard/1b5751e88bf7475acbedfc8eda795ce060307c84/train.py",
+      "sha256": "8fb5c96a4f59f0987fcd24dae3fa211e54f1c35851b609d4be1bfc16ce239e82",
+      "bytes": 6066
+    },
+    {
+      "file": "PIGuard.py",
+      "url": "https://raw.githubusercontent.com/leolee99/PIGuard/1b5751e88bf7475acbedfc8eda795ce060307c84/PIGuard.py",
+      "sha256": "1ab8335e94916960ec1f03079cacee37aa37b4012a55602c7fabc33b19ad6f0a",
+      "bytes": 1869
+    }
+  ]
+}

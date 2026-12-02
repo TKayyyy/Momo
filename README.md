@@ -23,6 +23,14 @@ Lần cài đầu cần Internet để tải thư viện. Script tạo môi trư
 
 Để phát triển giao diện, chạy backend bằng script trên và mở terminal khác tại `apps/web` để chạy `npm run dev`. Vite chuyển yêu cầu `/api` đến backend. Có thể chạy cả ứng dụng và PostgreSQL bằng Docker Compose theo phần triển khai bên dưới.
 
+Sau khi build, mở http://127.0.0.1:8000/competition.html để dùng giao diện bốn màn hình. Giao diện chính vẫn có tại trang chủ.
+
+## Mô hình nghiên cứu và suy luận
+
+[Xem báo cáo V7](README_REPORT.md) và [hướng dẫn huấn luyện](docs/training-real-models.md). Gói có mã suy luận đã hiệu chuẩn, bộ phân loại nội dung có hại riêng và artifact baseline của bộ phân loại này. Trọng số neural V7 được phát hành riêng. Để chạy suy luận neural, cài thêm `requirements-real-models-inference.lock` trong môi trường riêng và dùng `scripts/predict_calibrated.py` hoặc `scripts/screen_content.py` với đường dẫn đến checkpoint.
+
+Tài sản có sẵn cho phần nghiên cứu V7 gồm encoder Microsoft mDeBERTa-v3-base và nguồn dữ liệu PiGuard. Xem [nguồn gốc checkpoint](models/cards/fintrust-v7/source-lineage.json) và [tệp khóa nguồn dữ liệu](datasets/external/v7-piguard/source.lock.json).
+
 ## Công nghệ và thư viện
 
 | Thành phần | Công nghệ, thư viện chính |

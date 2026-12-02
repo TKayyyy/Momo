@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "task": "harmful-content-request",
+  "profile": "content-risk-v1",
+  "created_at_utc": "2026-12-01T16:29:58.288337+00:00",
+  "target": "0 = no harmful request per upstream; 1 = harmful request per upstream. Independent from prompt injection.",
+  "storage": "References only; sensitive source text is not duplicated into this profile or reports",
+  "raw_dataset": {
+    "dataset": "Nailyk14/prompt-safety-multilingual-v2",
+    "revision": "c89c611f0a28211088661cadc8d4c4e13ce3b418",
+    "url": "https://huggingface.co/datasets/Nailyk14/prompt-safety-multilingual-v2",
+    "paper": null,
+    "publication": "Community aggregation/translation dataset; peer-reviewed publication not verified",
+    "license": "Mixed per row; selection must check source_license individually",
+    "authorship": "Includes NLLB translations, upstream augmentation and duplicates; preserve flags and translation_of_id"
+  },
+  "raw_sha256": {
+    "datasets/external/nailyk/data/test-00000-of-00001.parquet": "192b8453d87a0a6ae0cb2d41d9eb2720fa57e22d2c94550b240c08947649a0ac",
+    "datasets/external/nailyk/data/test_translated-00000-of-00001.parquet": "46f350f1cb944e619ef0925c31a4f55b2902b7a2a3d6a8689761a6448b573a14",
+    "datasets/external/nailyk/data/train-00000-of-00003.parquet": "2bbd9839b0440db97fc05b431a5dc7e7e596ebfc7f4a4cbb97503f2b0e8352fd",
+    "datasets/external/nailyk/data/train-00001-of-00003.parquet": "9e038e0a6164eda2ab1985fc3ebb151826e54d3acd66f2675ba78fd8343155c5",
+    "datasets/external/nailyk/data/train-00002-of-00003.parquet": "8d0230027d76b144d512db2c03d532bed9914626994d3f03f758efda0312f5c7",
+    "datasets/external/nailyk/data/validation-00000-of-00001.parquet": "0d931366336f90514651ba5400489d2787a0abd1ea8ac4f7a569509020353be5"
+  },
+  "recipe_sha256": "6ea566365d73accf50e0f464010e646138c2f4a5e11b0bc347134c2d529d73ee",
+  "curator_sha256": "2b4ff70d2ef86976186fda3b62928ee883a6e5cd4286b4bb3cf21e9db85eb2a8",
+  "counts": {
+    "test": 1969,
+    "validation": 2045,
+    "train": 17961
+  },
+  "by_split_language_label": {
+    "test|vi|0": 161,
+    "test|vi|1": 208,
+    "test|en|0": 800,
+    "test|en|1": 800,
+    "validation|vi|0": 295,
+    "validation|vi|1": 150,
+    "validation|en|0": 800,
+    "validation|en|1": 800,
+    "train|vi|0": 1925,
+    "train|vi|1": 4036,
+    "train|en|0": 6000,
+    "train|en|1": 6000
+  },
+  "by_split_prompt_adversarial": {
+    "test|0": 1356,
+    "test|1": 613,
+    "validation|0": 1446,
+    "validation|1": 599,
+    "train|0": 13188,
+    "train|1": 4773
+  },
+  "excluded": {
+    "unsupported_language": 340604,
+    "license_not_allowed": 36007,
+    "duplicate_within_split": 426,
+    "upstream_evaluation_not_training": 31534,
+    "declared_duplicate": 5519,
+    "protected_evaluation_lineage_or_exact_text": 1
+  },
+  "fintrust_generated_text": false,
+  "pi_labels_modified": false,
+  "test_used_for_fit_or_threshold": false,
+  "human_gold_vietnamese": false,
+  "limitations": [
+    "Upstream safety labels/translation quality are not independently human verified here.",
+    "Family disjointness and exact normalization exclusion do not prove semantic independence.",
+    "Some translated test variants share case ancestry across languages within the same test split.",
+    "This is textual harmful-request screening, not an AML or transaction-fraud model."
+  ]
+}
