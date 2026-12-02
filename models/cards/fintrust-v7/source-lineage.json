@@ -1,0 +1,112 @@
+{
+  "reason": "Publication omits obsolete orchestration, sandbox, unit tests and generated data. Imported numerical helper definitions were extracted without changing their AST.",
+  "historical_checkpoint_retrained_for_publication": false,
+  "files": {
+    "src/fintrust/contracts.py": {
+      "original_file_sha256": "09503cdc32a89e5c09435f706d7f34155d97db07c3aa44fea3f888aabf74a58f",
+      "published_file_sha256": "daebb5610bc8685318e2d214d469c45fc01637f65abc334f6bbae05568136875",
+      "preserved_definitions": [
+        "StrictModel",
+        "Verdict",
+        "Evidence",
+        "DetectionResult",
+        "InspectRequest"
+      ],
+      "definition_ast_unchanged": true
+    },
+    "training/finetune_detector.py": {
+      "original_file_sha256": "632f3dddc1bfa94d19a4238ed73408eb414ac16a7a0a96973417b0156af6ff24",
+      "published_file_sha256": "836b754e775e5297047ad824815295b857c7b58b66e2c667d4ba2bc6965e3a90",
+      "preserved_definitions": [
+        "encode_documents",
+        "window_batches"
+      ],
+      "definition_ast_unchanged": true
+    },
+    "training/finetune_v4.py": {
+      "original_file_sha256": "9e30a73453a04559f0b432d8be09fddd8d43fa1b0885fc0c417e4514895e4e5b",
+      "published_file_sha256": "495a22967850a91f626c7ac3b257829494ce9f6de38d9afd988758a89357d81f",
+      "preserved_definitions": [
+        "context",
+        "score_documents",
+        "select_documents"
+      ],
+      "definition_ast_unchanged": true
+    },
+    "training/finetune_v5.py": {
+      "original_file_sha256": "d6ec474a8623e40e7aeab7db3a0868673b38e23a4c14d7cc58581daa985ee5ef",
+      "published_file_sha256": "8e039efcc5c68b8d834b5940e102459366253c295f60e62bfb7e62cdfefeb864",
+      "preserved_definitions": [
+        "stratified_subset",
+        "operating_point"
+      ],
+      "definition_ast_unchanged": true
+    },
+    "training/finetune_v6.py": {
+      "original_file_sha256": "a84fb005b9fcac3fc69a0b2c637aeeeda53111b9bfa31523242e254406b7d240",
+      "published_file_sha256": "ed2198f65b69304f23aaee4b9dcb80b348779b78288d1aca411d0d4648796cb5",
+      "preserved_definitions": [
+        "family_key",
+        "partitions",
+        "encode",
+        "encoder_samples",
+        "tensor_digest"
+      ],
+      "definition_ast_unchanged": true
+    },
+    "training/v4_data.py": {
+      "original_file_sha256": "1e1005a2d6b398cd4cec1944fe0a43ee5b3ffb9372c69f906773a13a26586c0a",
+      "published_file_sha256": "3153c08d7b1599bb2a68956df56af7e7538a883549bca8f3e56ba40385897810",
+      "preserved_definitions": [
+        "lineage_keys",
+        "ProtectedIndex"
+      ],
+      "definition_ast_unchanged": true
+    },
+    "training/prepare_data.py": {
+      "original_file_sha256": "56a91c3a10d059ef2de8d833d0ad32541f70ede62fd4154df67cffe7d0495e12",
+      "published_file_sha256": "60a61a4c7af8015f5a687786cb4e68a15d020689925b45222d70371348489f7b",
+      "preserved_definitions": [
+        "write_jsonl"
+      ],
+      "definition_ast_unchanged": true
+    },
+    "evaluation/finish_v4.py": {
+      "original_file_sha256": "920465c7c54e83aa3bb65c777011a66fcfd082e24ba683260714b59336133b26",
+      "published_file_sha256": "e2b42d1b4d1f5d9b47bbecdb95e5eff180130d1c1537b0a1b3561f2e63152db1",
+      "preserved_definitions": [
+        "wilson",
+        "summarize"
+      ],
+      "definition_ast_unchanged": true
+    },
+    "evaluation/finish_v5.py": {
+      "original_file_sha256": "bfff4adb1b05278067a45d22c4126bb2db75263331f5b8f735d7e7fd8600cb5f",
+      "published_file_sha256": "07a3a8e827973e3372cafbfc47fb13fe55669bbfd9bdf3bb952c3ecce6d0b2af",
+      "preserved_definitions": [
+        "group_report"
+      ],
+      "definition_ast_unchanged": true
+    },
+    "training/finetune_v7.py": {
+      "original_file_sha256": "c0a16f29e801e187a5856151c53a5c3ea57d551fde4bcdd114b0b241e47fe161",
+      "published_file_sha256": "ae3b5ff3b92c0fe3feded2ced466c8bdbc61309bb48566114da16b6970c6ea6e",
+      "publication_edit_only": "Remove obsolete wrapper dependencies and persisted smoke output; update inference default to the selected v7 checkpoint. No fit, loss, score or selection formula changed."
+    },
+    "training/train_content_risk.py": {
+      "original_file_sha256": "aa48f2f916f88a88466ade66d2d27a4a594b9531d80a37f5cb26926f0c512743",
+      "published_file_sha256": "58b1ed5573c449d5454d7f93a3306dece2337a5c1f26dc264ce8449f848e73db",
+      "publication_edit_only": "Remove obsolete wrapper dependencies and persisted smoke output; update inference default to the selected v7 checkpoint. No fit, loss, score or selection formula changed."
+    },
+    "scripts/predict_calibrated.py": {
+      "original_file_sha256": "a7f1b465a967f25b64216106ebb1dc92cecee26f9227f4b544d13ac1e861f6df",
+      "published_file_sha256": "70064e8061d790bb87eae2b0e4433efcd5ba98ba5ab6e002121b67883178c8d4",
+      "publication_edit_only": "Remove obsolete wrapper dependencies and persisted smoke output; update inference default to the selected v7 checkpoint. No fit, loss, score or selection formula changed."
+    },
+    "scripts/screen_content.py": {
+      "original_file_sha256": "61b99c99663761b5b991a00f2e54fad6ae8d563f3cf7d4be66cc89f34c9726ac",
+      "published_file_sha256": "2a34e32f194cb756f8ebe7728d4c5b2f2a631dbf6e3eeea8f434e194d887381d",
+      "publication_edit_only": "Remove obsolete wrapper dependencies and persisted smoke output; update inference default to the selected v7 checkpoint. No fit, loss, score or selection formula changed."
+    }
+  }
+}

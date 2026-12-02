@@ -1,6 +1,4 @@
-# Python 3.12. Direct inference dependencies; versions used for the recorded run.
-# CPU: install torch==2.7.1 from https://download.pytorch.org/whl/cpu first.
-# CUDA: install torch==2.7.1 from https://download.pytorch.org/whl/cu126 first.
+# Versions of the local FP32 inference runtime. No API key or online model load.
 torch==2.7.1
 transformers==4.57.1
 tokenizers==0.22.2
@@ -8,3 +6,11 @@ safetensors==0.6.2
 huggingface-hub==0.36.2
 numpy==1.26.4
 pydantic==2.14.4
+langid==1.1.6
+sentencepiece==0.2.1
+protobuf==6.33.1
+# The independent harmful-content model is a locally fitted sklearn pipeline.
+scikit-learn==1.5.1
+scipy==1.13.1
+joblib==1.6.0
+threadpoolctl==3.8.0

@@ -1,8 +1,0 @@
-{
-  "training/finetune_detector.py": "632f3dddc1bfa94d19a4238ed73408eb414ac16a7a0a96973417b0156af6ff24",
-  "training/language_balance.py": "dbfa6ee4add1fcae428cb755371b4af8907976a45cc0e21e92fc29f9b972dd91",
-  "training/resume_state.py": "42a30b66ed0ce2588e20eea571a58e7ddc27b054dcf9d6e1fe4ad835675178d5",
-  "evaluation/finish_vietnamese.py": "b3c45abfcb0907779a983e20e16bdd805d083e4f85ee5e81c18732446ef3bd18",
-  "scripts/continue-vietnamese.ps1": "2f22d1a35f57f01e8f72b16042aec27df18914582a15678b43c42b092bb7c77b",
-  "research/vietnamese-v3-protocol.json": "aa9384cb6903b210025d982cc1692c358a9098afc1b58287785d8c0f99acbc71"
-}

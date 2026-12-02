@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "task": "harmful-content-request",
+  "backend": "tfidf-logistic",
+  "revision": "content-risk-v1-60103b47e14a:threshold=0.8666577954703024",
+  "file": "baseline.joblib",
+  "sha256": "60103b47e14ae1894ecf1ccc28f1e7866bca3523b3f2bfa7e256e2117761432f",
+  "threshold": 0.8666577954703024,
+  "sklearn_version": "1.5.1",
+  "dataset_manifest_sha256": "6bcbdeb85f9b0cd4fd5c240609d37afd7a88dc0483f5e446a686d1126e0b753c",
+  "coefficient_count": 45000,
+  "train_documents": 17961,
+  "solver_iterations": 6,
+  "test_used_for_fit_or_selection": false,
+  "runtime": "NFKC/casefold whole-document TF-IDF, no truncation or PI heuristic evidence"
+}

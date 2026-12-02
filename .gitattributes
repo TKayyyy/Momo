@@ -6,3 +6,6 @@
 /evaluation/** -text
 /research/*.json -text
 /scripts/** -text
+
+/src/** -text
+/configs/** -text

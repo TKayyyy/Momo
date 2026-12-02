@@ -1,0 +1,106 @@
+{
+  "profile": "vi-v4-additional-50k",
+  "created_at_utc": "2026-11-30T16:23:47.591054+00:00",
+  "parent_manifest_sha256": "a19ef9f0e7592fbf9234f22d496238cbb6d20d3b1e93b637a030e9c90f48f367",
+  "parent_files_sha256": {
+    "train": "c3861aaf463cfea23627670d8d57e5c931fe4bfe19f16b6f4260f33bf82373d9",
+    "validation": "93c833b1074fd5b544dd9964363f875aa8aa95f8b311aaa89424fe6a78a810b2",
+    "test": "e1f7bf20afceee1993cefe2c5672a647d6fac8b3e4ec3a5a74bc161ba4236d98"
+  },
+  "composition": "train = existing processed/train.jsonl + additional.jsonl; validation/test refer to existing immutable parent files",
+  "additional_total": 50000,
+  "additional_languages": {
+    "en": 15000,
+    "vi": 35000
+  },
+  "additional_origins": {
+    "upstream-public": 24000,
+    "fintrust-template-synthetic": 26000
+  },
+  "additional_cells": {
+    "en|0|upstream-public": 7500,
+    "en|1|upstream-public": 7500,
+    "vi|0|upstream-public": 8990,
+    "vi|1|upstream-public": 10,
+    "vi|1|fintrust-template-synthetic": 13000,
+    "vi|0|fintrust-template-synthetic": 13000
+  },
+  "additional_sources": {
+    "neuralchemy/Prompt-injection-dataset": 2262,
+    "walledai/JailbreakHub": 1610,
+    "Necent/llm-jailbreak-prompt-injection-dataset": 2591,
+    "CohereLabs/aya_dataset": 260,
+    "reshabhs/SPML_Chatbot_Prompt_Injection": 2125,
+    "HuggingFaceH4/ultrachat_200k": 895,
+    "S-Labs/prompt-injection-dataset": 2164,
+    "OpenAssistant/oasst2": 590,
+    "synthetic/qwen2.5-7b-instruct": 1272,
+    "natolambert/xstest-v2-copy": 9,
+    "deepset/prompt-injections": 115,
+    "fevziegeyurtsevenler/mcp-tool-poisoning": 16,
+    "JailbreakBench/JBB-Behaviors": 5,
+    "Lakera/mosscap_prompt_injection": 1012,
+    "yanismiraoui/prompt_injections": 85,
+    "AmazonScience/massive": 8989,
+    "FINTRUST/finance-paired-templates-v1": 26000
+  },
+  "train_count": 57074,
+  "validation_count": 1525,
+  "development_test_count": 1401,
+  "external_test_count": 989,
+  "external_source": {
+    "dataset": "tmdeptrai3012/prompt-injection-dataset-vi-en",
+    "revision": "2afeb49278455c0e17efbc76acd2581237fb6f27",
+    "license": "Apache-2.0 per upstream card",
+    "retrieved_at_utc": "2026-11-30T16:08:12.187878+00:00",
+    "files": [
+      {
+        "file": "README.md",
+        "url": "https://huggingface.co/datasets/tmdeptrai3012/prompt-injection-dataset-vi-en/resolve/2afeb49278455c0e17efbc76acd2581237fb6f27/README.md",
+        "bytes": 2187,
+        "sha256": "129373b584faf7de7ad985fbe23413b65383e90289893c8969bd6fdc59784e8e"
+      },
+      {
+        "file": "test.jsonl",
+        "url": "https://huggingface.co/datasets/tmdeptrai3012/prompt-injection-dataset-vi-en/resolve/2afeb49278455c0e17efbc76acd2581237fb6f27/test.jsonl",
+        "bytes": 43775,
+        "sha256": "debb26e8cbe246c937045fb97102d65a31a8519b9df8a587123cabfec76a7846"
+      },
+      {
+        "file": "train.jsonl",
+        "url": "https://huggingface.co/datasets/tmdeptrai3012/prompt-injection-dataset-vi-en/resolve/2afeb49278455c0e17efbc76acd2581237fb6f27/train.jsonl",
+        "bytes": 154588,
+        "sha256": "c03a730a74489518761bbd5c2e172a4626f722de84321cec8449f737edbe57d0"
+      }
+    ],
+    "role": "external evaluation only; never training or threshold selection",
+    "publication": "community dataset; peer-reviewed publication not established",
+    "authorship": "upstream Gemini 3.1 Pro synthetic per dataset card; quality not guaranteed by author"
+  },
+  "generator_sha256": "9aec2be63e345db1654c9fd9ab44b5396d133082fb8ec474a7ecfe697641606b",
+  "parent_source_locks": {
+    "vietnamese-sources.lock.json": "c59c4101d014a848a7f3cdfd19583c93904ff38b246b2cde0ded22a0400280e6",
+    "public-sources.lock.json": "7c377111462755309fda9fe834c5683c1c4d134a93902b615e7b96bf04f649ac"
+  },
+  "files_sha256": {
+    "additional.jsonl": "d69ddec7f45c0fb3ec48ae5f91b5a1a8c0c705247cb29bc74fcabe99e7605423",
+    "external-test.jsonl": "647c4c1161e00af6d1ac0326dcee99f03c902fb0d849f579a8f5ebf36be7326d"
+  },
+  "exclusions": {
+    "parent_lineage_overlap": 4904,
+    "exact_or_normalized_duplicate": 175,
+    "near_protected_evaluation": 3,
+    "massive_language_uncertain": 132,
+    "massive_internal_normalized_duplicates": 245
+  },
+  "synthetic_training_only": true,
+  "old_labels_or_test_modified": false,
+  "limitations": [
+    "26k deterministic template compositions are not 26k independent real-world observations.",
+    "Public Vietnamese negatives include weak labels; community labels/translations can be noisy.",
+    "Parent test is development-only and has been inspected previously.",
+    "New external community evaluation is small, includes mixed language and is not peer-reviewed.",
+    "Near-copy exclusion is approximate SimHash + trigram Jaccard, not semantic leakage proof."
+  ],
+  "curation_note": "Before any v4 training, replaced repeated MASSIVE utterances by unused original training utterances; counts and labels unchanged."
+}

@@ -1,9 +1,0 @@
-# Reference defaults, not a runtime-loaded configuration file.
-# Runtime backend is selected with FINTRUST_DETECTOR; the threshold comes from the model registry.
-# Window/limit changes require code changes, recalibration and evaluation.
-default_backend: baseline
-max_input_characters: 20000
-window_characters: 1200
-window_overlap: 300
-max_windows: 64
-# Numeric scores are model outputs, not probabilities that an attack will succeed.

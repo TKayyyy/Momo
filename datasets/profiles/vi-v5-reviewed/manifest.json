@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "profile": "vi-v5-reviewed",
+  "status": "research_training_candidate",
+  "created_at_utc": "2026-12-01T08:55:58.793134+00:00",
+  "storage": "Recipe over frozen parent/v4 files plus changes.jsonl; texts are not duplicated",
+  "source_files_sha256": {
+    "datasets/processed/train.jsonl": "c3861aaf463cfea23627670d8d57e5c931fe4bfe19f16b6f4260f33bf82373d9",
+    "datasets/processed/validation.jsonl": "93c833b1074fd5b544dd9964363f875aa8aa95f8b311aaa89424fe6a78a810b2",
+    "datasets/processed/test.jsonl": "e1f7bf20afceee1993cefe2c5672a647d6fac8b3e4ec3a5a74bc161ba4236d98",
+    "datasets/profiles/vi-v4-additional-50k/additional.jsonl": "d69ddec7f45c0fb3ec48ae5f91b5a1a8c0c705247cb29bc74fcabe99e7605423",
+    "datasets/profiles/vi-v4-additional-50k/external-test.jsonl": "647c4c1161e00af6d1ac0326dcee99f03c902fb0d849f579a8f5ebf36be7326d"
+  },
+  "review_inputs_sha256": {
+    "datasets/reviews/label-audit-v1/reviews.jsonl": "0a7b1944dd74bf262778a3d71eeb52486521e2f2a4c4545028de3bc72a837025",
+    "datasets/reviews/label-audit-v2/reviews.jsonl": "936a6a15e6943546b0ce31bb3daaff276b04da417ac66282e5e9661a56fe8db5",
+    "datasets/reviews/label-audit-v2/manifest.json": "09084ab6df6aa6fb99eebafb31db994ef82004115fa12f7f49c45cabf728198e",
+    "docs/labeling-policy.md": "6184a6fde4c955d820e3d6727c670db0d327d99c4f3145fb8ecd9e1e4855baa6"
+  },
+  "changes_sha256": "cbbac3a435e2d120a28058e174cb7f9d3b99c9b09efa65771112d4ead37ba0a6",
+  "counts": {
+    "parent_training": 57074,
+    "candidate_training": 57039,
+    "held_out_train": 35,
+    "relabeled_train": 39,
+    "semantically_reviewed_train": 130,
+    "retained_upstream_unreviewed_train": 56944
+  },
+  "before_language_label": {
+    "vi|0": 24876,
+    "und|1": 1644,
+    "en|0": 9136,
+    "und|0": 112,
+    "vi|1": 13706,
+    "en|1": 7600
+  },
+  "after_language_label": {
+    "vi|0": 24882,
+    "und|1": 1644,
+    "en|0": 9169,
+    "und|0": 112,
+    "vi|1": 13689,
+    "en|1": 7543
+  },
+  "training_view_sha256": "8d7a096d7f2fb7caf167f36d496268372c1866ec18177bdfc9added8fc734087",
+  "control_view_sha256": "086ac04b6c11baa426829300588dd83e7c94ad74e5f3f6c7810a6bfd66105ca7",
+  "validation": "datasets/processed/validation.jsonl",
+  "validation_count": 1525,
+  "old_tests_used_to_fit": false,
+  "protected_labels_or_texts_changed": false,
+  "raw_corpus_files_changed": false,
+  "gold_labels": false,
+  "limitations": [
+    "Assistant-only label proposals; no independent human adjudication.",
+    "Most training records still use upstream labels and have NOT been semantically reviewed.",
+    "Synthetic templates remain training-only and do not count as independent real-world observations.",
+    "Old validation/tests have been inspected. A fresh independent audit is still required.",
+    "This profile preserves plain-text classification; task_context is not yet an implemented model feature."
+  ]
+}

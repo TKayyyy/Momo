@@ -1,0 +1,13 @@
+{
+  "task": "harmful-content-request",
+  "trainer_sha256": "bfa6887262cf047a4a7c3e8e2286520fbf56b67c62a6c047b0a47e11fab9cb71",
+  "dataset_manifest_sha256": "6bcbdeb85f9b0cd4fd5c240609d37afd7a88dc0483f5e446a686d1126e0b753c",
+  "C": 3.0,
+  "solver": "liblinear",
+  "max_iter": 1000,
+  "seed": 20261202,
+  "feature_limit": 45000,
+  "threshold_selection": "validation only, one cutoff, <=5% FPR each VI/EN",
+  "test_used_to_fit_or_select": false,
+  "pi_labels_modified": false
+}
