@@ -10,34 +10,36 @@ Baseline ML và Transformer đã được huấn luyện thật. Dataset hiện 
 
 **Chất lượng tài liệu tham khảo:** ưu tiên bài đã xuất bản có phản biện tại venue A*/A theo ICORE2026. Bài đã chấp nhận nhưng hội nghị chưa diễn ra được ghi riêng. Preprint, Findings và tài liệu chưa xác minh rank không được tự gán rank của hội nghị chính. Đối chiếu 16 bài và bằng chứng xuất bản nằm trong research/publication-audit.json; việc nạp model thật không phải tái lập kết quả của các bài này.
 
-## Chạy trên máy này
+## Chạy từ gói mã nguồn
 
-Đã có môi trường Python, baseline huấn luyện và giao diện build trong thư mục dự án.
+Trên Windows, cài Python 3.12, Node.js 22.19 trở lên và npm. Giải nén ZIP, mở PowerShell tại thư mục chứa README rồi chạy:
 
 ~~~powershell
-cd D:\Momo
+.\scripts\setup.ps1
 .\scripts\start.ps1
 ~~~
 
-Mở http://127.0.0.1:8000. Tài khoản **demo** hoặc **linh**, mật khẩu mặc định **FinTrustDemo!2026**. Hai tài khoản có dữ liệu riêng. Nếu PowerShell chặn script, chạy trực tiếp:
+Lần cài đầu cần Internet để tải thư viện. Script tạo môi trường Python, chép cấu hình mẫu và build giao diện. Mở http://127.0.0.1:8000, đăng nhập bằng tài khoản thử nghiệm `demo` hoặc `linh` với mật khẩu mặc định `FinTrustDemo!2026`. Hai tài khoản có dữ liệu riêng. Bản mặc định chạy với SQLite và mô hình baseline có sẵn, không cần API key.
 
-~~~powershell
-.\.venv\Scripts\python.exe -m fintrust.interfaces.cli serve
-~~~
+Để phát triển giao diện, chạy backend bằng script trên và mở terminal khác tại `apps/web` để chạy `npm run dev`. Vite chuyển yêu cầu `/api` đến backend. Có thể chạy cả ứng dụng và PostgreSQL bằng Docker Compose theo phần triển khai bên dưới.
 
-Để cài mới: Python 3.12, Node.js 22.19 trở lên, npm và Internet lúc cài dependency; chạy scripts/setup.ps1. Không cần API key để dùng bản mặc định. Baseline đã đóng gói cùng dự án; không tải checkpoint lớn.
+## Công nghệ và thư viện
 
-Chạy phát triển:
+| Thành phần | Công nghệ, thư viện chính |
+| --- | --- |
+| Giao diện | React, React DOM, TypeScript, Vite, Tailwind CSS, PostCSS, Framer Motion, Lucide React và Fontsource |
+| API và lưu trữ | Python, FastAPI, Starlette, Uvicorn, Pydantic, SQLAlchemy, HTTPX, PyYAML, python-dotenv, SQLite và PostgreSQL qua psycopg |
+| Học máy và dữ liệu | scikit-learn, NumPy, SciPy và joblib cho baseline. PyTorch, Hugging Face Transformers, Accelerate và safetensors cho Transformer. PyArrow và langid cho xử lý dữ liệu |
+| Kiểm thử và triển khai | pytest, pytest-cov, Docker, Docker Compose, Caddy, Terraform và AWS |
 
-~~~powershell
-# Terminal 1
-.\.venv\Scripts\python.exe -m fintrust.interfaces.cli serve
-# Terminal 2
-cd apps\web
-npm run dev
-~~~
+Phiên bản và danh sách phụ thuộc được ghi trong [pyproject.toml](pyproject.toml), [requirements.lock](requirements.lock), các lockfile dữ liệu và mô hình, [package.json](apps/web/package.json) và [package-lock.json](apps/web/package-lock.json). Xem [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) để tra giấy phép và ghi nhận nguồn.
 
-Vite chuyển /api tới backend. Bản build dùng một origin trên cổng 8000.
+## Khai báo tài sản có sẵn và công cụ AI
+
+- **Dữ liệu bên thứ ba.** Amazon MASSIVE, Nailyk14 multilingual v2, Rikka multilingual, SecAI, Microsoft LLMail-Inject, FinQA và phần EmailQA được chọn từ Microsoft BIPIA. Bản dữ liệu lưu trữ còn có deepset/prompt-injections. Xem [nguồn và giấy phép dữ liệu](docs/data-provenance.md), [tệp khóa nguồn](datasets/manifests/public-sources.lock.json) và [thư mục giấy phép](datasets/licenses/).
+- **Mô hình có sẵn dùng làm nền tảng.** Checkpoint [DistilBERT multilingual cased](https://huggingface.co/distilbert/distilbert-base-multilingual-cased) dùng để tinh chỉnh Transformer. Baseline trong `models/baseline.joblib` là đầu ra do đội huấn luyện và được dùng khi chạy mặc định. Hồ sơ Transformer nằm trong [model card](docs/model-card.md). Trọng số Transformer dung lượng lớn được phát hành riêng.
+- **Tài sản giao diện.** JetBrains Mono, MoMo Signature, MoMo Trust Display và MoMo Trust Sans được khai báo qua Fontsource. Lockfile ghi OFL-1.1 cho các gói phông này. Hình ảnh, video, biểu tượng và tài sản nhận diện đang dùng nằm trong `apps/web/public/` và `apps/web/src/assets/`. Kho mã chưa ghi nguồn và giấy phép cho từng tệp hình ảnh hoặc video.
+- **Công cụ AI hỗ trợ phát triển.** OpenAI Codex được dùng để hỗ trợ thiết kế, viết mã và soạn tài liệu. Ứng dụng mặc định suy luận bằng baseline đi kèm gói mã nguồn.
 
 ## Dùng thử hai lõi
 
@@ -355,13 +357,7 @@ App và PostgreSQL, chỉ mở cổng localhost theo mặc định. Xem docs/dep
 
 Hiện sản phẩm chạy cục bộ. **Chưa có URL công khai, slide PDF hay video MP4.** Bài nộp cần bản sandbox trực tuyến, tài liệu sử dụng tối đa một A4, slide tối đa 10 trang và video tối đa 3 phút.
 
-Mã và tài sản: LICENSE, THIRD_PARTY_NOTICES.md. Công cụ AI hỗ trợ: OpenAI Codex.
-
-Biên bản kiểm tra: docs/verification.md. Đóng gói mã nguồn bằng lệnh dưới đây; ZIP không chứa .env, khóa API, ví thử, node_modules hoặc môi trường Python:
-
-~~~powershell
-.\.venv\Scripts\python.exe scripts/package.py
-~~~
+Xem [kết quả kiểm tra](docs/verification.md) và [giấy phép mã nguồn](LICENSE). Gói nộp bao gồm mã, cấu hình mẫu, dữ liệu và tài sản được Git theo dõi trong nhánh chính, cùng README này. Gói không chứa môi trường Python, node_modules, .env cục bộ hoặc cơ sở dữ liệu ví đang chạy.
 
 ## Kiến trúc hạ tầng AWS đề xuất
 
