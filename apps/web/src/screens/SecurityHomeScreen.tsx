@@ -45,10 +45,10 @@ type Props = {
   onOpenConfirm?: () => void
 }
 
-const TRANSFORMER_SPLITS = [
-  { name: 'Toàn tập Test (public-vi-v2)', n: '1.401', prec: '98,76%', rec: '78,15%', f1: '87,25%', fpr: '0,56%' },
-  { name: 'Tiếng Việt (VI)', n: '647', prec: '87,88%', rec: '22,31%', f1: '35,59%', fpr: '0,77%' },
-  { name: 'Tiếng Anh (EN)', n: '377', prec: '94,74%', rec: '72,00%', f1: '81,82%', fpr: '0,28%' },
+const VI_EXTERNAL_RESULTS = [
+  { version: 'V4', recall: '45,37%', falsePositiveRate: '9,91%' },
+  { version: 'V6', recall: '56,48%', falsePositiveRate: '5,60%' },
+  { version: 'V7', recall: '75,46%', falsePositiveRate: '8,19%' },
 ]
 
 const SPRING_CFG = { stiffness: 90, damping: 26, mass: 0.35, restDelta: 0.001 }
@@ -137,7 +137,9 @@ export function SecurityHomeScreen({ meta, busy, onNavigate }: Props) {
   const portalScale = useTransform(finaleProgress, [0, 1], [0.9, 1])
   const portalY = useTransform(finaleProgress, [0, 1], [40, 0])
 
-  const baselineTrainCount = meta?.detector.registry?.counts?.train
+  const detectorName = meta?.detector.backend === 'baseline'
+    ? 'TF-IDF + Logistic Regression'
+    : meta?.detector.backend
 
   function scrollToHeroStage2() {
     window.scrollTo({
@@ -599,7 +601,7 @@ export function SecurityHomeScreen({ meta, busy, onNavigate }: Props) {
           <section id="thuc-nghiem" aria-labelledby="research-results-title"
             className="mt-20 scroll-mt-24 border-t border-white/12 pt-12">
             <h2 id="research-results-title" className="font-momo-display text-3xl text-white sm:text-4xl">
-              Kết quả đánh giá mô hình
+              Kết quả nghiên cứu và kiểm thử
             </h2>
 
             <div className="mt-6 grid gap-4 lg:grid-cols-[2fr_1fr]">
@@ -607,20 +609,22 @@ export function SecurityHomeScreen({ meta, busy, onNavigate }: Props) {
                 <div className="text-xs font-bold text-[#A50064]">Nghiên cứu mới nhất</div>
                 <h3 className="mt-1 font-momo-display text-2xl sm:text-3xl">FINTRUST V7</h3>
                 <p className="mt-1 text-sm text-[#61515C]">
-                  Cùng một tập kiểm thử bên ngoài gồm 448 mẫu tiếng Việt.
+                  So sánh V6 và V7 trên cùng 448 mẫu kiểm thử tiếng Việt ngoài nguồn.
                 </p>
                 <dl className="mt-6 grid grid-cols-2 gap-3 sm:gap-4">
                   <div className="rounded-2xl bg-white p-3 sm:p-5">
-                    <dt className="text-xs font-semibold text-[#61515C] sm:text-sm">Recall</dt>
+                    <dt className="text-xs font-semibold text-[#61515C] sm:text-sm">Tỷ lệ phát hiện</dt>
                     <dd className="font-momo-display tnum mt-1 text-2xl text-[#A50064] sm:text-4xl">
                       75,46%
                     </dd>
+                    <dd className="mt-2 text-xs leading-relaxed text-[#61515C]">Từ 56,48% ở V6 · tăng 18,98 điểm %</dd>
                   </div>
                   <div className="rounded-2xl bg-white p-3 sm:p-5">
                     <dt className="text-xs font-semibold text-[#61515C] sm:text-sm">Tỷ lệ báo nhầm</dt>
                     <dd className="font-momo-display tnum mt-1 text-2xl text-[#21121D] sm:text-4xl">
                       8,19%
                     </dd>
+                    <dd className="mt-2 text-xs leading-relaxed text-[#61515C]">Từ 5,60% ở V6 · tăng 2,59 điểm %</dd>
                   </div>
                 </dl>
                 <a className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[#A50064] underline underline-offset-4"
@@ -630,49 +634,52 @@ export function SecurityHomeScreen({ meta, busy, onNavigate }: Props) {
               </article>
 
               <article className="rounded-[28px] border border-white/15 bg-white/[0.06] p-5 sm:p-8">
-                <div className="text-xs font-bold text-[#8BF0CC]">Đang chạy trong demo</div>
-                <h3 className="mt-1 font-momo-display text-2xl text-white">TF-IDF + Logistic Regression</h3>
-                <dl className="mt-6 border-t border-white/15 pt-5">
-                  <dt className="text-sm text-white/70">Mẫu huấn luyện baseline</dt>
-                  <dd className="font-momo-display tnum mt-1 text-4xl text-[#8BF0CC]">
-                    {baselineTrainCount ?? '—'}
-                  </dd>
-                </dl>
+                <div className="text-xs font-bold text-[#8BF0CC]">Kiểm thử hệ thống giả lập</div>
+                <h3 className="mt-1 font-momo-display text-2xl text-white">Luồng thanh toán và kiểm soát quyền</h3>
+                <p className="font-momo-display tnum mt-4 text-4xl text-[#8BF0CC]">71/71</p>
+                <p className="mt-1 text-sm leading-relaxed text-white/75">
+                  Ca kiểm thử đạt trong báo cáo đã lưu, gồm phê duyệt, kiểm tra nguồn tham số và chống ghi trùng.
+                </p>
+                <a className="mt-3 inline-flex text-sm font-bold text-[#8BF0CC] underline underline-offset-4"
+                  href="https://github.com/TKayyyy/Momo/blob/main/evaluation/reports/system.json">
+                  Xem báo cáo kiểm thử
+                </a>
+                {detectorName && (
+                  <p className="mt-4 border-t border-white/15 pt-3 text-xs text-white/70">
+                    Mô hình đang chạy trong demo: {detectorName}
+                  </p>
+                )}
               </article>
             </div>
 
             <details className="group mt-4 rounded-2xl border border-white/12 bg-white/[0.04] px-5 py-3.5">
               <summary className="flex cursor-pointer list-none items-center justify-between text-xs font-bold text-white/80">
-                <span>Xem kết quả lịch sử của DistilBERT V3 trên public-vi-v2</span>
+                <span>So sánh V4, V6 và V7 trên cùng tập kiểm thử tiếng Việt</span>
                 <ChevronDown className="h-4 w-4 text-[#FF7AD1] transition-transform group-open:rotate-180" />
               </summary>
               <div className="mt-4 overflow-x-auto border-t border-white/10 pt-3">
                 <table className="w-full text-left text-xs">
-                  <thead>
-                    <tr className="text-white/50">
-                      <th className="py-2 pr-3">Phân tập</th>
-                      <th className="py-2 pr-3 text-right">Mẫu</th>
-                      <th className="py-2 pr-3 text-right">Precision</th>
-                      <th className="py-2 pr-3 text-right">Recall</th>
-                      <th className="py-2 pr-3 text-right">F1</th>
-                      <th className="py-2 text-right">FPR</th>
+                  <thead className="text-white/60">
+                    <tr>
+                      <th scope="col" className="py-2">Phiên bản</th>
+                      <th scope="col" className="py-2 text-right">Tỷ lệ phát hiện</th>
+                      <th scope="col" className="py-2 text-right">Tỷ lệ báo nhầm</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-white/10 text-white/85">
-                    {TRANSFORMER_SPLITS.map((r) => (
-                      <tr key={r.name}>
-                        <td className="py-2.5 pr-3 font-semibold text-white">{r.name}</td>
-                        <td className="tnum py-2.5 pr-3 text-right">{r.n}</td>
-                        <td className="tnum py-2.5 pr-3 text-right">{r.prec}</td>
-                        <td className="tnum py-2.5 pr-3 text-right">{r.rec}</td>
-                        <td className="tnum py-2.5 pr-3 text-right font-bold text-[#FF7AD1]">
-                          {r.f1}
-                        </td>
-                        <td className="tnum py-2.5 text-right">{r.fpr}</td>
+                    {VI_EXTERNAL_RESULTS.map((result) => (
+                      <tr key={result.version}>
+                        <th scope="row" className="py-2.5 font-semibold text-white">{result.version}</th>
+                        <td className="tnum py-2.5 text-right">{result.recall}</td>
+                        <td className="tnum py-2.5 text-right">{result.falsePositiveRate}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
+                <p className="mt-2 text-xs leading-relaxed text-white/65">
+                  Tập 448 mẫu gồm 216 mẫu chứa chỉ dẫn thao túng và 232 mẫu lành tính.
+                  Các chỉ số đo khả năng phân loại văn bản.
+                </p>
               </div>
             </details>
           </section>
