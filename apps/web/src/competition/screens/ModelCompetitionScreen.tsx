@@ -45,8 +45,8 @@ export function ModelCompetitionScreen({ meta, onTryLab }: Props) {
                 <strong>{COMPETITION.affiliation}</strong>
               </div>
               <div>
-                <span>Lộ trình hạ tầng AWS</span>
-                <strong>v3 Serverless (Dev) → v1 Zero-Trust (Staging) → v0 Fintech HA (Prod)</strong>
+                <span>Kiến trúc AWS đề xuất</span>
+                <strong>Stage 1 · Serverless → Stage 2 · Container → Stage 3 · Enterprise</strong>
               </div>
             </div>
 
@@ -66,8 +66,7 @@ export function ModelCompetitionScreen({ meta, onTryLab }: Props) {
         <div className="section-head">
           <h2>Bốn trụ cột bảo vệ của FINTRUST AI</h2>
           <p>
-            Lõi AI tự huấn luyện chịu trách nhiệm phát hiện ngữ nghĩa, trong khi mọi quyết định chạm tới tiền và dữ liệu
-            nhạy cảm đều do tầng kiểm soát tất định độc lập bảo chứng.
+            AI chấm nội dung bên ngoài. Backend kiểm tra quyền, nguồn tham số và xác nhận của chủ ví trước khi ghi giao dịch vào ví giả lập.
           </p>
         </div>
 
@@ -94,7 +93,7 @@ export function ModelCompetitionScreen({ meta, onTryLab }: Props) {
       <section className="panel panel-momo">
         <div className="section-head-inline">
           <div>
-            <div className="eyebrow">MODEL CARD · TRỰC TIẾP TỪ BACKEND</div>
+            <div className="eyebrow">MÔ HÌNH ĐANG CHẠY · DỮ LIỆU TỪ BACKEND</div>
             <h2>
               {meta?.detector.backend === 'baseline'
                 ? 'TF-IDF + Logistic Regression (Lõi 1 mặc định)'
@@ -120,7 +119,9 @@ export function ModelCompetitionScreen({ meta, onTryLab }: Props) {
         </div>
 
         <div className="notice">
-          Dữ liệu phát triển có thành phần tổng hợp theo mẫu và nguồn công khai có kiểm chứng provenance. Các chỉ số dưới
+          FINTRUST V7 là mô hình nghiên cứu mới nhất, chạy riêng với checkpoint neural.{' '}
+          <a href="https://github.com/TKayyyy/Momo/blob/main/README_REPORT.md">Đọc báo cáo V7</a>.
+          Các chỉ số dưới
           đây phản ánh kết quả đo thực tế trên tập test của dự án, không thay thế cho kiểm định trên dữ liệu ngân hàng thực.
         </div>
       </section>

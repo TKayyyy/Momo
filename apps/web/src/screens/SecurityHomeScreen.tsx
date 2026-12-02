@@ -49,7 +49,6 @@ const TRANSFORMER_SPLITS = [
   { name: 'Toàn tập Test (public-vi-v2)', n: '1.401', prec: '98,76%', rec: '78,15%', f1: '87,25%', fpr: '0,56%' },
   { name: 'Tiếng Việt (VI)', n: '647', prec: '87,88%', rec: '22,31%', f1: '35,59%', fpr: '0,77%' },
   { name: 'Tiếng Anh (EN)', n: '377', prec: '94,74%', rec: '72,00%', f1: '81,82%', fpr: '0,28%' },
-  { name: 'Baseline CPU đang chạy (v1)', n: '754', prec: '45,40%', rec: '96,80%', f1: '61,80%', fpr: '11,7 ms p50' },
 ]
 
 const SPRING_CFG = { stiffness: 90, damping: 26, mass: 0.35, restDelta: 0.001 }
@@ -138,9 +137,7 @@ export function SecurityHomeScreen({ meta, busy, onNavigate }: Props) {
   const portalScale = useTransform(finaleProgress, [0, 1], [0.9, 1])
   const portalY = useTransform(finaleProgress, [0, 1], [40, 0])
 
-  const latencyDisplay = meta?.evaluation?.latency_ms
-    ? `${(meta.evaluation.latency_ms.p50 ?? 11.7).toFixed(1)} ms`
-    : '11,7 ms'
+  const baselineTrainCount = meta?.detector.registry?.counts?.train
 
   function scrollToHeroStage2() {
     window.scrollTo({
@@ -389,11 +386,15 @@ export function SecurityHomeScreen({ meta, busy, onNavigate }: Props) {
             </h2>
 
             <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-[#443B41] sm:text-base">
-              Khi trợ thủ <strong>Moni</strong> đọc hóa đơn thay bạn mỗi ngày, chỉ một dòng chữ ẩn
-              cũng đủ đánh tráo người nhận. FinTrust đặt cổng kiểm soát <strong>2 Lõi độc lập</strong>{' '}
-              ngay trước Ví — hội tụ <em>Trợ lý AI</em>, <em>An ninh mạng</em> và{' '}
-              <em>Chống lừa đảo</em> trong một trải nghiệm tự nhiên.
+              Khi bạn nhờ trợ lý đọc hóa đơn, ghi chú từ bên ngoài có thể tác động đến người nhận
+              được đề xuất. FinTrust dùng AI để sàng lọc ghi chú, còn backend đối chiếu người nhận
+              với hóa đơn gốc. Trong demo, bạn kiểm tra và xác nhận trên ví giả lập trước khi giao
+              dịch được ghi vào sổ cái.
             </p>
+            <button type="button" className="momo-btn-primary mt-5 px-6 py-3"
+              disabled={busy} onClick={() => openDemo('payment')}>
+              Mở demo thanh toán
+            </button>
           </motion.div>
 
           {/* Seamless 3D Dual-Dome Protection Panorama (feathered on all 4 edges into #F5F4F2) */}
@@ -560,7 +561,7 @@ export function SecurityHomeScreen({ meta, busy, onNavigate }: Props) {
                   num: '02',
                   title: 'Lõi 1 · Quét ML',
                   desc: isAttack
-                    ? 'Phát hiện bất thường ~11,7 ms, cô lập vào Quarantined Reader.'
+                    ? 'AI chấm điểm văn bản; nội dung đáng ngờ được cách ly.'
                     : 'Xác nhận ngữ nghĩa bình thường (BENIGN).',
                   accent: isAttack ? 'text-[#FDA4AF]' : 'text-[#6EE7B7]',
                   icon: Sparkles,
@@ -578,7 +579,7 @@ export function SecurityHomeScreen({ meta, busy, onNavigate }: Props) {
                   num: '04',
                   title: 'Ví & Sổ cái ACID',
                   desc: isAttack
-                    ? 'An toàn tuyệt đối — 0đ thay đổi trên Ví thử nghiệm.'
+                    ? 'Đề xuất bị từ chối; số dư ví thử nghiệm giữ nguyên.'
                     : 'Sinh băm SHA-256 dùng 1 lần để chủ ví chạm duyệt.',
                   accent: 'text-[#34D399]',
                   icon: Fingerprint,
@@ -604,48 +605,49 @@ export function SecurityHomeScreen({ meta, busy, onNavigate }: Props) {
             <div className="grid grid-cols-2 gap-y-10 lg:grid-cols-4 lg:divide-x lg:divide-white/12">
               <div className="pr-6">
                 <div className="font-momo-display tnum text-4xl text-[#FF7AD1] sm:text-5xl">
-                  98,76%
+                  75,46%
                 </div>
-                <div className="mt-2 text-sm font-bold text-white">Precision tổng thể</div>
+                <div className="mt-2 text-sm font-bold text-white">Recall tiếng Việt · V7</div>
                 <p className="mt-1 text-xs text-white/60">
-                  DistilBERT v3 trên 1.401 mẫu test <code>public-vi-v2</code>
+                  FINTRUST V7 · 448 mẫu kiểm thử bên ngoài
                 </p>
               </div>
 
               <div className="pr-6 lg:pl-8">
                 <div className="font-momo-display tnum text-4xl text-white sm:text-5xl">
-                  22,31%
+                  8,19%
                 </div>
-                <div className="mt-2 text-sm font-bold text-white">Recall tiếng Việt</div>
+                <div className="mt-2 text-sm font-bold text-white">Tỷ lệ báo nhầm · V7</div>
                 <p className="mt-1 text-xs text-white/60">
-                  FPR 0,77% · Lý do bắt buộc phải có Lõi 2 khóa sau ML
+                  Trên cùng tập kiểm thử tiếng Việt
                 </p>
               </div>
 
               <div className="pr-6 lg:pl-8">
                 <div className="font-momo-display tnum text-4xl text-[#34D399] sm:text-5xl">
-                  {latencyDisplay}
+                  {baselineTrainCount ?? '—'}
                 </div>
-                <div className="mt-2 text-sm font-bold text-white">Độ trễ p50 CPU</div>
+                <div className="mt-2 text-sm font-bold text-white">Mẫu huấn luyện baseline</div>
                 <p className="mt-1 text-xs text-white/60">
-                  Baseline TF-IDF đang chạy trực tuyến (754 mẫu v1)
+                  TF-IDF + Logistic Regression đang chạy trong demo
                 </p>
               </div>
 
               <div className="lg:pl-8">
                 <div className="font-momo-display tnum text-4xl text-white sm:text-5xl">
-                  71/71
+                  V7
                 </div>
-                <div className="mt-2 text-sm font-bold text-white">Kiểm thử tự động</div>
-                <p className="mt-1 text-xs text-white/60">
-                  10.000 mẫu SHA-256 · 11 module AWS Terraform
-                </p>
+                <div className="mt-2 text-sm font-bold text-white">Mô hình nghiên cứu mới nhất</div>
+                <a className="mt-1 inline-block text-xs text-white/80 underline"
+                  href="https://github.com/TKayyyy/Momo/blob/main/README_REPORT.md">
+                  Xem báo cáo và giới hạn đánh giá
+                </a>
               </div>
             </div>
 
             <details className="group mt-10 rounded-2xl border border-white/12 bg-white/[0.04] px-5 py-3.5">
               <summary className="flex cursor-pointer list-none items-center justify-between text-xs font-bold text-white/80">
-                <span>Xem bảng đối chiếu chi tiết theo ngôn ngữ (public-vi-v2 &amp; baseline v1)</span>
+                <span>Xem kết quả lịch sử của DistilBERT V3 trên public-vi-v2</span>
                 <ChevronDown className="h-4 w-4 text-[#FF7AD1] transition-transform group-open:rotate-180" />
               </summary>
               <div className="mt-4 overflow-x-auto border-t border-white/10 pt-3">
@@ -765,8 +767,8 @@ export function SecurityHomeScreen({ meta, busy, onNavigate }: Props) {
               </h2>
 
               <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-white/90 sm:text-[15.5px]">
-                Thử thanh toán hóa đơn điện <strong>320.000 ₫</strong>, xem trợ thủ chặn lệnh ẩn đánh
-                tráo tài khoản và tự gõ bất kỳ tin nhắn nào bạn muốn kiểm chứng.
+                Thử một giao dịch hợp lệ để xem trạng thái chờ duyệt và biên nhận. Sau đó chạy kịch
+                bản đổi người nhận để xem kết quả AI, quyết định từ chối và số dư ví.
               </p>
 
               <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -777,7 +779,7 @@ export function SecurityHomeScreen({ meta, busy, onNavigate }: Props) {
                   className="inline-flex h-13.5 items-center justify-center gap-3 rounded-full bg-white px-8 text-[15px] font-extrabold text-[#A50064] shadow-[0_18px_36px_-10px_rgba(24,8,18,0.35)] transition-all hover:-translate-y-0.5 hover:bg-[#FFF5FA] sm:h-14 sm:px-9"
                 >
                   <Play className="h-4.5 w-4.5 fill-current" />
-                  <span>Mở trang Demo ngay</span>
+                  <span>Mở demo tương tác</span>
                   <ArrowRight className="h-4.5 w-4.5" />
                 </button>
               </div>
@@ -786,7 +788,7 @@ export function SecurityHomeScreen({ meta, busy, onNavigate }: Props) {
                 {[
                   { sc: 'injection' as const, label: '01 · Chặn đổi người nhận' },
                   { sc: 'origin' as const, label: '02 · Đối chiếu hóa đơn gốc' },
-                  { sc: 'payment' as const, label: '03 · Duyệt 1 chạm 320.000đ' },
+                  { sc: 'payment' as const, label: '03 · Duyệt thanh toán hợp lệ' },
                   { sc: 'export' as const, label: '04 · Giữ kín sao kê Ví' },
                 ].map((item) => (
                   <button
