@@ -742,37 +742,34 @@ export function SecurityHomeScreen({ meta, busy, onNavigate }: Props) {
             }
             className="mt-16 origin-center"
           >
-            <div
-              style={{
-                backgroundImage:
-                  'radial-gradient(circle at 18% 15%, rgba(255, 168, 226, 0.38) 0%, transparent 46%), radial-gradient(circle at 85% 88%, rgba(123, 31, 162, 0.4) 0%, transparent 52%), linear-gradient(135deg, #DE2F8E 0%, #B40B6E 54%, #880050 100%)',
-              }}
-              className="relative overflow-hidden rounded-[36px] px-6 py-12 text-center text-white shadow-[0_24px_60px_-16px_rgba(165,0,100,0.34)] sm:px-14 sm:py-16"
-            >
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/14 px-4 py-1.5 text-xs font-bold text-white backdrop-blur-xs">
-                <CheckCircle2 className="h-3.5 w-3.5 text-[#86EFAC]" />
+            <div className="relative overflow-hidden rounded-[36px] bg-gradient-to-br from-[#FFF0F8] via-white to-[#FCE6F3] p-8 text-center shadow-[0_16px_44px_rgba(212,42,135,0.08)] ring-1 ring-[#F6CCE4] sm:p-12">
+              <div className="mx-auto flex justify-center">
+                <FinTrustLogo variant="symbol" size={44} animated decorative />
+              </div>
+              <span className="mt-3 inline-flex items-center gap-2 rounded-full border border-[#F6CCE4] bg-white/70 px-4 py-1.5 text-xs font-bold text-[#A50064]">
+                <CheckCircle2 className="h-3.5 w-3.5 text-[#A50064]" />
                 <span>Sẵn sàng trải nghiệm trực tiếp · 2 Ví mẫu Minh &amp; Linh</span>
               </span>
 
-              <h2 className="font-momo-display mx-auto mt-4 max-w-2xl text-[30px] leading-[1.15] text-white sm:text-[46px]">
+              <h2 className="font-momo-display mx-auto mt-4 max-w-xl text-[26px] leading-[1.18] text-[#1C171A] sm:text-[36px]">
                 Tự tay chạm thử bản{' '}
-                <span className="font-momo-signature px-1 text-[40px] font-normal text-[#FFD1EE] sm:text-[58px]">
+                <span className="font-momo-signature px-1 text-[36px] font-normal text-[#D82D8B] sm:text-[48px]">
                   Demo
                 </span>{' '}
                 ngay bây giờ
               </h2>
 
-              <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-white/90 sm:text-[15.5px]">
+              <p className="mx-auto mt-2.5 max-w-lg text-sm leading-relaxed text-[#574D53] sm:text-[15px]">
                 Thử một giao dịch hợp lệ để xem trạng thái chờ duyệt và biên nhận. Sau đó chạy kịch
                 bản đổi người nhận để xem kết quả AI, quyết định từ chối và số dư ví.
               </p>
 
-              <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+              <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
                 <button
                   type="button"
                   disabled={busy}
                   onClick={() => openDemo('injection')}
-                  className="inline-flex h-13.5 items-center justify-center gap-3 rounded-full bg-white px-8 text-[15px] font-extrabold text-[#A50064] shadow-[0_18px_36px_-10px_rgba(24,8,18,0.35)] transition-all hover:-translate-y-0.5 hover:bg-[#FFF5FA] sm:h-14 sm:px-9"
+                  className="momo-btn-primary inline-flex h-12 items-center gap-2 px-7 text-sm"
                 >
                   <Play className="h-4.5 w-4.5 fill-current" />
                   <span>Mở demo tương tác</span>
@@ -780,7 +777,7 @@ export function SecurityHomeScreen({ meta, busy, onNavigate }: Props) {
                 </button>
               </div>
 
-              <div className="mt-7 flex flex-wrap items-center justify-center gap-2 text-xs font-bold text-white/95">
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs font-bold">
                 {[
                   { sc: 'injection' as const, label: '01 · Chặn đổi người nhận' },
                   { sc: 'origin' as const, label: '02 · Đối chiếu hóa đơn gốc' },
@@ -791,7 +788,7 @@ export function SecurityHomeScreen({ meta, busy, onNavigate }: Props) {
                     key={item.sc}
                     type="button"
                     onClick={() => openDemo(item.sc)}
-                    className="rounded-full border border-white/18 bg-white/12 px-4 py-1.5 backdrop-blur-xs transition hover:bg-white/24"
+                    className="momo-btn-outline rounded-full bg-white/70 px-4 py-1.5 text-xs"
                   >
                     {item.label}
                   </button>
