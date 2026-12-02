@@ -95,9 +95,9 @@ export function AboutTeamScreen({ onNavigate }: Props) {
               <span>Câu chuyện đội thi · MoMo TechDay 2026</span>
             </span>
 
-            <h1 className="font-momo-display mt-5 text-[36px] leading-[1.14] tracking-[-0.02em] text-[#1C171A] sm:text-[54px] lg:text-[62px]">
-              Xin chào, tụi mình là{' '}
-              <span className="font-momo-signature mt-1 block text-[52px] leading-[1.08] font-normal text-[#D82D8B] sm:inline sm:px-2 sm:text-[68px] lg:text-[76px]">
+            <h1 className="font-momo-display mt-5 text-[clamp(26px,7.8vw,36px)] leading-[1.14] tracking-[-0.02em] text-[#1C171A] sm:text-[54px] lg:text-[62px]">
+              Xin chào, tụi mình là
+              <span className="font-momo-signature mt-1 block whitespace-nowrap text-[52px] leading-[1.08] font-normal text-[#D82D8B] sm:text-[68px] lg:text-[76px]">
                 {COMPETITION.teamName}
               </span>
             </h1>
