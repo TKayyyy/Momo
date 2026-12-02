@@ -240,8 +240,16 @@ def create_app(settings: Settings | None = None):
         return JSONResponse({"message":"Build frontend: cd apps/web; npm install; npm run build",
             "api_docs":"/docs"})
 
+    @app.get("/competition.html", include_in_schema=False)
+    def competition():
+        path = settings.frontend / "competition.html"
+        if not path.is_file():
+            raise HTTPException(404, "NOT_FOUND")
+        return FileResponse(path)
+
     PUBLIC_BRAND_FILES = {
         "favicon.svg": "image/svg+xml",
+        "competition-icon.svg": "image/svg+xml",
         "favicon.ico": "image/x-icon",
         "app-icon.svg": "image/svg+xml",
         "logo.svg": "image/svg+xml",
