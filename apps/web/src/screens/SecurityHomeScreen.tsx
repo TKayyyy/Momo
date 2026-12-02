@@ -391,10 +391,6 @@ export function SecurityHomeScreen({ meta, busy, onNavigate }: Props) {
               với hóa đơn gốc. Trong demo, bạn kiểm tra và xác nhận trên ví giả lập trước khi giao
               dịch được ghi vào sổ cái.
             </p>
-            <button type="button" className="momo-btn-primary mt-5 px-6 py-3"
-              disabled={busy} onClick={() => openDemo('payment')}>
-              Mở demo thanh toán
-            </button>
           </motion.div>
 
           {/* Seamless 3D Dual-Dome Protection Panorama (feathered on all 4 edges into #F5F4F2) */}
@@ -600,52 +596,52 @@ export function SecurityHomeScreen({ meta, busy, onNavigate }: Props) {
             </div>
           </div>
 
-          {/* ARCHITECTURAL HAIRLINE NUMBERS WALL (Inside Same Dark World — Zero Boxes!) */}
-          <div id="thuc-nghiem" className="mt-24 scroll-mt-24 border-t border-white/12 pt-16">
-            <div className="grid grid-cols-2 gap-y-10 lg:grid-cols-4 lg:divide-x lg:divide-white/12">
-              <div className="pr-6">
-                <div className="font-momo-display tnum text-4xl text-[#FF7AD1] sm:text-5xl">
-                  75,46%
-                </div>
-                <div className="mt-2 text-sm font-bold text-white">Recall tiếng Việt · V7</div>
-                <p className="mt-1 text-xs text-white/60">
-                  FINTRUST V7 · 448 mẫu kiểm thử bên ngoài
-                </p>
-              </div>
+          <section id="thuc-nghiem" aria-labelledby="research-results-title"
+            className="mt-20 scroll-mt-24 border-t border-white/12 pt-12">
+            <h2 id="research-results-title" className="font-momo-display text-3xl text-white sm:text-4xl">
+              Kết quả đánh giá mô hình
+            </h2>
 
-              <div className="pr-6 lg:pl-8">
-                <div className="font-momo-display tnum text-4xl text-white sm:text-5xl">
-                  8,19%
-                </div>
-                <div className="mt-2 text-sm font-bold text-white">Tỷ lệ báo nhầm · V7</div>
-                <p className="mt-1 text-xs text-white/60">
-                  Trên cùng tập kiểm thử tiếng Việt
+            <div className="mt-6 grid gap-4 lg:grid-cols-[2fr_1fr]">
+              <article className="rounded-[28px] bg-[#FFF3FA] p-5 text-[#21121D] sm:p-8">
+                <div className="text-xs font-bold text-[#A50064]">Nghiên cứu mới nhất</div>
+                <h3 className="mt-1 font-momo-display text-2xl sm:text-3xl">FINTRUST V7</h3>
+                <p className="mt-1 text-sm text-[#61515C]">
+                  Cùng một tập kiểm thử bên ngoài gồm 448 mẫu tiếng Việt.
                 </p>
-              </div>
-
-              <div className="pr-6 lg:pl-8">
-                <div className="font-momo-display tnum text-4xl text-[#34D399] sm:text-5xl">
-                  {baselineTrainCount ?? '—'}
-                </div>
-                <div className="mt-2 text-sm font-bold text-white">Mẫu huấn luyện baseline</div>
-                <p className="mt-1 text-xs text-white/60">
-                  TF-IDF + Logistic Regression đang chạy trong demo
-                </p>
-              </div>
-
-              <div className="lg:pl-8">
-                <div className="font-momo-display tnum text-4xl text-white sm:text-5xl">
-                  V7
-                </div>
-                <div className="mt-2 text-sm font-bold text-white">Mô hình nghiên cứu mới nhất</div>
-                <a className="mt-1 inline-block text-xs text-white/80 underline"
+                <dl className="mt-6 grid grid-cols-2 gap-3 sm:gap-4">
+                  <div className="rounded-2xl bg-white p-3 sm:p-5">
+                    <dt className="text-xs font-semibold text-[#61515C] sm:text-sm">Recall</dt>
+                    <dd className="font-momo-display tnum mt-1 text-2xl text-[#A50064] sm:text-4xl">
+                      75,46%
+                    </dd>
+                  </div>
+                  <div className="rounded-2xl bg-white p-3 sm:p-5">
+                    <dt className="text-xs font-semibold text-[#61515C] sm:text-sm">Tỷ lệ báo nhầm</dt>
+                    <dd className="font-momo-display tnum mt-1 text-2xl text-[#21121D] sm:text-4xl">
+                      8,19%
+                    </dd>
+                  </div>
+                </dl>
+                <a className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[#A50064] underline underline-offset-4"
                   href="https://github.com/TKayyyy/Momo/blob/main/README_REPORT.md">
-                  Xem báo cáo và giới hạn đánh giá
+                  Đọc báo cáo V7 <ArrowRight aria-hidden="true" className="h-4 w-4" />
                 </a>
-              </div>
+              </article>
+
+              <article className="rounded-[28px] border border-white/15 bg-white/[0.06] p-5 sm:p-8">
+                <div className="text-xs font-bold text-[#8BF0CC]">Đang chạy trong demo</div>
+                <h3 className="mt-1 font-momo-display text-2xl text-white">TF-IDF + Logistic Regression</h3>
+                <dl className="mt-6 border-t border-white/15 pt-5">
+                  <dt className="text-sm text-white/70">Mẫu huấn luyện baseline</dt>
+                  <dd className="font-momo-display tnum mt-1 text-4xl text-[#8BF0CC]">
+                    {baselineTrainCount ?? '—'}
+                  </dd>
+                </dl>
+              </article>
             </div>
 
-            <details className="group mt-10 rounded-2xl border border-white/12 bg-white/[0.04] px-5 py-3.5">
+            <details className="group mt-4 rounded-2xl border border-white/12 bg-white/[0.04] px-5 py-3.5">
               <summary className="flex cursor-pointer list-none items-center justify-between text-xs font-bold text-white/80">
                 <span>Xem kết quả lịch sử của DistilBERT V3 trên public-vi-v2</span>
                 <ChevronDown className="h-4 w-4 text-[#FF7AD1] transition-transform group-open:rotate-180" />
@@ -659,7 +655,7 @@ export function SecurityHomeScreen({ meta, busy, onNavigate }: Props) {
                       <th className="py-2 pr-3 text-right">Precision</th>
                       <th className="py-2 pr-3 text-right">Recall</th>
                       <th className="py-2 pr-3 text-right">F1</th>
-                      <th className="py-2 text-right">FPR / Độ trễ</th>
+                      <th className="py-2 text-right">FPR</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-white/10 text-white/85">
@@ -679,7 +675,7 @@ export function SecurityHomeScreen({ meta, busy, onNavigate }: Props) {
                 </table>
               </div>
             </details>
-          </div>
+          </section>
         </div>
       </section>
 

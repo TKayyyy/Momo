@@ -232,8 +232,8 @@ export function AboutTeamScreen({ onNavigate }: Props) {
               Câu chuyện thị giác &amp; Ấn phẩm
             </span>
             <h2 className="font-momo-display mt-2 text-[28px] leading-[1.18] text-[#1C171A] sm:text-[40px]">
-              Khi niềm tin được kể bằng{' '}
-              <span className="font-momo-signature px-1 text-[38px] font-normal text-[#D82D8B] sm:text-[50px]">
+              Khi niềm tin được kể bằng<br />
+              <span className="inline-block whitespace-nowrap font-momo-signature px-1 text-[38px] font-normal text-[#D82D8B] sm:text-[50px]">
                 ngôn ngữ sắc hồng
               </span>
             </h2>
@@ -255,8 +255,8 @@ export function AboutTeamScreen({ onNavigate }: Props) {
               Con người phía sau dự án
             </span>
             <h2 className="font-momo-display mt-2 text-[28px] leading-[1.18] text-[#1C171A] sm:text-[40px]">
-              Những mảnh ghép của{' '}
-              <span className="font-momo-signature px-1 text-[38px] font-normal text-[#D82D8B] sm:text-[50px]">
+              Những mảnh ghép của<br />
+              <span className="inline-block whitespace-nowrap font-momo-signature px-1 text-[38px] font-normal text-[#D82D8B] sm:text-[50px]">
                 {COMPETITION.teamName}
               </span>
             </h2>
