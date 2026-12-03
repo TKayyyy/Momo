@@ -650,7 +650,11 @@ function App() {
                   chooseScenario('payment', bill)
                   void selectAndRunScenario('payment')
                 }}
-                onRefreshEvents={() => refresh().catch((e) => setError((e as Error).message))}
+                onRefreshEvents={() =>
+                  refresh()
+                    .then(() => undefined)
+                    .catch((e) => setError((e as Error).message))
+                }
                 onOpenEvent={openEvent}
                 onScanFreeText={scanScamPrompt}
                 onSwitchAccount={switchAccount}

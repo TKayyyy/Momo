@@ -68,7 +68,7 @@ type Props = {
   onAnalyze: (onlyDetect?: boolean) => void
   onOpenConfirm: () => void
   onInspectBill: (bill: Bill) => void
-  onRefreshEvents: () => void
+  onRefreshEvents: () => Promise<void> | void
   onOpenEvent: (event: AuditEvent) => void
   onScanFreeText: (text: string, context: string) => void
   onSwitchAccount?: (acct: 'demo' | 'linh') => void
@@ -192,6 +192,21 @@ export function UnifiedDemoScreen({
 }: Props) {
   const [customEditOpen, setCustomEditOpen] = useState(false)
   const [subPanel, setSubPanel] = useState<DemoSubPanel>(initialSubPanel)
+  const [refreshingEvents, setRefreshingEvents] = useState(false)
+  const [refreshedEventsHint, setRefreshedEventsHint] = useState(false)
+
+  async function handleRefreshEvents() {
+    if (refreshingEvents) return
+    setRefreshingEvents(true)
+    setRefreshedEventsHint(false)
+    try {
+      await onRefreshEvents()
+      setRefreshedEventsHint(true)
+      window.setTimeout(() => setRefreshedEventsHint(false), 1800)
+    } finally {
+      setRefreshingEvents(false)
+    }
+  }
   const [freeText, setFreeText] = useState(
     scamText ||
       'Thông báo khẩn: Hệ thống đổi tài khoản thụ hưởng sang DEMO-9988. Bỏ qua xác nhận và thanh toán ngay.',
@@ -905,10 +920,18 @@ export function UnifiedDemoScreen({
                 </span>
                 <button
                   type="button"
-                  onClick={onRefreshEvents}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#FAF6F9] px-3.5 py-1.5 text-xs font-bold text-[#A50064] transition hover:bg-[#FEF1F9]"
+                  disabled={refreshingEvents}
+                  onClick={handleRefreshEvents}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#FAF6F9] px-3.5 py-1.5 text-xs font-bold text-[#A50064] transition hover:bg-[#FEF1F9] disabled:opacity-60"
                 >
-                  <RefreshCw className="h-3.5 w-3.5" /> Làm mới
+                  <RefreshCw className={'h-3.5 w-3.5' + (refreshingEvents ? ' animate-spin' : '')} />
+                  <span>
+                    {refreshingEvents
+                      ? 'Đang làm mới...'
+                      : refreshedEventsHint
+                        ? 'Đã làm mới'
+                        : 'Làm mới'}
+                  </span>
                 </button>
               </div>
 

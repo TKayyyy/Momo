@@ -38,6 +38,7 @@ export function clearCsrfToken() {
 
 export async function api<T = any>(path: string, options: RequestInit = {}): Promise<T> {
   const response = await fetch('/api' + path, {
+    cache: 'no-store',
     ...options,
     credentials: 'same-origin',
     headers: {
