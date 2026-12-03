@@ -23,7 +23,7 @@
         <mxCell id="i_16" parent="1" style="shape=image;imageAspect=1;aspect=fixed;image=data:image/png,iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAIAAAADnC86AAAAAXNSR0IArs4c6QAAAERlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAKKADAAQAAAABAAAAKAAAAAB65masAAABWUlEQVRYCWNkWLKMYSAA00BYCrJz1GK6hfzgDuouQ4PP4aHtBvpUDA/CPmZkYMhVV+NhYclTV6erxf8ZGKbeug20cuqtW3S1GGhZybnzQLLs/AUqWsxCvFk/I8OJVwxUef3jJ4Nt23FpIcFi3pWrcZmCJm4jJrrSxhoSTmhScC4JFv/69w+uDQ/DWlR0ubVV5JFje168wKOMcKrGoxlTCmjrOjub6KPH8dsK1EhNi4m3lcoWL7ex6rl+g6BfIeFETR8nHT9ZoqkB9DdmFGCKUNNioF+BsQuMY2LspqbFQG8RbzeVLSbebhLyMUklFysT02xzM60tWzFjFyJCgsXEl1wQo//+B9YvOAEJFhNZcuG0ClWC+nGMaj5O3qjFOIOG2hKjQU3tEMVp3mhQ4wwaaksQKDKRKwY4m335SsqdQcBiUisG4h1EwGLqVgzIzhpN1cihQVP2gAU1AP6kX90pEwrPAAAAAElFTkSuQmCC;" value="" vertex="1">
           <mxGeometry height="34" width="34" x="286" y="49" as="geometry" />
         </mxCell>
-        <mxCell id="t_17" parent="1" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=12.8;fontColor=#007F82;fontStyle=1;" value="Region (ap-southeast-1)" vertex="1">
+        <mxCell id="t_17" parent="1" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=top;spacing=0;fontFamily=Arial;fontSize=12.8;fontColor=#007F82;fontStyle=1;" value="Region" vertex="1">
           <mxGeometry height="22" width="280" x="328" y="56" as="geometry" />
         </mxCell>
         <mxCell id="b_18" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#8C4FFF;strokeWidth=1.6;" value="" vertex="1">
