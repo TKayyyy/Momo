@@ -124,24 +124,22 @@ export function PixelMoneyBand({
 }
 
 /**
- * Friendly Moni — MoMo AI Expression Pill:
- * Represents Moni ("the friendly expression of MoMo AI, making intelligence feel
- * human, intuitive and close to everyday life") guarded by FinTrust 2-Core Security.
+ * FinTrust assistant badge, separate from the contest organizer's assistant identity.
  */
-export function MoniAiBadge({ compact = false }: { compact?: boolean }) {
+export function AssistantAiBadge({ compact = false }: { compact?: boolean }) {
   return (
     <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FECCED] bg-[#FEF1F9] px-3 py-1 text-xs font-bold text-[#A50064]">
       <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#D42A87] text-[9px] font-extrabold text-white">
         M
       </span>
-      <span>{compact ? 'Moni · MoMo AI' : 'Moni (MoMo AI) × FinTrust Bảo vệ 2 Lõi'}</span>
+      <span>{compact ? 'Trợ lý FinTrust' : 'Trợ lý FinTrust · Đội IT Du Ký'}</span>
     </span>
   )
 }
 
 /**
  * 4-Layer Banknote Identity × MoMo DESIGN.md Architecture Showcase:
- * Connects M — N Associates' 4-Layer "Money Layout" (Security, Content, Visual/Moni, Background)
+ * Connects M — N Associates' 4-Layer "Money Layout" (Security, Content, Visual/FinTrust, Background)
  * and Get App Design.md's measured MoMo design tokens directly to FinTrust's AI Security UX.
  */
 export function BanknoteIdentitySection() {
@@ -161,11 +159,11 @@ export function BanknoteIdentitySection() {
       spec: 'Momo Trust Display · Sans · Signature',
     },
     {
-      num: 'LỚP 03 · VISUAL & MONI AI',
-      title: 'Trợ thủ AI Moni gần gũi, an toàn',
+      num: 'LỚP 03 · VISUAL & FINTRUST',
+      title: 'Trợ lý FinTrust gần gũi, an toàn',
       icon: Sparkles,
-      desc: 'Moni — biểu đạt thân thiện của MoMo AI — hỗ trợ đọc hóa đơn, quản lý chi tiêu đời thường nhưng luôn tách biệt ngữ cảnh Planner / Reader để miễn nhiễm lệnh ẩn.',
-      spec: 'Moni AI · CaMeL Context Isolation',
+      desc: 'Trợ lý FinTrust do đội IT Du Ký phát triển để đọc hóa đơn, tổng hợp chi tiêu và chuẩn bị thanh toán, kết hợp sàng lọc nội dung với kiểm soát quyền thực hiện.',
+      spec: 'FinTrust · CaMeL Context Isolation',
     },
     {
       num: 'LỚP 04 · BACKGROUND HERITAGE',
@@ -195,7 +193,7 @@ export function BanknoteIdentitySection() {
               <span>Ngôn ngữ Thiết kế Tiền giấy Số · M — N Associates × MoMo DESIGN.md</span>
             </div>
             <h2 className="momo-section-heading mt-2">
-               Bố cục 4 Lớp Tiền tệ bảo chứng niềm tin cho Trợ thủ AI Moni
+               Bố cục 4 Lớp Tiền tệ bảo chứng niềm tin cho Trợ lý FinTrust
             </h2>
           </div>
           <p className="max-w-md text-sm leading-relaxed text-[#574D53]">

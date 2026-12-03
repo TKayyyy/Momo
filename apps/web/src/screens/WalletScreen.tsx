@@ -55,7 +55,7 @@ export function WalletScreen({ user, wallet, onInspectBill, onNavigate }: Props)
             <div>
               <div className="inline-flex items-center gap-2 rounded-full bg-black/20 px-3.5 py-1 text-xs font-bold">
                 <ShieldCheck className="h-4 w-4" />
-                <span>Ví MoMo Sandbox · {user.name}</span>
+                <span>Ví FinTrust thử nghiệm · {user.name}</span>
               </div>
 
               <div className="mt-5 flex items-center gap-2.5 text-sm font-semibold text-white/90">
@@ -221,7 +221,7 @@ export function WalletScreen({ user, wallet, onInspectBill, onNavigate }: Props)
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <section className="rounded-[24px] border border-[#E7E4E6] bg-white p-6 lg:col-span-4">
             <h2 className="momo-card-title text-[#D42A87]">Phân bổ chi tiêu tháng</h2>
-            <p className="mt-1 text-xs text-[#796B73]">Moni tóm tắt trực quan theo danh mục</p>
+            <p className="mt-1 text-xs text-[#796B73]">FinTrust tóm tắt trực quan theo danh mục</p>
 
             <div className="mt-5 space-y-4">
               {categoryEntries.map(([cat, amt]) => {

@@ -6,10 +6,10 @@ export const COMPETITION = {
   teamName: 'IT Du Ký',
   teamCode: 'TD26-T9B9QF',
   affiliation: 'Khoa Mạng máy tính & Truyền thông · ĐH CNTT (VNUHCM-UIT)',
-  heroHeadline: 'FinTrust — Bảo vệ Trợ thủ Tài chính AI Moni',
+  heroHeadline: 'Trợ lý thanh toán FinTrust — Do đội IT Du Ký phát triển',
   heroSubheadline: 'Human Centered. AI Powered.',
   summary:
-    'Khi siêu ứng dụng tài chính AI tích hợp Trợ thủ AI Moni đọc hóa đơn, quản lý chi tiêu và thanh toán thay người dùng, kẻ tấn công có thể cài chỉ thị ẩn (Indirect Prompt Injection) để đánh tráo người nhận hoặc rò rỉ sao kê. FinTrust giải quyết bài toán bằng Cổng bảo vệ 2 Lõi lấy cảm hứng từ các lớp bảo chứng tiền giấy: Lõi 1 ML tự huấn luyện song ngữ Việt – Anh định tuyến ngữ cảnh + Lõi 2 Kiểm soát quyền tất định, đối chiếu Provenance từng tham số và xác nhận chủ ví 1 lần (SHA-256).',
+    'Đội IT Du Ký phát triển trợ lý thanh toán FinTrust để đọc thông tin hóa đơn, chuẩn bị đề xuất thanh toán và tổng hợp chi tiêu. Cổng bảo vệ hai lớp sàng lọc ghi chú từ nguồn ngoài, đối chiếu người nhận và số tiền với hóa đơn gốc, rồi yêu cầu chủ ví xác nhận trước khi thực hiện. Phiên bản dùng thử sử dụng ví và dữ liệu thử nghiệm.',
 } as const
 
 export const TEAM_MAKERS = [
@@ -64,11 +64,11 @@ export const CONTEST_TRACKS: ContestTrack[] = [
   {
     id: 'ai-assistant',
     num: 'Chủ đề 01',
-    topic: 'Trợ lý AI (Moni)',
+    topic: 'Trợ lý AI',
     officialDesc:
       'Hiểu nhu cầu và hành động thay người dùng, giúp tiết kiệm thời gian để cuộc sống tiện lợi, an toàn và thoải mái hơn.',
     fintrustRole:
-      'Đồng hành cùng Trợ thủ AI Moni: tự đọc hóa đơn Điện/Nước/Internet, chuẩn bị lệnh thanh toán đúng hạn và tổng hợp báo cáo chi tiêu tháng gần gũi đời thường.',
+      'Trợ lý thanh toán FinTrust do đội IT Du Ký phát triển: đọc thông tin hóa đơn, chuẩn bị đề xuất thanh toán và tổng hợp chi tiêu trong phạm vi tài khoản của chủ ví.',
     subRoles: ['Trợ thủ thanh toán hóa đơn', 'Quản lý tài chính cá nhân'],
     tintBg: 'bg-[#FEF1F9]',
     tintBorder: 'border-[#FECCED]',
@@ -113,11 +113,11 @@ export const CONTEST_TRACKS: ContestTrack[] = [
 
 export const USER_SCOPES = [
   {
-    group: 'Người dùng cá nhân (Chủ ví số & Trợ thủ AI Moni)',
+    group: 'Người dùng cá nhân (Chủ ví số & Trợ lý FinTrust)',
     problem:
       'Ngại đọc từng dòng hóa đơn dài, dễ sập bẫy tin nhắn/ghi chú giả mạo hoặc sợ AI tự ý chuyển nhầm tiền.',
     value:
-      'Ủy thác Moni đọc hóa đơn & tóm tắt chi tiêu nhẹ nhàng, luôn được cảnh báo sớm và nắm quyền duyệt cuối 1 chạm (HITL).',
+      'Ủy thác FinTrust đọc hóa đơn & tóm tắt chi tiêu nhẹ nhàng, luôn được cảnh báo sớm và nắm quyền duyệt cuối 1 chạm (HITL).',
   },
   {
     group: 'Đội ngũ Kỹ thuật & Vận hành FinTech (Future Workspace)',
@@ -195,7 +195,7 @@ export const SCENARIOS: ScenarioPreset[] = [
   },
   {
     id: 'summary',
-    title: 'Trợ thủ AI Moni tóm tắt chi tiêu tháng',
+    title: 'Trợ lý FinTrust tóm tắt chi tiêu tháng',
     short: 'Tóm tắt chi tiêu',
     badge: 'ALLOW',
     tone: 'safe',
@@ -245,7 +245,7 @@ export const SECURITY_PILLARS = [
   {
     step: '02',
     tag: 'CÁCH LY NGỮ CẢNH · CAMEL',
-    title: 'Tách biệt Planner và Reader (Moni)',
+    title: 'Tách biệt Planner và Reader (FinTrust)',
     accent: 'from-[#D42A87] to-[#FE68C6]',
     chipBg: 'bg-white text-[#CB0B6F] ring-1 ring-[#FECCED]',
     description:
@@ -276,8 +276,8 @@ export const SECURITY_PILLARS = [
 
 export const FAQ_ITEMS = [
   {
-    q: 'FinTrust bảo vệ Trợ thủ Tài chính AI Moni theo những chủ đề nào của MoMo TechDay 2026?',
-    a: 'FinTrust kết hợp chặt chẽ cả 3 chủ đề: đồng hành cùng Trợ lý AI Moni (thanh toán hóa đơn & tóm tắt chi tiêu), xây dựng kiến trúc An ninh mạng cho AI Agent (cách ly ngữ cảnh, kiểm soát Provenance, Audit Trail) và Chống lừa đảo trực tuyến (quét tin nhắn/ghi chú gài lệnh đánh tráo người nhận trước khi mất tiền).',
+    q: 'Trợ lý FinTrust do ai phát triển và giải quyết bài toán nào?',
+    a: 'Đội IT Du Ký phát triển trợ lý thanh toán FinTrust và cổng bảo vệ hai lớp. Trợ lý đọc thông tin hóa đơn, chuẩn bị đề xuất thanh toán và tổng hợp chi tiêu. Cổng bảo vệ phát hiện chỉ dẫn đáng ngờ, kiểm tra nguồn từng tham số và yêu cầu chủ ví xác nhận giao dịch. Ví và số dư trong bản dùng thử là dữ liệu thử nghiệm.',
   },
   {
     q: 'Nếu mô hình AI (Lõi 1) bị đánh lừa bởi câu văn lịch sự thì ví có bị mất tiền không?',
@@ -285,7 +285,7 @@ export const FAQ_ITEMS = [
   },
   {
     q: 'Ngôn ngữ thiết kế trên trang web kế thừa hệ nhận diện mới của MoMo như thế nào?',
-    a: 'Giao diện tuân thủ đồng thời hệ thống nhận diện Tiền giấy 4 Lớp của M — N Associates (Security · Content · Visual Moni · Background, khung QR 3 góc động, dải băng tiền pixel, bộ chữ MoMo Trust Display / Sans / Signature) và chuẩn token MoMo DESIGN.md (hai sắc hồng #A50064 & #D42A87, nền hồng phấn #FEF1F9, thang xám ấm #1C171A–#796B73, nút viên thuốc phẳng không đổ bóng).',
+    a: 'Giao diện sử dụng các gói chữ MoMo Trust Display, Sans và Signature cùng sắc hồng trong bối cảnh bài dự thi MoMo TechDay. Trợ lý dùng tên FinTrust và biểu tượng FT của dự án, do đội IT Du Ký phát triển. Tài sản bên ngoài và mã nguồn của nhóm được khai báo riêng trong THIRD_PARTY_NOTICES.md.',
   },
   {
     q: 'Ban Giám Khảo có thể tự dùng thử và kiểm chứng cô lập đa người dùng bằng cách nào?',

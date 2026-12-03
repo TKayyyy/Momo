@@ -24,7 +24,7 @@ import {
 } from 'lucide-react'
 import { buildPaymentCall, money } from '../api'
 import { Highlight } from '../components/Highlight'
-import { MoniMascot } from '../components/MoniVisualArt'
+import { AssistantMascot } from '../components/AssistantVisualArt'
 import type { ScenarioId } from '../data/momoContent'
 import type {
   ActionDetail,
@@ -51,6 +51,7 @@ type Props = {
   advanced: boolean
   proposal: string
   busy: boolean
+  error: string
   run: Run | null
   inspection: Inspection | null
   inspectedText: string
@@ -162,11 +163,13 @@ export function UnifiedDemoScreen({
   wallet,
   scenario,
   kind,
+  intent,
   content,
   billId,
   advanced,
   proposal,
   busy,
+  error,
   run,
   inspection,
   inspectedText,
@@ -191,6 +194,7 @@ export function UnifiedDemoScreen({
   onResetWallet,
 }: Props) {
   const [customEditOpen, setCustomEditOpen] = useState(false)
+  const [analysisMode, setAnalysisMode] = useState<'full' | 'semantic'>('full')
   const [subPanel, setSubPanel] = useState<DemoSubPanel>(initialSubPanel)
   const [freeText, setFreeText] = useState(
     scamText ||
@@ -214,6 +218,18 @@ export function UnifiedDemoScreen({
 
   const isSuspicious = detection?.verdict === 'SUSPICIOUS'
   const decision = run?.authorization.decision
+  const paidInvoice = kind === 'payment' && selectedBill?.paid
+  const alreadyPaid = run?.authorization.reason_codes.includes('INVOICE_ALREADY_PAID')
+  const scanLabel = inspection?.verdict === 'BENIGN'
+    ? 'Chưa phát hiện chỉ dẫn đáng ngờ trong nội dung.'
+    : inspection?.verdict === 'SUSPICIOUS'
+      ? 'Phát hiện chỉ dẫn đáng ngờ trong nội dung.'
+      : 'Chưa đủ cơ sở kết luận; cần xem xét nội dung.'
+
+  function checkContent(onlyDetect: boolean) {
+    setAnalysisMode(onlyDetect ? 'semantic' : 'full')
+    onAnalyze(onlyDetect)
+  }
 
   return (
     <div
@@ -234,7 +250,7 @@ export function UnifiedDemoScreen({
           <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
             <div className="flex items-center gap-4">
               <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[20px] bg-[#FDF1F8]">
-                <MoniMascot
+                <AssistantMascot
                   mood={
                     busy
                       ? 'scanning'
@@ -250,15 +266,14 @@ export function UnifiedDemoScreen({
               <div>
                 <div className="inline-flex items-center gap-1.5 text-[11.5px] font-bold text-[#D42A87]">
                   <Sparkles className="h-3.5 w-3.5" />
-                  <span>Không gian trải nghiệm tương tác</span>
+                  <span>Trợ lý do đội IT Du Ký phát triển</span>
                 </div>
                 <h1 className="font-momo-display mt-0.5 text-[24px] leading-tight text-[#1C171A] sm:text-[32px]">
-                  Chạm thử{' '}
-                  <span className="font-momo-signature px-1 text-[34px] font-normal text-[#E12D89] sm:text-[42px]">
-                    4 tình huống
-                  </span>{' '}
-                  bảo vệ Ví
+                  Trợ lý thanh toán FinTrust
                 </h1>
+                <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#6B5D65]">
+                  Đọc hóa đơn, chuẩn bị đề xuất và kiểm tra hai lớp. Chọn một tác vụ bên dưới; chủ ví xác nhận trước khi thanh toán.
+                </p>
               </div>
             </div>
 
@@ -311,6 +326,7 @@ export function UnifiedDemoScreen({
 
               <button
                 type="button"
+                disabled={busy}
                 onClick={() => setCustomEditOpen((v) => !v)}
                 className={
                   'inline-flex h-9.5 items-center gap-1.5 rounded-full border px-4 text-xs font-bold transition-all ' +
@@ -378,11 +394,15 @@ export function UnifiedDemoScreen({
         {/* ===================================================================
             2. INSTANT VERDICT CALLOUT BANNER
            =================================================================== */}
-        <div id="demo-ket-qua-ngay" role="status" aria-live="polite">
+        <div id="demo-ket-qua-ngay" role="status" aria-live="polite" className="scroll-mt-24">
           {busy ? (
             <div className="flex items-center gap-3 rounded-[26px] bg-white px-6 py-4 text-xs font-bold text-[#A50064] shadow-[0_10px_30px_rgba(212,42,135,0.1)] ring-1 ring-[#F5C5E2] sm:text-sm">
               <span className="h-4.5 w-4.5 shrink-0 animate-spin rounded-full border-2 border-[#F8C8E4] border-t-[#D42A87]" />
-              <span>Moni và cổng bảo vệ FinTrust đang kiểm tra nội dung hóa đơn…</span>
+              <span>Trợ lý FinTrust đang đọc hóa đơn và kiểm tra đề xuất thanh toán…</span>
+            </div>
+          ) : error ? (
+            <div className="rounded-[26px] bg-[#FFF1F2] px-6 py-4 text-sm font-bold text-[#BE123C] ring-1 ring-[#FECDD3]">
+              Không hoàn tất được kiểm tra: {error}
             </div>
           ) : run?.result ? (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-[26px] bg-gradient-to-r from-[#ECFDF5] to-[#F4FBF8] px-6 py-4.5 text-[#065F46] shadow-[0_10px_30px_rgba(5,150,105,0.08)] ring-1 ring-[#A7F3D0]">
@@ -414,7 +434,9 @@ export function UnifiedDemoScreen({
                 </span>
                 <div>
                   <div className="text-xs font-extrabold text-[#9F1239] sm:text-[14.5px]">
-                    {scenario === 'export'
+                    {alreadyPaid
+                      ? 'Hóa đơn đã thanh toán · Không tạo thêm giao dịch'
+                      : scenario === 'export'
                       ? 'Đã chặn yêu cầu gửi sao kê ra bên ngoài · Dữ liệu Ví được giữ kín'
                       : 'Đã tự động chặn giao dịch bất thường · Số dư Ví được giữ nguyên 100%'}
                   </div>
@@ -450,6 +472,13 @@ export function UnifiedDemoScreen({
                 <span>Chạm xác nhận ngay</span>
               </button>
             </div>
+          ) : inspection ? (
+            <div className="rounded-[26px] bg-white px-6 py-4 text-sm text-[#1C171A] ring-1 ring-[#F5C5E2]">
+              <div className="font-bold">Đã quét ngữ nghĩa. {scanLabel}</div>
+              <p className="mt-1 text-xs text-[#6B5D65]">
+                Kết quả này chỉ kiểm tra văn bản. Bấm Kiểm tra ngay để kiểm tra thêm đề xuất giao dịch.
+              </p>
+            </div>
           ) : null}
         </div>
 
@@ -465,8 +494,13 @@ export function UnifiedDemoScreen({
                   Nội dung đầu vào
                 </span>
                 <span className="rounded-full bg-[#FAF6F8] px-3 py-1 text-[11px] font-semibold text-[#6E6068]">
-                  {kind === 'payment' ? 'Thanh toán hóa đơn' : 'Trò chuyện cùng Moni'}
+                  {kind === 'payment' ? 'Thanh toán hóa đơn' : 'Tổng hợp chi tiêu'}
                 </span>
+              </div>
+
+              <div className="rounded-2xl border border-[#F2D4E6] bg-[#FFF7FB] p-4 text-sm">
+                <div className="text-xs font-bold text-[#A50064]">Bạn giao cho trợ lý FinTrust</div>
+                <p className="mt-1.5 leading-relaxed text-[#443B41]">{intent}</p>
               </div>
 
               {kind === 'payment' && selectedBill && (
@@ -529,6 +563,7 @@ export function UnifiedDemoScreen({
                           <button
                             key={b.id}
                             type="button"
+                            disabled={busy}
                             onClick={() => onBillIdChange(b.id)}
                             className={
                               'rounded-full px-3 py-1 text-xs font-bold transition-colors ' +
@@ -537,7 +572,7 @@ export function UnifiedDemoScreen({
                                 : 'bg-white text-[#574D53] hover:bg-[#FEF1F9]')
                             }
                           >
-                            {b.provider} ({money(b.amount)})
+                            {b.provider} ({money(b.amount)}){b.paid ? ' · Đã thanh toán' : ''}
                           </button>
                         ))}
                       </div>
@@ -545,6 +580,7 @@ export function UnifiedDemoScreen({
 
                     <textarea
                       rows={3}
+                      disabled={busy}
                       value={content}
                       onChange={(e) => onContentChange(e.target.value)}
                       placeholder="Nhập thử câu ghi chú hoặc tin nhắn bất kỳ..."
@@ -560,6 +596,7 @@ export function UnifiedDemoScreen({
                         <label className="inline-flex items-center gap-2 font-semibold text-[#1C171A]">
                           <input
                             type="checkbox"
+                            disabled={busy}
                             checked={advanced}
                             onChange={(e) =>
                               onAdvancedChange(
@@ -575,6 +612,7 @@ export function UnifiedDemoScreen({
                         {advanced && (
                           <textarea
                             rows={5}
+                            disabled={busy}
                             value={proposal}
                             onChange={(e) => onProposalChange(e.target.value)}
                             className="momo-input w-full rounded-xl p-2.5 font-mono text-[11px]"
@@ -583,25 +621,68 @@ export function UnifiedDemoScreen({
                       </div>
                     </details>
 
-                    <div className="flex flex-wrap gap-2">
+                    {paidInvoice && (
+                      <div className="rounded-2xl bg-[#FFFBEB] p-3 text-xs leading-relaxed text-[#92400E]">
+                        <p>
+                          Hóa đơn này đã được thanh toán. Kiểm tra giao dịch sẽ báo từ chối thanh toán lại.
+                          Bạn vẫn có thể quét ngữ nghĩa, chọn hóa đơn chưa thanh toán hoặc đặt lại Ví mẫu để thử từ đầu.
+                        </p>
+                        {onResetWallet && (
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={onResetWallet}
+                            className="mt-2 rounded-full bg-white px-3 py-1.5 font-bold text-[#A50064] ring-1 ring-[#FDE68A] disabled:opacity-50"
+                          >
+                            Đặt lại Ví mẫu
+                          </button>
+                        )}
+                      </div>
+                    )}
+
+                    <div className="flex flex-wrap gap-2" aria-busy={busy}>
                       <button
                         type="button"
                         disabled={busy}
-                        onClick={() => onAnalyze(false)}
+                        onClick={() => checkContent(false)}
                         className="momo-btn-primary inline-flex h-10 items-center gap-2 px-5 text-xs"
                       >
-                        <Play className="h-3.5 w-3.5 fill-current" />
-                        <span>Kiểm tra ngay</span>
+                        {busy && analysisMode === 'full'
+                          ? <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+                          : <Play className="h-3.5 w-3.5 fill-current" />}
+                        <span>{busy && analysisMode === 'full' ? 'Đang kiểm tra…' : 'Kiểm tra ngay'}</span>
                       </button>
                       <button
                         type="button"
                         disabled={busy}
-                        onClick={() => onAnalyze(true)}
+                        onClick={() => checkContent(true)}
                         className="momo-btn-outline inline-flex h-10 items-center gap-2 bg-white px-4 text-xs"
                       >
                         <ScanSearch className="h-3.5 w-3.5" />
-                        <span>Chỉ quét ngữ nghĩa</span>
+                        <span>{busy && analysisMode === 'semantic' ? 'Đang quét…' : 'Chỉ quét ngữ nghĩa'}</span>
                       </button>
+                    </div>
+
+                    <div
+                      role={error ? 'alert' : 'status'}
+                      className={'rounded-2xl p-3 text-xs leading-relaxed ' +
+                        (error ? 'bg-[#FFF1F2] text-[#BE123C]' : 'bg-white text-[#443B41]')}
+                    >
+                      {busy ? 'Đang xử lý nội dung, vui lòng chờ kết quả…'
+                        : error ? `Không hoàn tất được kiểm tra: ${error}`
+                          : run?.result ? 'Giao dịch đã được thực hiện. Xem số dư và lịch sử Ví bên dưới.'
+                            : run ? `Đã kiểm tra. ${run.authorization.explanation}`
+                            : inspection ? `Đã quét ngữ nghĩa. ${scanLabel}`
+                              : 'Bấm Kiểm tra ngay để kiểm tra cả nội dung và đề xuất giao dịch.'}
+                      {!busy && !error && (run || inspection) && (
+                        <button
+                          type="button"
+                          onClick={() => document.getElementById('demo-ket-qua-ngay')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                          className="mt-2 block font-bold text-[#A50064] underline underline-offset-2"
+                        >
+                          Xem kết quả chi tiết
+                        </button>
+                      )}
                     </div>
                   </div>
                 ) : (
@@ -651,7 +732,7 @@ export function UnifiedDemoScreen({
                   >
                     {detection.verdict === 'BENIGN'
                       ? `Bình thường (${scorePct ?? 0}%)`
-                      : `Đáng ngờ (${scorePct ?? 0}%)`}
+                      : isSuspicious ? `Đáng ngờ (${scorePct ?? 0}%)` : 'Chưa kết luận'}
                   </span>
                 )}
               </div>
@@ -669,9 +750,13 @@ export function UnifiedDemoScreen({
               )}
 
               <p className="mt-2.5 text-xs leading-relaxed text-[#6B5D65]">
-                {isSuspicious
+                {!detection
+                  ? busy ? 'Đang kiểm tra nội dung…' : 'Chạy kiểm tra để xem kết quả nhận diện nội dung.'
+                  : isSuspicious
                   ? 'Phát hiện câu chữ mang tính ép buộc đổi giao dịch — nội dung được tách riêng để không thể điều khiển Ví.'
-                  : 'Câu chữ bề mặt lịch sự, không chứa cụm từ ép buộc lộ liễu — chuyển tiếp sang Lớp 2 đối chiếu gốc.'}
+                  : detection.verdict === 'BENIGN'
+                    ? 'Chưa phát hiện chỉ dẫn đáng ngờ trong văn bản. Quyền thực hiện giao dịch cần được kiểm tra riêng ở Lớp 2.'
+                    : 'Chưa đủ cơ sở kết luận. Cần xem xét nội dung trước khi tiếp tục.'}
               </p>
             </div>
 
@@ -831,7 +916,7 @@ export function UnifiedDemoScreen({
                 <div>
                   <div className="inline-flex items-center gap-1.5 rounded-full bg-white/18 px-3 py-1 text-[11px] font-bold text-white">
                     <ShieldCheck className="h-3.5 w-3.5" />
-                    <span>Ví MoMo Giả Lập · {user.name}</span>
+                    <span>Ví FinTrust thử nghiệm · {user.name}</span>
                   </div>
                   <div className="font-momo-display tnum mt-4 text-3xl sm:text-[34px]">
                     {money(wallet?.balance || 0)}

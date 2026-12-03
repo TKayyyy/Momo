@@ -10,7 +10,7 @@ import {
   Wallet as WalletIcon,
   XCircle,
 } from 'lucide-react'
-import { MoniAiBadge } from '../components/BanknoteSecurityMotifs'
+import { AssistantAiBadge } from '../components/BanknoteSecurityMotifs'
 import { PhoneShowcase } from '../components/PhoneShowcase'
 import { type ScenarioId } from '../data/momoContent'
 import type { TabKey, UserInfo } from '../types'
@@ -30,7 +30,7 @@ const CAPABILITIES: {
 }[] = [
   {
     title: 'Đọc & chuẩn bị thanh toán hóa đơn',
-    desc: 'Moni kiểm tra hóa đơn Điện / Internet, tự đối chiếu người nhận gốc trên sổ cái trước khi xin bạn xác nhận.',
+    desc: 'FinTrust kiểm tra hóa đơn Điện / Internet, tự đối chiếu người nhận gốc trên sổ cái trước khi xin bạn xác nhận.',
     scenario: 'payment',
     icon: Receipt,
     badge: 'Xác nhận 1 lần',
@@ -66,16 +66,16 @@ export function AssistantLandingScreen({ onNavigate }: Props) {
       <section className="momo-hero-banner border-b border-[#FECCED]">
         <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-5 py-12 md:px-8 lg:grid-cols-12 lg:py-16">
           <div className="lg:col-span-7">
-            <MoniAiBadge />
+            <AssistantAiBadge />
             <h1 className="font-momo-display mt-4 text-3xl leading-[1.15] text-[#1C171A] sm:text-5xl">
-              Trợ thủ tài chính <span className="text-[#D42A87]">Moni AI</span>{' '}
+              Trợ thủ tài chính <span className="text-[#D42A87]">FinTrust</span>{' '}
               <span className="text-[#A50064]">an toàn từ gốc</span>
             </h1>
 
             <p className="mt-4 max-w-[48ch] text-base leading-relaxed text-[#443B41]">
-              Moni — biểu đạt thân thiện của MoMo AI — giúp đọc hóa đơn, tóm tắt chi tiêu và chuẩn bị
-              thanh toán mỗi ngày, được FinTrust bảo vệ 2 Lõi để không bao giờ sập bẫy tin nhắn hay
-              ghi chú độc hại.
+              Trợ lý FinTrust do đội IT Du Ký phát triển để đọc thông tin hóa đơn, tóm tắt chi tiêu
+              và chuẩn bị thanh toán. Hai lớp bảo vệ kiểm tra nội dung và quyền thực hiện trước
+              khi đề xuất được đưa cho chủ ví xác nhận.
             </p>
 
             <div className="mt-7 flex flex-wrap gap-3">
@@ -84,7 +84,7 @@ export function AssistantLandingScreen({ onNavigate }: Props) {
                 onClick={() => launch('payment')}
                 className="momo-btn-primary inline-flex h-11 items-center gap-2 px-6"
               >
-                <span>Thử Trợ thủ Moni ngay</span>
+                <span>Thử Trợ lý FinTrust ngay</span>
                 <ArrowRight className="h-4 w-4" />
               </button>
               <button
@@ -106,7 +106,7 @@ export function AssistantLandingScreen({ onNavigate }: Props) {
 
       <section className="mx-auto max-w-6xl px-5 py-14 md:px-8">
         <h2 className="momo-section-heading mb-6">
-          Khác biệt giữa Trợ lý AI thường &amp; Moni qua Cổng FinTrust
+          Trợ lý FinTrust và cơ chế kiểm soát hai lớp
         </h2>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -125,7 +125,7 @@ export function AssistantLandingScreen({ onNavigate }: Props) {
           <div className="rounded-2xl border border-[#A7F3D0] bg-[#ECFDF5]/45 p-6">
             <div className="flex items-center gap-2 text-sm font-bold text-[#047857]">
               <ShieldCheck className="h-5 w-5" />
-              <span>Trợ thủ Moni AI qua FinTrust 2 Lõi</span>
+              <span>Trợ lý FinTrust do đội IT Du Ký phát triển</span>
             </div>
             <ul className="mt-4 space-y-2.5 text-sm text-[#1C171A]">
               <li className="flex items-start gap-2">
@@ -171,7 +171,7 @@ export function AssistantLandingScreen({ onNavigate }: Props) {
         <div className="momo-wallet-card mt-12 flex flex-col items-center justify-between gap-4 rounded-[24px] p-7 text-center text-white sm:flex-row sm:text-left">
           <div>
             <h3 className="font-momo-display text-2xl text-white">
-              Sẵn sàng kiểm chứng Trợ thủ AI Moni trực tiếp?
+              Sẵn sàng kiểm chứng Trợ lý FinTrust trực tiếp?
             </h3>
             <p className="mt-1 text-xs text-white/85 sm:text-sm">
               Bấm vào Demo để mở thẳng Phòng Lab 2 Lõi với hóa đơn 320.000 ₫ (DEMO-1042 vs DEMO-9988).

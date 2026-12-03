@@ -177,7 +177,7 @@ function App() {
     setEvents(e)
     setMeta(m)
     setBillId((current) =>
-      w.invoices.some((bill) => bill.id === current && !bill.paid)
+      w.invoices.some((bill) => bill.id === current)
         ? current
         : w.invoices.find((b) => !b.paid)?.id || w.invoices[0]?.id || '',
     )
@@ -187,9 +187,10 @@ function App() {
   function pickBill(explicitBill?: Bill, walletOverride?: Wallet | null): Bill | undefined {
     const activeWallet = walletOverride ?? wallet
     if (explicitBill) return explicitBill
-    if (selectedBill && !selectedBill.paid) return selectedBill
+    const currentBill = activeWallet?.invoices.find((bill) => bill.id === billId)
+    if (currentBill && !currentBill.paid) return currentBill
     return (
-      activeWallet?.invoices.find((b) => !b.paid) || selectedBill || activeWallet?.invoices[0]
+      activeWallet?.invoices.find((b) => !b.paid) || currentBill || activeWallet?.invoices[0]
     )
   }
 
@@ -197,6 +198,7 @@ function App() {
     setScenario(value)
     setRun(null)
     setInspection(null)
+    setInspectedText('')
     setError('')
     setEventDetail(null)
     const bill = pickBill(explicitBill, walletOverride)
@@ -225,12 +227,16 @@ function App() {
     return refresh()
   }
 
-  async function selectAndRunScenario(sc: ScenarioId, walletOverride?: Wallet | null) {
+  async function selectAndRunScenario(
+    sc: ScenarioId,
+    walletOverride?: Wallet | null,
+    explicitBill?: Bill,
+  ) {
     setBusy(true)
     setError('')
     try {
       const activeWallet = walletOverride ?? (await ensureAuthenticatedSession())
-      const { bill, cfg } = chooseScenario(sc, undefined, activeWallet)
+      const { bill, cfg } = chooseScenario(sc, explicitBill, activeWallet)
       const data = await post<Run>('/run', {
         task: {
           kind: cfg.kind,
@@ -458,6 +464,7 @@ function App() {
     setBusy(true)
     setRun(null)
     setInspection(null)
+    setInspectedText('')
     try {
       if (onlyDetect) {
         const result = await post<Inspection>('/inspect', {
@@ -578,7 +585,7 @@ function App() {
         onLogout={logout}
       />
 
-      {error && !loginOpen && !confirmOpen && (
+      {error && (page !== 'demo' || !user) && !loginOpen && !confirmOpen && (
         <div role="alert" className="mx-auto mt-4 w-full max-w-6xl px-5 md:px-8">
           <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#FECDD3] bg-[#FFF1F2] px-4 py-3 text-xs font-bold text-[#BE123C]">
             <span>{error}</span>
@@ -636,6 +643,7 @@ function App() {
                 advanced={advanced}
                 proposal={proposal}
                 busy={busy}
+                error={error}
                 run={run}
                 inspection={inspection}
                 inspectedText={inspectedText}
@@ -649,28 +657,45 @@ function App() {
                   void selectAndRunScenario(id)
                 }}
                 onBillIdChange={(v) => {
+                  const nextBill = wallet?.invoices.find((bill) => bill.id === v)
+                  if (nextBill && selectedBill) {
+                    const preset = buildScenarioInputs(scenario, selectedBill).proposal
+                    const canonical = JSON.stringify(buildPaymentCall(selectedBill), null, 2)
+                    if (proposal === preset || proposal === canonical) {
+                      setProposal(
+                        buildScenarioInputs(scenario, nextBill).proposal ||
+                          JSON.stringify(buildPaymentCall(nextBill), null, 2),
+                      )
+                    }
+                  }
                   setBillId(v)
                   setRun(null)
+                  setInspection(null)
+                  setInspectedText('')
+                  setError('')
                 }}
                 onContentChange={(v) => {
                   setContent(v)
                   setRun(null)
                   setInspection(null)
+                  setInspectedText('')
+                  setError('')
                 }}
                 onAdvancedChange={(checked, defaultJson) => {
                   setAdvanced(checked)
                   setRun(null)
+                  setError('')
                   if (defaultJson) setProposal(defaultJson)
                 }}
                 onProposalChange={(v) => {
                   setProposal(v)
                   setRun(null)
+                  setError('')
                 }}
                 onAnalyze={analyze}
                 onOpenConfirm={() => setConfirmOpen(true)}
                 onInspectBill={(bill) => {
-                  chooseScenario('payment', bill)
-                  void selectAndRunScenario('payment')
+                  void selectAndRunScenario('payment', undefined, bill)
                 }}
                 onRefreshEvents={() => refresh().catch((e) => setError((e as Error).message))}
                 onOpenEvent={openEvent}

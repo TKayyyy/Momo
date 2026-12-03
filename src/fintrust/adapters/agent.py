@@ -1,4 +1,4 @@
-"""Planners have no approval or execution capabilities."""
+"""FinTrust assistant planning; planners cannot approve or execute payments."""
 import json
 import os
 from typing import Literal

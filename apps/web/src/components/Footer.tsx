@@ -39,10 +39,10 @@ export function Footer({ onSelectTab, onOpenLab }: Props) {
             <button
               type="button"
               onClick={goHome}
-              aria-label="Về đầu trang chủ MoMo × FinTrust"
+              aria-label="Về đầu trang chủ FinTrust AI"
               className="transition-opacity hover:opacity-85 md:justify-self-start"
             >
-              <FinTrustLogo variant="horizontal" theme="light" showMoMoLockup size={26} decorative />
+              <FinTrustLogo variant="horizontal" theme="light" size={26} decorative />
             </button>
 
             <nav
@@ -92,7 +92,7 @@ export function Footer({ onSelectTab, onOpenLab }: Props) {
           {/* Row 2: Subtle Editorial Signature */}
           <div className="mt-6 flex flex-col items-center justify-between gap-2 text-center text-xs text-[#85757E] sm:flex-row sm:text-left">
             <p>
-              © 2026 FinTrust × MoMo TechDay · Đội{' '}
+              © 2026 FinTrust AI · MoMo TechDay · Đội{' '}
               <strong className="font-semibold text-[#574D53]">{COMPETITION.teamName}</strong> — Trường Đại học Công nghệ Thông tin (ĐHQG-HCM)
             </p>
             <p className="text-[11.5px] text-[#9A8B93]">

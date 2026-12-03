@@ -67,9 +67,9 @@ export function GuidedTourOverlay({
       tab: 'home',
       selector: '[data-tour="home-problem-group"]',
       badge: 'Bước 1/5 · Đề bài & 3 Chủ đề',
-      title: 'Trợ thủ AI Moni × FinTrust — Hội tụ cả 3 chủ đề AI',
+      title: 'Trợ lý thanh toán FinTrust của đội IT Du Ký',
       description:
-        'FinTrust giải quyết trọn vẹn 3 chủ đề MoMo TechDay 2026 (Trợ lý AI Moni, An ninh mạng, Chống lừa đảo) cho cả chủ ví cá nhân lẫn đội ngũ vận hành FinTech.',
+        'FinTrust giải quyết trọn vẹn 3 chủ đề MoMo TechDay 2026 (Trợ lý AI FinTrust, An ninh mạng, Chống lừa đảo) cho cả chủ ví cá nhân lẫn đội ngũ vận hành FinTech.',
       pointerLabel: 'NHÓM BÀI TOÁN & 3 CHỦ ĐỀ',
     },
     {
@@ -79,7 +79,7 @@ export function GuidedTourOverlay({
       badge: 'Bước 2/5 · Demo Sống 30 giây',
       title: 'Kiểm chứng trực tiếp ngay tại Trang chủ',
       description:
-        'Chạm để chạy thật qua máy chủ FastAPI: quan sát Trợ thủ AI Moni bên trái (khung bảo mật QR 3 góc) và phán quyết Lõi 1 ML + Lõi 2 Provenance bên phải.',
+        'Chạm để chạy thật qua máy chủ FastAPI: quan sát Trợ lý FinTrust bên trái (khung bảo mật QR 3 góc) và phán quyết Lõi 1 ML + Lõi 2 Provenance bên phải.',
       pointerLabel: 'DEMO TRỰC TIẾP 2 LÕI BẢO VỆ',
       actionLabel: 'Chạy thử Chặn lừa đảo DEMO-9988',
       onAction: () => onRunInlineDemo('injection'),
@@ -222,7 +222,7 @@ export function GuidedTourOverlay({
               </div>
 
               <h3 className="mt-2 text-sm font-bold text-[#D42A87]">
-                Khám phá FinTrust × Trợ thủ AI Moni
+                Khám phá trợ lý thanh toán FinTrust
               </h3>
               <p className="mt-1 text-xs leading-relaxed text-[#443B41]">
                 Xem nhanh cách nhóm gom 3 chủ đề đề bài và chạy thử sản phẩm trực tuyến.

@@ -18,7 +18,7 @@ export function PolicyLegalScreen() {
             Điều khoản, Quyền riêng tư &amp; Cloud Policy
           </h1>
           <p className="mt-3 text-sm text-[#443B41] sm:text-base">
-            Tổng hợp quy định vận hành môi trường thử nghiệm MoMo AI | FINTRUST trong khuôn khổ{' '}
+            Tổng hợp quy định vận hành môi trường thử nghiệm Trợ lý FinTrust | FINTRUST trong khuôn khổ{' '}
             {COMPETITION.event}.
           </p>
         </div>

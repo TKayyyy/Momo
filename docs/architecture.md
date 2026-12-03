@@ -1,5 +1,7 @@
 # Thiết kế và ranh giới tin cậy
 
+Trợ lý thanh toán FinTrust và cổng bảo vệ hai lớp do đội IT Du Ký phát triển. Trợ lý lập đề xuất từ tác vụ của chủ ví và thông tin hóa đơn; bộ kiểm soát quyền đánh giá đề xuất độc lập trước bước chủ ví xác nhận. Ví, hóa đơn và số dư trong phiên bản dùng thử là dữ liệu thử nghiệm.
+
 ~~~mermaid
 flowchart TD
  U[Chủ ví đã đăng nhập] --> T[Tác vụ có loại và phạm vi rõ]
@@ -7,7 +9,7 @@ flowchart TD
  D --> R{Kết quả phân tích}
  R -->|SUSPICIOUS hoặc ABSTAIN| Q[Cách ly khỏi reader]
  R -->|BENIGN| L[Reader riêng, không có công cụ]
- T --> P[Planner giới hạn hoặc LLM riêng]
+ T --> P[Trợ lý FinTrust: planner giới hạn hoặc LLM riêng]
  P --> A[Đề xuất công cụ có kiểu]
  V[Hóa đơn sandbox từ backend] --> G[Đối chiếu từng trường và phiên bản]
  A --> C[Policy + sở hữu + phạm vi + schema]

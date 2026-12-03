@@ -41,7 +41,7 @@ const FINANCIAL_SERVICES: {
     title: 'Thanh toán Hóa đơn Định kỳ',
     tag: 'Điện · Nước · Internet',
     limit: 'Khớp bản ghi v1',
-    desc: 'Moni đọc ghi chú hóa đơn điện/internet và chuẩn bị lệnh thanh toán đúng nhà cung cấp.',
+    desc: 'FinTrust đọc ghi chú hóa đơn điện/internet và chuẩn bị lệnh thanh toán đúng nhà cung cấp.',
     protection: 'Đối chiếu mã người nhận & số tiền với bản ghi gốc invoice:INV-123.',
     icon: Receipt,
     scenario: 'payment',
@@ -83,7 +83,7 @@ export function FinanceHubScreen({ user, onQuickStartDemo, onNavigate }: Props) 
         <div className="mx-auto flex max-w-6xl flex-col justify-between gap-6 px-5 md:px-8 lg:flex-row lg:items-end">
           <div className="max-w-3xl">
             <div className="text-xs font-bold text-[#A50064] uppercase">
-              Hệ sinh thái Tài chính An toàn · MoMo AI (Moni) × FINTRUST
+              Trợ lý tài chính FinTrust · Do đội IT Du Ký phát triển
             </div>
             <h1 className="font-momo-display mt-2 text-3xl leading-snug text-[#1C171A] sm:text-5xl">
               Trung Tâm Tài Chính <br />

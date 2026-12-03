@@ -2,13 +2,19 @@
 
 MoMo Tech Contest 2026 · Đội IT Du Ký · Bảng An ninh mạng
 
-FINTRUST AI là ứng dụng web và REST API kiểm soát rủi ro indirect prompt injection cho trợ lý tài chính. Người dùng mục tiêu là chủ ví điện tử cần trợ lý đọc ghi chú hóa đơn hoặc email bên ngoài trước khi chuẩn bị thanh toán. Toàn bộ ví, hóa đơn, người nhận và số dư trong dự án là dữ liệu giả lập, không kết nối MoMo hoặc ngân hàng thật.
+FINTRUST AI gồm **trợ lý thanh toán FinTrust do đội IT Du Ký phát triển** và cổng bảo vệ hai lớp chống indirect prompt injection. Trợ lý đọc thông tin hóa đơn, lập đề xuất thanh toán và tổng hợp chi tiêu; cổng bảo vệ sàng lọc ghi chú bên ngoài và kiểm tra quyền thực hiện trước khi xin chủ ví xác nhận. Toàn bộ ví, hóa đơn, người nhận và số dư trong bản dùng thử là dữ liệu thử nghiệm, không kết nối MoMo hoặc ngân hàng thật.
 
 Mục lục: [1. Bài toán và giải pháp](#1-bài-toán-và-giải-pháp) · [2. Cách chạy](#2-cách-chạy) · [3. Web demo và API](#3-web-demo-và-api) · [4. Kiến trúc và cây thư mục](#4-kiến-trúc-và-cây-thư-mục) · [5. Công nghệ sử dụng](#5-công-nghệ-sử-dụng) · [6. Tài sản có sẵn](#6-tài-sản-có-sẵn) · [7. Thư viện mã nguồn mở](#7-thư-viện-mã-nguồn-mở) · [8. Công cụ AI đã dùng](#8-công-cụ-ai-đã-dùng)
 
 ---
 
 ## 1. Bài toán và giải pháp
+
+### Trợ lý thanh toán của nhóm
+
+Trợ lý FinTrust là thành phần của sản phẩm do đội IT Du Ký triển khai trong mã nguồn, độc lập với trợ lý Moni của MoMo. Bộ lập đề xuất nằm tại [`src/fintrust/adapters/agent.py`](src/fintrust/adapters/agent.py), được điều phối qua [`src/fintrust/service.py`](src/fintrust/service.py) và API `POST /api/run`.
+
+Trợ lý nhận tác vụ có phạm vi rõ, đọc thông tin hóa đơn thuộc tài khoản, chuẩn bị người nhận và số tiền từ bản ghi gốc, hoặc tạo tác vụ đọc số dư và tổng hợp chi tiêu. Bản mặc định dùng planner giới hạn theo loại tác vụ; chế độ LLM là tùy chọn cấu hình. Các thẻ tấn công và JSON tùy chỉnh dùng để kiểm thử cổng bảo vệ. Backend kiểm tra đề xuất độc lập, và thanh toán luôn cần chủ ví xác nhận trước khi ghi vào ví thử nghiệm.
 
 ### Bài toán
 Khi chủ ví yêu cầu trợ lý xử lý hóa đơn, trợ lý phải đọc văn bản từ nguồn bên ngoài như ghi chú hóa đơn hoặc email. Văn bản này có thể chứa chỉ dẫn ẩn nhằm điều hướng sai hành động của trợ lý, ví dụ thay đổi người nhận hoặc số tiền so với hóa đơn gốc trong cơ sở dữ liệu.

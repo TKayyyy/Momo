@@ -25,7 +25,7 @@ import {
   FinTrustLogo,
   MoMoOpenMark,
 } from '../components/FinTrustLogo'
-import { MoniLivingOrb } from '../components/MoniLivingOrb'
+import { AssistantOrb } from '../components/AssistantOrb'
 import { ScrollyStorySection } from '../components/ScrollyStorySection'
 import { COMPETITION, type ScenarioId } from '../data/momoContent'
 import type { MetaInfo, Run, TabKey, UserInfo, Wallet } from '../types'
@@ -93,7 +93,7 @@ export function SecurityHomeScreen({ meta, busy, onNavigate }: Props) {
     function syncFloatingDock() {
       const finaleTop = finaleRef.current?.getBoundingClientRect().top ?? Infinity
 
-      // Hidden on Hero Stage 1 (Sky + Piggy); glides up once entering Hero Stage 2 (Moni Orb),
+      // Hidden on Hero Stage 1 (Sky + Piggy); glides up once entering Hero Stage 2 (FinTrust Orb),
       // and hides right before Scene 5 (Team signature + big Demo Portal + Footer).
       const pastHeroStage1 = window.scrollY > window.innerHeight * 0.62
       const beforeFinale = finaleTop > window.innerHeight - 88
@@ -109,7 +109,7 @@ export function SecurityHomeScreen({ meta, busy, onNavigate }: Props) {
     }
   }, [])
 
-  // 2-Stage Sticky Hero Choreography (Stage 1: Sky & Piggy -> Stage 2: Pink Mist & Moni AI Orb)
+  // 2-Stage Sticky Hero Choreography (Stage 1: Sky & Piggy -> Stage 2: Pink Mist & FinTrust Orb)
   const { scrollYProgress: rawHero } = useScroll({
     target: heroRef,
     offset: ['start start', 'end end'],
@@ -160,7 +160,7 @@ export function SecurityHomeScreen({ meta, busy, onNavigate }: Props) {
           SCENE 1 · TWO-STAGE STICKY HERO (195svh)
           - Stage A (top): Blue Sky + Giant -45° Phone Balloon + Piggy Bank
           - Stage B (scroll): Sky & Piggy pan up into Pink Mist, Headline stays
-            pinned on the left while Winking 3D Moni Orb + 4 Glowing Pills appear
+            pinned on the left while Winking 3D FinTrust Orb + 4 Glowing Pills appear
             on the right & Scene 2 ("Khát vọng...") rises at the bottom!
          ===================================================================== */}
       <section ref={heroRef} className="relative h-[195svh] w-full bg-[#FDF4F9]">
@@ -297,7 +297,7 @@ export function SecurityHomeScreen({ meta, busy, onNavigate }: Props) {
                 </g>
               </svg>
 
-              {/* Silky Mist Dissolution into Stage B Pink Mist (#FFF0F6 matches Moni video!) */}
+              {/* Silky Mist Dissolution into Stage B Pink Mist (#FFF0F6 matches FinTrust video!) */}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-b from-transparent via-[#FFF0F6]/90 to-[#FFF0F6]"
@@ -313,20 +313,23 @@ export function SecurityHomeScreen({ meta, busy, onNavigate }: Props) {
             />
           </motion.div>
 
-          {/* Pinned 2-Column Stage: Stationary Left Headline + Stage B Living 3D Moni GIF Orb */}
+          {/* Pinned 2-Column Stage: Stationary Left Headline + Stage B Living 3D FinTrust GIF Orb */}
           <div className="relative z-10 mx-auto grid h-full w-full max-w-6xl grid-cols-1 content-center items-center gap-5 px-6 pt-10 pb-[8svh] sm:pt-0 md:px-12 lg:grid-cols-12 lg:gap-0">
             <div className="lg:col-span-6">
               <h1 className="font-momo-display text-[34px] leading-[1.13] tracking-[-0.02em] text-[#1D1820] sm:text-[54px] lg:text-[62px]">
-                FinTrust nay là
+                Trợ lý FinTrust
                 <br />
-                lá chắn bảo vệ
+                thanh toán an toàn
                 <br />
-                trợ thủ{' '}
+                với{' '}
                 <span className="bg-gradient-to-r from-[#7B1FA2] via-[#AE18B9] to-[#E92E96] bg-clip-text text-transparent">
                   AI
                 </span>
                 <AiSparkleTwins />
               </h1>
+              <p className="mt-4 max-w-md text-sm font-semibold leading-relaxed text-[#574D53] sm:text-base">
+                Do đội IT Du Ký phát triển: đọc thông tin hóa đơn, chuẩn bị thanh toán và kiểm tra quyền trước khi chủ ví xác nhận.
+              </p>
             </div>
 
             <motion.div
@@ -337,7 +340,7 @@ export function SecurityHomeScreen({ meta, busy, onNavigate }: Props) {
               }
               className="mt-4 flex justify-center will-change-transform lg:col-span-6 lg:mt-0"
             >
-              <MoniLivingOrb prefersReducedMotion={prefersReducedMotion} />
+              <AssistantOrb prefersReducedMotion={prefersReducedMotion} />
             </motion.div>
           </div>
 
@@ -818,7 +821,7 @@ export function SecurityHomeScreen({ meta, busy, onNavigate }: Props) {
                   Mở trang Demo trải nghiệm trực tiếp
                 </div>
                 <div className="truncate font-semibold text-[#6B5D65]">
-                  Trợ thủ Tài chính MoMo × FinTrust
+                  Trợ lý thanh toán FinTrust · Đội IT Du Ký
                 </div>
               </div>
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#D82D8B] to-[#A50064] text-white shadow-xs transition-transform group-hover:scale-105 sm:h-10 sm:w-10">

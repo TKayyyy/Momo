@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { CheckCircle2, Fingerprint, ShieldCheck, X } from 'lucide-react'
 import { money } from '../api'
 import type { Run } from '../types'
-import { FinTrustLogo, MoMoOpenMark } from './FinTrustLogo'
+import { FinTrustLogo } from './FinTrustLogo'
 
 type Props = {
   open: boolean
@@ -65,9 +65,6 @@ export function ApprovalModal({ open, run, busy, error, onApprove, onClose }: Pr
               </button>
 
               <div className="flex items-center gap-2.5">
-                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-xs">
-                  <MoMoOpenMark size={22} color="#FFFFFF" />
-                </span>
                 <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-xs">
                   <FinTrustLogo variant="symbol" theme="monochrome-white" size={22} decorative />
                 </span>

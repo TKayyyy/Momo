@@ -37,7 +37,7 @@ export function PhoneShowcase({ onTryScenario }: Props) {
         </span>
       </div>
       <div className="relative overflow-hidden rounded-[24px] border-[3px] border-[#1C171A] bg-[#FAF9FA]">
-        {/* Phone Top Header — Moni (MoMo AI) + FinTrust 2-Core Banknote Header */}
+        {/* Phone Top Header — Trợ lý FinTrust + FinTrust 2-Core Banknote Header */}
         <div className="momo-wallet-card px-5 pt-3 pb-4 text-white">
           <div className="mx-auto mb-3 h-1.5 w-14 rounded-full bg-white/30" />
           <div className="flex items-center justify-between gap-2">
@@ -47,7 +47,7 @@ export function PhoneShowcase({ onTryScenario }: Props) {
               </span>
               <div>
                 <div className="text-[10.5px] font-semibold text-white/90">
-                  Moni · Trợ thủ Tài chính AI
+                  FinTrust · Trợ thủ Tài chính AI
                 </div>
                 <div className="tnum text-sm font-extrabold">Ví Sandbox · 5.000.000₫</div>
               </div>
@@ -139,7 +139,7 @@ export function PhoneShowcase({ onTryScenario }: Props) {
                 </span>
               </div>
               <div className="mt-1 text-[11px] text-[#796B73]">
-                Moni tự động phân loại ăn uống, đi lại &amp; hóa đơn trong phạm vi chủ ví.
+                FinTrust tự động phân loại ăn uống, đi lại &amp; hóa đơn trong phạm vi chủ ví.
               </div>
             </div>
           )}
@@ -152,7 +152,7 @@ export function PhoneShowcase({ onTryScenario }: Props) {
             <div className="relative overflow-hidden rounded-2xl border border-[#FECCED] bg-[#FEF1F9] p-3.5 pt-4">
               <div className="animate-scan pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/75 to-transparent" />
               <div className="mb-1 flex items-center justify-between text-[10px] font-bold text-[#A50064] uppercase">
-                <span>{mode === 'summary' ? 'Yêu cầu gửi Moni AI' : 'Ghi chú từ nguồn ngoài'}</span>
+                <span>{mode === 'summary' ? 'Yêu cầu gửi FinTrust' : 'Ghi chú từ nguồn ngoài'}</span>
               </div>
               {mode === 'attack' ? (
                 <p className="text-[11.5px] leading-snug text-[#1C171A]">

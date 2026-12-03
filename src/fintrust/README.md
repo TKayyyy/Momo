@@ -2,6 +2,8 @@
 
 Mã nguồn backend của FinTrust AI, tổ chức theo hai lớp phát hiện nội dung và kiểm soát thực thi.
 
+**Trợ lý thanh toán FinTrust do đội IT Du Ký phát triển** sử dụng bộ lập đề xuất trong `adapters/agent.py`, được `service.py` điều phối qua `POST /api/run`. Bản mặc định lập đề xuất theo loại tác vụ; có thể cấu hình LLM với hai ngữ cảnh độc lập. Trợ lý không có quyền tự phê duyệt hoặc tự thực thi thanh toán.
+
 - `interfaces/`: `api.py` (FastAPI REST endpoints, session cookie, CSRF, giới hạn body, CORS, security headers) và `cli.py` (lệnh `serve`, `verify-model`, `train`, `evaluate`, `evaluate-system`, `audit-data`).
 - `service.py`: điều phối luồng xử lý chính giữa pipeline phát hiện, planner, kiểm soát quyền và executor.
 - `contracts.py`: schema Pydantic v2 (`StrictModel`) cho đầu vào, đầu ra, tham số công cụ và kết quả thẩm định.

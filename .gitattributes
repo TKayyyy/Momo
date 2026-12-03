@@ -1,5 +1,6 @@
 # Preserve the exact bytes used by dataset/checkpoint lineage and training code locks.
 * text=auto
+*.pdf binary
 /datasets/** -text
 /models/** -text
 /training/** -text

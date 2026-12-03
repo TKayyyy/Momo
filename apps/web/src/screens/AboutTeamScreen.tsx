@@ -173,9 +173,9 @@ export function AboutTeamScreen({ onNavigate }: Props) {
                   Giữ nguyên sự ấm áp một chạm, thêm một người gác cổng tận tâm
                 </h2>
                 <p className="mt-2.5 text-sm leading-relaxed text-[#574D53]">
-                  FinTrust ra đời như một lớp bảo vệ âm thầm đi cạnh Moni: để trợ thủ thoải mái trò
-                  chuyện và gợi ý, còn chiếc chìa khóa mở Ví luôn được đối chiếu cẩn thận và trao
-                  về tận tay bạn.
+                  Đội IT Du Ký phát triển trợ lý thanh toán FinTrust cùng cổng bảo vệ hai lớp:
+                  trợ lý đọc hóa đơn và chuẩn bị đề xuất, còn quyền thực hiện được kiểm tra độc lập
+                  trước khi chủ ví xác nhận.
                 </p>
               </div>
             </motion.div>
@@ -349,7 +349,7 @@ export function AboutTeamScreen({ onNavigate }: Props) {
 
             <p className="mx-auto mt-2.5 max-w-lg text-sm leading-relaxed text-[#574D53] sm:text-[15px]">
               Mời bạn bước sang trang Demo để tự tay chạm thử các tình huống thanh toán hóa đơn và
-              trò chuyện cùng trợ thủ Moni nhé.
+              trò chuyện cùng trợ thủ FinTrust nhé.
             </p>
 
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">

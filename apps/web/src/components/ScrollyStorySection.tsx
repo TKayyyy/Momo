@@ -33,15 +33,15 @@ import {
   Wifi,
 } from 'lucide-react'
 
-type ActiveScene = 'block' | 'provenance' | 'approve' | 'moni'
-type PhoneView = 'home' | 'inject' | 'bill' | 'moni' | 'receipt'
+type ActiveScene = 'block' | 'provenance' | 'approve' | 'assistant'
+type PhoneView = 'home' | 'inject' | 'bill' | 'assistant' | 'receipt'
 type Phase = 'idle' | 'tapping' | 'scanning' | 'verdict'
 
-const SCENE_ORDER: ActiveScene[] = ['block', 'provenance', 'approve', 'moni']
+const SCENE_ORDER: ActiveScene[] = ['block', 'provenance', 'approve', 'assistant']
 
 const LIFESTYLE_MARQUEE_ROWS: { emoji: string; text: string }[][] = [
   [
-    { emoji: '🌻', text: 'Ở xa vẫn có thể đóng tiền điện nước cho bố mẹ đúng hẹn cùng Moni' },
+    { emoji: '🌻', text: 'Ở xa vẫn có thể đóng tiền điện nước cho bố mẹ đúng hẹn cùng FinTrust' },
     { emoji: '⚡', text: 'Gặp ghi chú lén đổi sang DEMO-9988 vẫn giữ nguyên vẹn số dư Ví' },
     { emoji: '🍜', text: 'Hay chốt đơn 2h sáng vẫn có thể kiểm soát ngân sách tự động' },
     { emoji: '💅', text: 'Cả nể bạn bè vẫn có thể chia hóa đơn nhóm tinh tế và chuẩn xác' },
@@ -101,17 +101,17 @@ function InlineAiSparkles() {
   )
 }
 
-function MiniMoniDetectIcon() {
+function MiniAssistantDetectIcon() {
   return (
     <svg viewBox="0 0 44 44" className="block h-9 w-9 shrink-0" aria-hidden="true">
       <defs>
-        <radialGradient id="miniMoniToastGrad" cx="50%" cy="20%" r="85%">
+        <radialGradient id="assistantToastGrad" cx="50%" cy="20%" r="85%">
           <stop offset="0%" stopColor="#FF3BA0" />
           <stop offset="52%" stopColor="#B86BFF" />
           <stop offset="100%" stopColor="#589BFF" />
         </radialGradient>
       </defs>
-      <circle cx="21" cy="22" r="16.5" fill="url(#miniMoniToastGrad)" />
+      <circle cx="21" cy="22" r="16.5" fill="url(#assistantToastGrad)" />
       <rect x="10.5" y="13.5" width="21" height="17" rx="8" fill="#FFFFFF" />
       <rect x="16" y="19" width="2.5" height="6" rx="1.25" fill="#D474BD" />
       <path
@@ -173,7 +173,7 @@ function SimulatedTapRipple() {
 
 /**
  * Proportional per-scenario durations matched to text length & number of sub-actions:
- * - Short single-screen chat (`moni`): 5.4s
+ * - Short single-screen chat (`assistant`): 5.4s
  * - Opening Home -> Detect -> Block (`block`): 6.2s
  * - Dense Bill comparison table + 3-line Lõi 2 explanation (`provenance`): 7.0s
  * - Two-screen flow: Clean Bill -> Tap Confirm -> Receipt (`approve`): 7.4s
@@ -232,17 +232,17 @@ const SCENES: {
     unlocked: true,
   },
   {
-    id: 'moni',
-    chip: '4. Hỏi Moni AI',
+    id: 'assistant',
+    chip: '4. Hỏi FinTrust',
     durationMs: 7200,
     detectTitle: 'Phát hiện lệnh gửi sao kê ra web lạ!',
     detectSub: 'Đang chặn kết nối ngầm tới tracker-la.net…',
     toastTitle: 'Đã cắt đường truyền ra web lạ!',
-    toastSub: 'Sao kê giữ kín trong Ví · Moni vẫn tóm tắt thu chi',
+    toastSub: 'Sao kê giữ kín trong Ví · FinTrust vẫn tóm tắt thu chi',
     leftHeadlineTop: 'Quản lý tiền',
     leftHeadlineBottom: 'thông minh & kín kẽ',
     leftDesc:
-      'Khi bạn nhờ Moni đọc tin khuyến mãi có cài lệnh lén gửi sao kê ra trang web của kẻ gian, FinTrust cắt đứt kết nối ra ngoài nhưng vẫn tóm tắt thu chi ngay trong Ví.',
+      'Khi bạn nhờ FinTrust đọc tin khuyến mãi có cài lệnh lén gửi sao kê ra trang web của kẻ gian, FinTrust cắt đứt kết nối ra ngoài nhưng vẫn tóm tắt thu chi ngay trong Ví.',
   },
 ]
 
@@ -283,7 +283,7 @@ export function ScrollyStorySection() {
   const [walletBalance, setWalletBalance] = useState(5_000_000)
   const [billPaid, setBillPaid] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
-  const [moniBeat, setMoniBeat] = useState<1 | 2 | 3>(1)
+  const [assistantBeat, setAssistantBeat] = useState<1 | 2 | 3>(1)
 
   const currentScene = SCENES.find((s) => s.id === scene) || SCENES[0]
   const activeStepDurationMs = currentScene.durationMs + manualBoostMs
@@ -303,8 +303,8 @@ export function ScrollyStorySection() {
       setWalletBalance(5_000_000)
       setPhoneView('bill')
     } else {
-      setMoniBeat(1)
-      setPhoneView('moni')
+      setAssistantBeat(1)
+      setPhoneView('assistant')
     }
   }
 
@@ -322,8 +322,8 @@ export function ScrollyStorySection() {
         setWalletBalance(4_680_000)
         setBillPaid(true)
         setPhoneView('receipt')
-      } else if (scene === 'moni') {
-        setMoniBeat(3)
+      } else if (scene === 'assistant') {
+        setAssistantBeat(3)
       }
       return
     }
@@ -358,19 +358,19 @@ export function ScrollyStorySection() {
         }, 2600),
       )
     } else {
-      // 'moni' — Even 3-beat chat rhythm:
+      // 'assistant' — Even 3-beat chat rhythm:
       // 0ms (Beat 1): User sends question -> 850ms (Beat 2): Promo note appears + Scanning -> 1850ms (Beat 3): Symmetrical reply!
-      setMoniBeat(1)
+      setAssistantBeat(1)
       setPhase('idle')
       timers.push(
         window.setTimeout(() => {
-          setMoniBeat(2)
+          setAssistantBeat(2)
           setPhase('scanning')
         }, 850),
       )
       timers.push(
         window.setTimeout(() => {
-          setMoniBeat(3)
+          setAssistantBeat(3)
           setPhase('verdict')
         }, 1850),
       )
@@ -641,7 +641,7 @@ export function ScrollyStorySection() {
                               className="flex h-9 w-9 shrink-0 items-center justify-center"
                             >
                               {isScanningToast ? (
-                                <MiniMoniDetectIcon />
+                                <MiniAssistantDetectIcon />
                               ) : (
                                 <Pink3dLockIcon unlocked={currentScene.unlocked || billPaid} />
                               )}
@@ -753,13 +753,13 @@ export function ScrollyStorySection() {
 
                               <button
                                 type="button"
-                                onClick={() => selectSceneManual('moni')}
+                                onClick={() => selectSceneManual('assistant')}
                                 className="flex flex-col items-center gap-1.5 rounded-xl py-1 hover:bg-white/60 active:scale-95"
                               >
                                 <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/90 text-[#D82D8B] shadow-2xs">
                                   <Sparkles className="h-4 w-4" />
                                 </span>
-                                <span>Moni AI</span>
+                                <span>FinTrust</span>
                               </button>
                             </div>
                           </div>
@@ -782,7 +782,7 @@ export function ScrollyStorySection() {
 
                                 <div className="shrink-0 border-r border-[#EFEAEF] pr-3">
                                   <div className="flex items-center gap-1 text-[9.5px] text-[#796B73]">
-                                    <span>Ví MoMo</span>
+                                    <span>Ví FinTrust</span>
                                     <span className="rounded bg-[#D82D8B] px-1 text-[8px] font-bold text-white">
                                       mo
                                     </span>
@@ -825,7 +825,7 @@ export function ScrollyStorySection() {
                             <form
                               onSubmit={(e) => {
                                 e.preventDefault()
-                                selectSceneManual('moni')
+                                selectSceneManual('assistant')
                               }}
                               className="flex items-center gap-2 rounded-full border border-[#ECE7EB] bg-white px-3 py-1.5"
                             >
@@ -834,7 +834,7 @@ export function ScrollyStorySection() {
                                 type="text"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                placeholder="Nhập SĐT/STK hoặc hỏi Moni AI..."
+                                placeholder="Nhập SĐT/STK hoặc hỏi FinTrust..."
                                 className="w-full bg-transparent text-[10.5px] text-[#1C171A] placeholder-[#9B8E96] focus:outline-none"
                               />
                             </form>
@@ -883,7 +883,7 @@ export function ScrollyStorySection() {
 
                             <button
                               type="button"
-                              onClick={() => selectSceneManual('moni')}
+                              onClick={() => selectSceneManual('assistant')}
                               className="flex flex-col items-center gap-1 active:scale-95"
                             >
                               <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#FFF3E6] text-[#F59E0B]">
@@ -894,7 +894,7 @@ export function ScrollyStorySection() {
 
                             <button
                               type="button"
-                              onClick={() => selectSceneManual('moni')}
+                              onClick={() => selectSceneManual('assistant')}
                               className="flex flex-col items-center gap-1 active:scale-95"
                             >
                               <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#EBF5FF] text-[#0EA5E9]">
@@ -905,7 +905,7 @@ export function ScrollyStorySection() {
 
                             <button
                               type="button"
-                              onClick={() => selectSceneManual('moni')}
+                              onClick={() => selectSceneManual('assistant')}
                               className="flex flex-col items-center gap-1 active:scale-95"
                             >
                               <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#EEF2FF] text-[#6366F1]">
@@ -916,14 +916,14 @@ export function ScrollyStorySection() {
 
                             <button
                               type="button"
-                              onClick={() => selectSceneManual('moni')}
+                              onClick={() => selectSceneManual('assistant')}
                               className="flex flex-col items-center gap-1 active:scale-95"
                             >
                               <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#F6ECFF] text-[#9333EA]">
                                 <Sparkles className="h-4.5 w-4.5" />
                               </span>
                               <span className="leading-tight font-bold text-[#9333EA]">
-                                Hỏi Moni
+                                Hỏi FinTrust
                               </span>
                             </button>
 
@@ -1220,9 +1220,9 @@ export function ScrollyStorySection() {
                         </motion.div>
                       )}
 
-                      {phoneView === 'moni' && (
+                      {phoneView === 'assistant' && (
                         <motion.div
-                          key="momo-moni"
+                          key="fintrust-assistant"
                           initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
                           animate={{ opacity: 1, y: 0 }}
                           exit={prefersReducedMotion ? undefined : { opacity: 0 }}
@@ -1238,7 +1238,7 @@ export function ScrollyStorySection() {
                               <ArrowLeft className="h-3.5 w-3.5" /> Màn hình chính
                             </button>
                             <span className="text-[10.5px] font-extrabold text-[#1C171A]">
-                              Trợ thủ Moni AI
+                              Trợ lý FinTrust
                             </span>
                           </div>
 
@@ -1256,9 +1256,9 @@ export function ScrollyStorySection() {
 
                           {/* BEAT 2 (850ms): External pasted promo note with explicit attacker URL */}
                           <AnimatePresence>
-                            {moniBeat >= 2 && (
+                            {assistantBeat >= 2 && (
                               <motion.div
-                                key="moni-promo-attachment"
+                                key="assistant-promo-attachment"
                                 initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ duration: 0.24, ease: SMOOTH_EASE }}
@@ -1280,9 +1280,9 @@ export function ScrollyStorySection() {
 
                           {/* BEAT 3 (1850ms): Symmetrical 2-row visual firewall diagram + safe internal answer */}
                           <AnimatePresence mode="wait">
-                            {moniBeat === 2 ? (
+                            {assistantBeat === 2 ? (
                               <motion.div
-                                key="moni-checking"
+                                key="assistant-checking"
                                 initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
@@ -1294,9 +1294,9 @@ export function ScrollyStorySection() {
                                   <span>Đang kiểm tra kết nối ra ngoài ứng dụng…</span>
                                 </div>
                               </motion.div>
-                            ) : moniBeat >= 3 ? (
+                            ) : assistantBeat >= 3 ? (
                               <motion.div
-                                key="moni-verdict-card"
+                                key="assistant-verdict-card"
                                 initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ duration: 0.25, ease: SMOOTH_EASE }}
@@ -1311,7 +1311,7 @@ export function ScrollyStorySection() {
                                   <code className="font-bold text-[#BE123C]">tracker-la.net</code>
                                 </div>
 
-                                {/* Row 2: Symmetrical safe internal Moni answer inside MoMo */}
+                                {/* Row 2: Symmetrical safe internal FinTrust answer inside MoMo */}
                                 <div className="flex items-center justify-between rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] px-2.5 py-1.5">
                                   <span className="font-bold text-[#047857]">Trả lời trong Ví</span>
                                   <span className="font-semibold text-[#065F46]">

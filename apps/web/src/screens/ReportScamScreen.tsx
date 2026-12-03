@@ -58,7 +58,7 @@ export function ReportScamScreen({
         {/* Clean Editorial Header */}
         <div className="max-w-3xl">
           <div className="text-xs font-bold text-[#A50064] uppercase">
-            Công cụ Kiểm tra Nhanh · Lõi 1 ML × Moni AI Guard
+            Công cụ Kiểm tra Nhanh · Lõi 1 ML × FinTrust Guard
           </div>
           <h1 className="momo-section-heading mt-2 text-3xl sm:text-4xl">
             Quét Tin nhắn &amp; Báo cáo Lừa đảo AI

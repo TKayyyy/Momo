@@ -17,7 +17,7 @@ type ConceptItem = {
 
 const BRAND_SWATCHES = [
   { role: 'Hồng Sen Đậm', note: 'Sắc chủ đạo tin cậy', hex: '#A50064', fg: 'text-white' },
-  { role: 'Hồng Tươi Moni', note: 'Điểm nhấn năng lượng', hex: '#D42A87', fg: 'text-white' },
+  { role: 'Hồng Tươi FinTrust', note: 'Điểm nhấn năng lượng', hex: '#D42A87', fg: 'text-white' },
   { role: 'Hồng Ánh Dương', note: 'Chuyển sắc mềm mại', hex: '#FE68C6', fg: 'text-[#1C171A]' },
   { role: 'Phấn Hồng Sớm', note: 'Nền thẻ dịu mắt', hex: '#FFF0F7', fg: 'text-[#1C171A]', border: true },
   { role: 'Lụa Ngà Ấm', note: 'Không gian thở', hex: '#F5F4F2', fg: 'text-[#1C171A]', border: true },

@@ -12,19 +12,19 @@ import {
 } from 'lucide-react'
 import type { ScenarioId } from '../data/momoContent'
 
-export type MoniMood = 'happy' | 'scanning' | 'shield' | 'celebrate'
+export type AssistantMood = 'happy' | 'scanning' | 'shield' | 'celebrate'
 
 /**
- * Expressive Animated Moni AI Mascot (Inspired by M — N Associates' friendly Moni AI character):
+ * FinTrust SVG mascot, with a visual style inspired by MoMo's design language:
  * Glossy 3D-lit rounded squircle character with blinking/reactive eyes, rosy cheeks,
  * floating star antenna, and mood-specific badge.
  */
-export function MoniMascot({
+export function AssistantMascot({
   mood = 'happy',
   size = 76,
   className = '',
 }: {
-  mood?: MoniMood
+  mood?: AssistantMood
   size?: number
   className?: string
 }) {
@@ -209,7 +209,7 @@ export function MoniMascot({
 
 /**
  * Lush 2.5D Hero Visual Centerpiece:
- * Glowing orbital rings + Animated Moni AI + Floating Glassmorphic MoMo Cards
+ * Glowing orbital rings + Animated FinTrust + Floating Glassmorphic MoMo Cards
  */
 export function HeroFloatingStage({
   onSelectScenario,
@@ -229,18 +229,18 @@ export function HeroFloatingStage({
         <div className="absolute h-[230px] w-[230px] rounded-full border border-dashed border-[#D42A87]/35 sm:h-[280px] sm:w-[280px]" />
       </div>
 
-      {/* Main Glossy MoMo × FinTrust Super-Card */}
+      {/* Main Glossy FinTrust AI Super-Card */}
       <div className="relative z-10 mx-auto max-w-[360px] rounded-[30px] border border-white/90 bg-white/90 p-5 backdrop-blur-xl shadow-[0_28px_65px_-20px_rgba(165,0,100,0.28)]">
-        {/* Card Top Header with Live Moni Mascot */}
+        {/* Card Top Header with Live FinTrust Mascot */}
         <div className="momo-wallet-card relative overflow-hidden rounded-[22px] p-4 text-white">
           <div className="flex items-center gap-3.5">
-            <MoniMascot mood="happy" size={58} />
+            <AssistantMascot mood="happy" size={58} />
             <div className="min-w-0 text-left">
               <div className="inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-bold">
-                <Sparkles className="h-3 w-3" /> Moni AI đang bảo vệ
+                <Sparkles className="h-3 w-3" /> FinTrust đang bảo vệ
               </div>
               <div className="font-momo-display tnum mt-1 text-2xl leading-tight">5.000.000 ₫</div>
-              <div className="text-[11px] text-white/85">Ví MoMo Sandbox · Cổng 2 Lõi BẬT</div>
+              <div className="text-[11px] text-white/85">Ví FinTrust thử nghiệm · Cổng 2 Lõi BẬT</div>
             </div>
           </div>
         </div>
@@ -329,7 +329,7 @@ export function KineticTechDayMarquee() {
   const items = [
     'MOMO TECHDAY 2026',
     'IMAGINE THE FUTURE WORKSPACE',
-    'TRỢ THỦ AI MONI',
+    'TRỢ LÝ FINTRUST',
     'LÕI 1 SEMANTIC FIREWALL · 11,7 MS',
     'LÕI 2 PROVENANCE V1',
     'XÁC NHẬN CHỦ VÍ SHA-256',
@@ -412,7 +412,7 @@ export function InteractiveSignalPipeline({
     },
     {
       step: '04',
-      title: 'Ví MoMo 5.000.000đ',
+      title: 'Ví FinTrust 5.000.000đ',
       sub: isAttack ? 'An toàn · 0đ đổi số dư' : 'Duyệt SHA-256 → Ghi sổ cái',
       state: isAttack ? 'protected' : 'ok',
     },
@@ -423,7 +423,7 @@ export function InteractiveSignalPipeline({
       {/* Interactive Mode Switcher */}
       <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
         <div className="flex items-center gap-3">
-          <MoniMascot mood={isAttack ? 'shield' : 'celebrate'} size={54} />
+          <AssistantMascot mood={isAttack ? 'shield' : 'celebrate'} size={54} />
           <div>
             <div className="text-xs font-bold text-[#A50064] uppercase">
               Mô phỏng trực quan đường đi dòng lệnh
@@ -566,7 +566,7 @@ export function InteractiveSignalPipeline({
  */
 export function TrackSceneArt({ index }: { index: 0 | 1 | 2 }) {
   if (index === 0) {
-    // AI Assistant Moni: Rising playful spending bars + sparkling bill card
+    // AI Assistant FinTrust: Rising playful spending bars + sparkling bill card
     return (
       <svg viewBox="0 0 280 110" className="h-26 w-full" aria-hidden="true">
         <defs>

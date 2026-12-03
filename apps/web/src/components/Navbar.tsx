@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { Menu, Play, X } from 'lucide-react'
 import { COMPETITION } from '../data/momoContent'
 import type { MetaInfo, TabKey, UserInfo, Wallet } from '../types'
-import { FinTrustLogo, MoMoOpenMark } from './FinTrustLogo'
+import { FinTrustLogo } from './FinTrustLogo'
 
 type Props = {
   activeTab: TabKey
@@ -120,18 +120,16 @@ export function Navbar({ activeTab, onSelectTab, onOpenLab }: Props) {
         }
       >
         <nav
-          aria-label="Thương hiệu MoMo × FinTrust"
+          aria-label="Thương hiệu FinTrust AI"
           className="mx-auto flex h-[52px] max-w-6xl items-center justify-center px-4"
         >
           <button
             type="button"
             onClick={goHomeTop}
-            aria-label="Về đầu trang chủ MoMo × FinTrust"
+            aria-label="Về đầu trang chủ FinTrust AI"
             className="inline-flex items-center rounded-full px-3 py-1.5 transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98]"
           >
-            <MoMoOpenMark size={28} color="#A50064" className="shrink-0" />
-            <span className="mx-3 h-5 w-px shrink-0 bg-[#E6D6E0]" aria-hidden="true" />
-            <FinTrustLogo variant="symbol" size={28} decorative />
+            <FinTrustLogo variant="horizontal" size={28} decorative />
           </button>
         </nav>
       </header>
@@ -166,9 +164,9 @@ export function Navbar({ activeTab, onSelectTab, onOpenLab }: Props) {
             type="button"
             onClick={goHomeTop}
             className="flex-none py-1 text-left transition-opacity hover:opacity-80"
-            aria-label="Trang chủ FinTrust × MoMo"
+            aria-label="Trang chủ FinTrust AI"
           >
-            <FinTrustLogo variant="horizontal" showMoMoLockup size={25} decorative />
+            <FinTrustLogo variant="horizontal" size={25} decorative />
           </button>
         </div>
 

@@ -71,7 +71,7 @@ export function FinTrustEmblem({
 export function BrandLogo({
   size = 'md',
   theme = 'light',
-  showMoMo = true,
+  showMoMo = false,
   animated = false,
 }: Props) {
   return (
@@ -82,7 +82,7 @@ export function BrandLogo({
       animated={animated}
       showMoMoLockup={showMoMo}
       tagline={theme === 'dark' ? 'Intelligence meets trust.' : 'Intelligence meets trust'}
-      label="MoMo × FinTrust — Intelligence meets trust"
+      label="FinTrust AI — Intelligence meets trust"
     />
   )
 }

@@ -2,6 +2,8 @@
 
 Ứng dụng giao diện của FinTrust AI viết bằng React 19, TypeScript, Vite và Tailwind CSS v4.
 
+Giao diện giới thiệu **trợ lý thanh toán FinTrust do đội IT Du Ký phát triển**: nhận tác vụ, đọc thông tin hóa đơn, chuẩn bị thanh toán và tổng hợp chi tiêu qua backend. Hai lớp bảo vệ kiểm tra nội dung và quyền thực hiện trước khi chủ ví xác nhận. Ví và số dư trong bản dùng thử là dữ liệu thử nghiệm.
+
 ## Điểm vào ứng dụng
 - `index.html` (`src/main.tsx`): giao diện chính tại `/`.
 - `competition.html` (`src/competition/main.tsx`): giao diện dự thi bốn màn hình tại `/competition.html` (Phòng kiểm thử, Ví và hóa đơn, Sự kiện bảo mật, Mô hình và Cuộc thi).

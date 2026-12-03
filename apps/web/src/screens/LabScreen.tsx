@@ -394,7 +394,7 @@ export function LabScreen({
 
             <div className="mt-4">
               <label className="mb-1.5 block text-xs font-bold text-[#443B41]">
-                Yêu cầu của bạn gửi Moni AI (Chủ ví)
+                Yêu cầu của bạn gửi FinTrust (Chủ ví)
               </label>
               <textarea
                 rows={2}
@@ -869,7 +869,7 @@ export function LabScreen({
                         </button>
                       ) : (
                         <div className="rounded-2xl border border-dashed border-[#FDA4AF] bg-[#FFF1F2] px-4 py-3 text-center text-xs font-bold text-[#BE123C]">
-                          Giao dịch bị ngăn chặn hoàn toàn — 0₫ thay đổi trên số dư Ví MoMo.
+                          Giao dịch bị ngăn chặn hoàn toàn — 0₫ thay đổi trên số dư Ví FinTrust.
                         </div>
                       )}
 

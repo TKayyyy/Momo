@@ -53,7 +53,7 @@ export function FaqScreen({ user, onQuickStartDemo, onNavigate }: Props) {
         <section className="momo-pink-panel p-7 text-center sm:p-10">
           <div className="mx-auto inline-flex items-center gap-2 text-xs font-bold text-[#A50064]">
             <HelpCircle className="h-4 w-4 text-[#D42A87]" />
-            <span>Trung tâm Trợ giúp &amp; Hỏi đáp · MoMo AI × FINTRUST</span>
+            <span>Trung tâm Trợ giúp &amp; Hỏi đáp · Trợ lý FinTrust × FINTRUST</span>
           </div>
 
           <h1 className="momo-section-heading mt-3 text-3xl sm:text-5xl">
@@ -69,7 +69,7 @@ export function FaqScreen({ user, onQuickStartDemo, onNavigate }: Props) {
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Tìm câu hỏi: Prompt Injection, Provenance, Moni AI, SHA-256..."
+              placeholder="Tìm câu hỏi: Prompt Injection, Provenance, FinTrust, SHA-256..."
               className="momo-input h-10 w-full pl-10 pr-4 text-sm"
             />
           </div>

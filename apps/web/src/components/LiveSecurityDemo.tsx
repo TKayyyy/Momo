@@ -311,7 +311,7 @@ export function LiveSecurityDemo({
                 <FinTrustLogo variant="symbol" size={28} decorative />
                 <div>
                   <div className="text-xs font-bold text-[#1C171A]">
-                    Moni (MoMo AI) · Cổng FinTrust
+                    Trợ lý FinTrust · Cổng FinTrust
                   </div>
                   <div className="text-[11px] text-[#574D53]">Đối chiếu đầu vào thực tế</div>
                 </div>

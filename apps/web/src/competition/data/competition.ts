@@ -6,9 +6,9 @@ export const COMPETITION = {
   teamName: 'IT Du Ký',
   teamCode: 'TD26-T9B9QF',
   affiliation: 'Khoa Mạng máy tính & Truyền thông · ĐH Công nghệ Thông tin (VNUHCM-UIT)',
-  tagline: 'Bảo vệ Trợ lý AI tài chính khỏi Indirect Prompt Injection bằng 2 Lõi độc lập',
+  tagline: 'Trợ lý thanh toán FinTrust do đội IT Du Ký phát triển, tích hợp bảo vệ hai lớp',
   summary:
-    'Khi trợ lý AI đọc hóa đơn, tin nhắn hoặc tài liệu ngoài luồng để hỗ trợ thanh toán trên siêu ứng dụng tài chính, kẻ tấn công có thể giấu chỉ thị độc hại để đánh tráo người nhận hoặc trích xuất lịch sử giao dịch. FINTRUST AI tách hoàn toàn phần phát hiện nội dung (Lõi 1 ML tự huấn luyện) khỏi phần cấp quyền thực thi & truy vết tham số (Lõi 2 Tất định + Xác nhận chủ ví 1 lần).',
+    'Đội IT Du Ký phát triển trợ lý thanh toán FinTrust để đọc thông tin hóa đơn, lập đề xuất và tổng hợp chi tiêu. FINTRUST AI tách phần phát hiện nội dung đáng ngờ khỏi phần kiểm tra quyền thực hiện, đối chiếu nguồn tham số và yêu cầu chủ ví xác nhận. Ví và số dư trong phiên bản dùng thử là dữ liệu thử nghiệm.',
 } as const
 
 export const SCREEN_META: Record<
@@ -23,7 +23,7 @@ export const SCREEN_META: Record<
   },
   wallet: {
     label: 'Ví & hóa đơn',
-    shortLabel: 'Ví MoMo',
+    shortLabel: 'Ví FinTrust',
     eyebrow: 'MÀN HÌNH 02 · VÍ GIẢ LẬP & SỔ CÁI ACID',
     description: 'Theo dõi số dư ví sandbox, hóa đơn có phiên bản kiểm soát và sổ cái giao dịch lưu bền vững trên cơ sở dữ liệu.',
   },
