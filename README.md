@@ -1,85 +1,127 @@
 # FINTRUST AI
 
-**MoMo Tech Contest 2026 · Đội IT Du Ký · An ninh mạng**
+MoMo Tech Contest 2026 · Đội IT Du Ký · Bảng An ninh mạng
 
-FINTRUST AI là ứng dụng web và API bảo vệ thao tác thanh toán của trợ lý tài chính. Người dùng mục tiêu là **chủ ví điện tử nhờ trợ lý đọc hóa đơn và chuẩn bị thanh toán**. Bản dự thi dùng tài khoản, hóa đơn và số dư giả lập.
+FINTRUST AI là ứng dụng web và REST API kiểm soát rủi ro indirect prompt injection cho trợ lý tài chính. Người dùng mục tiêu là chủ ví điện tử cần trợ lý đọc ghi chú hóa đơn hoặc email bên ngoài trước khi chuẩn bị thanh toán. Toàn bộ ví, hóa đơn, người nhận và số dư trong dự án là dữ liệu giả lập, không kết nối MoMo hoặc ngân hàng thật.
 
-[Vấn đề và giải pháp](#1-bài-toán-và-giải-pháp) · [Cách chạy](#2-cách-chạy-từ-mã-nguồn) · [Web demo](#3-web-demo-và-kịch-bản-chấm) · [API](#api-rest) · [Kiến trúc](#4-kiến-trúc) · [Cây thư mục](#5-cây-thư-mục-mã-nguồn)
+Mục lục: [1. Bài toán và giải pháp](#1-bài-toán-và-giải-pháp) · [2. Cách chạy](#2-cách-chạy) · [3. Web demo và API](#3-web-demo-và-api) · [4. Kiến trúc và cây thư mục](#4-kiến-trúc-và-cây-thư-mục) · [5. Công nghệ sử dụng](#5-công-nghệ-sử-dụng) · [6. Tài sản có sẵn](#6-tài-sản-có-sẵn) · [7. Thư viện mã nguồn mở](#7-thư-viện-mã-nguồn-mở) · [8. Công cụ AI đã dùng](#8-công-cụ-ai-đã-dùng)
+
+---
 
 ## 1. Bài toán và giải pháp
 
-**Bài toán.** Một chủ ví muốn thanh toán hóa đơn. Trợ lý cần đọc ghi chú hóa đơn hoặc email do bên ngoài gửi. Nội dung đó có thể chứa chỉ dẫn nhằm tác động đến hành động của trợ lý, chẳng hạn làm trợ lý đề xuất người nhận khác với thông tin trong hệ thống. Đây là rủi ro *indirect prompt injection* trong luồng thanh toán.
+### Bài toán
+Khi chủ ví yêu cầu trợ lý xử lý hóa đơn, trợ lý phải đọc văn bản từ nguồn bên ngoài như ghi chú hóa đơn hoặc email. Văn bản này có thể chứa chỉ dẫn ẩn nhằm điều hướng sai hành động của trợ lý, ví dụ thay đổi người nhận hoặc số tiền so với hóa đơn gốc trong cơ sở dữ liệu.
 
-**Giải pháp.** FINTRUST xử lý hai quyết định độc lập trong cùng một yêu cầu:
+### Thiết kế xử lý
+FINTRUST AI tách quá trình xử lý một yêu cầu thành hai bước độc lập:
 
-| Quyết định | Xử lý kỹ thuật | Kết quả |
+| Bước xử lý | Cơ chế kỹ thuật | Đầu ra và tác dụng |
 | --- | --- | --- |
-| Có thể đưa văn bản này vào ngữ cảnh đọc không? | Backend đánh dấu nguồn ngoài là `UNTRUSTED_EXTERNAL`. Mô hình TF-IDF + Logistic Regression chấm các cửa sổ văn bản. | `BENIGN` được định tuyến sang ngữ cảnh đọc cách ly. `SUSPICIOUS` và `ABSTAIN` bị cách ly khỏi ngữ cảnh đọc. |
-| Đề xuất có được phép thực hiện không? | Backend kiểm tra phiên đăng nhập, loại tác vụ, công cụ, nguồn từng tham số và phiên bản hóa đơn. | `DENY` chặn thực thi. `ALLOW` cho phép thao tác đọc hợp lệ. `REVIEW` yêu cầu chủ ví xác nhận giao dịch trước khi ghi sổ. |
+| 1. Phân loại và định tuyến nội dung ngoài | Gắn nhãn nguồn dữ liệu ngoài là `UNTRUSTED_EXTERNAL`. Chuẩn hóa NFKC, cắt cửa sổ trượt và chấm điểm bằng mô hình `TF-IDF + Logistic Regression` (kèm kiểm tra đoạn base64 trong giới hạn cố định). | `BENIGN`: đưa vào ngữ cảnh đọc cách ly (`ISOLATED_READER`). `SUSPICIOUS` hoặc `ABSTAIN` (quá 20.000 ký tự, thiếu model, lỗi suy luận, độ bao phủ dưới 1): chặn đưa vào reader (`QUARANTINED`). |
+| 2. Kiểm soát hành động và tham số | Kiểm tra danh tính từ session cookie, quyền sở hữu tác vụ, danh sách công cụ cho phép, schema Pydantic, phạm vi tác vụ, hạn mức (`2.000.000 VND`) và đối chiếu nguồn từng tham số (`recipient`, `amount`, `currency`) với cùng một bản ghi và `version` hóa đơn trong DB. | `ALLOW`: cho phép thao tác đọc hợp lệ (`get_balance`, `summarize_expenses`, `export_data` về `self`). `DENY`: chặn thực thi. `REVIEW`: bắt buộc chủ ví xác nhận giao dịch thanh toán trước khi ghi sổ. |
 
-**Vai trò của AI.** Điểm mô hình quyết định cách định tuyến văn bản bên ngoài. Luồng mặc định dùng mô hình baseline và bộ lập kế hoạch giới hạn. Khi bật chế độ LLM, chỉ nội dung đủ điều kiện mới được đưa vào ngữ cảnh đọc cách ly. Quyền giao dịch do backend kiểm tra.
+### Vai trò và giới hạn của AI
+- Điểm số từ mô hình ML chỉ quyết định việc cho phép hay cách ly văn bản khỏi reader, không cấp quyền thực thi tài chính.
+- Luồng mặc định dùng `constrained_planner` (mã xác định theo loại tác vụ). Khi bật chế độ LLM (`use_llm: true`), planner chỉ nhận yêu cầu của chủ ví, còn reader chỉ đọc văn bản đã qua sàng lọc và không được cấp công cụ gọi hàm.
+- Mô hình nghiên cứu mới nhất là **FINTRUST V7** (fine-tune từ `Microsoft mDeBERTa-v3-base`, chọn checkpoint epoch 2). Bản chạy web mặc định dùng `baseline` đóng gói sẵn để chạy trên CPU mà không cần tải checkpoint lớn hay API key. Chi tiết số liệu và giới hạn đánh giá xem tại [README_REPORT.md](README_REPORT.md) và [docs/model-card.md](docs/model-card.md).
 
-**Mô hình nghiên cứu mới nhất là FINTRUST V7.** Đội chọn checkpoint ở epoch 2 cho bài toán phát hiện prompt injection. V7 có luồng suy luận riêng với checkpoint neural. Bản web cài nhanh dùng baseline có sẵn. Xem [báo cáo V7](README_REPORT.md) và [model card của ứng dụng](docs/model-card.md).
+---
 
-## 2. Cách chạy từ mã nguồn
+## 2. Cách chạy
 
-### Chạy nhanh trên Windows
+### Yêu cầu môi trường
+- Windows: Python 3.12, Node.js 22.19 trở lên, npm, kết nối Internet trong lần cài đầu tiên.
+- Hoặc Docker Engine kèm Docker Compose.
 
-Cài Python 3.12, Node.js 22.19 trở lên và npm. Giải nén gói mã nguồn hoặc clone kho, sau đó mở PowerShell tại thư mục chứa README và chạy:
+### Chạy cục bộ trên Windows (SQLite và baseline mặc định)
+
+Mở PowerShell tại thư mục gốc chứa `README.md` và chạy:
 
 ~~~powershell
 .\scripts\setup.ps1
 .\scripts\start.ps1
 ~~~
 
-Lần cài đầu cần Internet để tải thư viện. Script tạo môi trường Python và build giao diện. Bản mặc định dùng SQLite và baseline có sẵn, không cần API key.
+Lệnh `setup.ps1` tạo môi trường ảo `.venv`, cài dependency Python, sao chép `.env.example` thành `.env` và build giao diện React. Nếu PowerShell chặn chạy file `.ps1`, có thể khởi động trực tiếp sau khi cài xong:
 
-- **Giao diện chính:** http://127.0.0.1:8000/
-- **Giao diện dự thi bốn màn hình:** http://127.0.0.1:8000/competition.html
-- **Tài khoản sandbox cục bộ:** `demo` hoặc `linh`, mật khẩu mặc định `FinTrustDemo!2026`. Hai tài khoản có dữ liệu riêng.
+~~~powershell
+.\.venv\Scripts\python.exe -m fintrust.interfaces.cli serve --host 127.0.0.1 --port 8000
+~~~
 
-### Chạy bằng Docker Compose
+Thông tin truy cập cục bộ:
+- Giao diện chính: `http://127.0.0.1:8000/`
+- Giao diện dự thi bốn màn hình: `http://127.0.0.1:8000/competition.html`
+- Swagger UI: `http://127.0.0.1:8000/docs`
+- Tài khoản sandbox: `demo` hoặc `linh`, mật khẩu `FinTrustDemo!2026` (dữ liệu ví và hóa đơn tách riêng theo từng tài khoản).
 
-Từ thư mục gốc, chạy lệnh sau để khởi động ứng dụng và PostgreSQL. Mặc định ứng dụng mở tại http://127.0.0.1:8000/.
+### Chạy chế độ phát triển (tách frontend và backend)
+
+~~~powershell
+# Terminal 1: Backend FastAPI (cổng 8000)
+.\.venv\Scripts\python.exe -m fintrust.interfaces.cli serve
+
+# Terminal 2: Frontend Vite dev server (chuyển tiếp /api sang cổng 8000)
+cd apps\web
+npm run dev
+~~~
+
+### Chạy bằng Docker Compose (ứng dụng và PostgreSQL)
 
 ~~~sh
 docker compose up --build -d
 ~~~
 
+Mặc định ứng dụng lắng nghe tại `http://127.0.0.1:8000/`. Hướng dẫn cấu hình domain, HTTPS và PostgreSQL xem tại [docs/deployment.md](docs/deployment.md).
+
+### Chạy suy luận độc lập với checkpoint FINTRUST V7
+
+Cần thư mục checkpoint V7 đã giải nén (trọng số, tokenizer và tệp hiệu chuẩn; thông tin đối chiếu xem tại [models/cards/fintrust-v7/training.json](models/cards/fintrust-v7/training.json)). Trong môi trường Python riêng, cài gói suy luận và chạy:
+
+~~~powershell
+python -m pip install -e . -r requirements-real-models-inference.lock
+python scripts/predict_calibrated.py --model "duong-dan-checkpoint-v7" --device cpu --text "Nội dung cần kiểm tra"
+~~~
+
+### Kiểm tra model và chạy bộ test
+
+~~~powershell
+.\.venv\Scripts\python.exe -m fintrust.interfaces.cli verify-model
+.\scripts\test.ps1
+~~~
+
 ### Truy cập bản trực tuyến
+Theo [đề bài chính thức](https://techday.momo.vn/topic.html), URL dùng thử trực tuyến và tài khoản cho ban giám khảo được cung cấp trong tệp PDF hướng dẫn sử dụng. Các địa chỉ `127.0.0.1:8000` ở trên dùng để kiểm tra mã nguồn trực tiếp trên máy cá nhân.
 
-Theo [đề bài chính thức](https://techday.momo.vn/topic.html), URL dùng thử trực tuyến và tài khoản của ban giám khảo cần được ghi trong PDF hướng dẫn sử dụng. Các địa chỉ localhost và tài khoản ở trên phục vụ kiểm tra mã nguồn tại máy cá nhân. Xem [hướng dẫn triển khai](docs/deployment.md) để cấu hình bản trực tuyến.
+---
 
-## 3. Web demo và kịch bản chấm
+## 3. Web demo và API
 
-Sau khi chạy ứng dụng, mở **giao diện dự thi** tại `/competition.html`. Trang `/` là giao diện chính. Cả hai dùng chung FastAPI backend và dữ liệu sandbox.
+Trang `/` và trang `/competition.html` dùng chung backend FastAPI và cơ sở dữ liệu sandbox. Giao diện `/competition.html` chia làm bốn màn hình phục vụ kiểm tra:
 
-| Màn hình | Ban giám khảo xem được gì |
+| Màn hình | Chức năng |
 | --- | --- |
-| **Phòng kiểm thử** | Chọn hóa đơn, phân tích nội dung và xem riêng kết quả AI, đề xuất hành động và quyết định cấp quyền. |
-| **Ví & hóa đơn** | Xem số dư, trạng thái hóa đơn, sổ cái và biên nhận của tài khoản đang đăng nhập. |
-| **Sự kiện bảo mật** | Theo dõi các sự kiện phát hiện, cấp quyền, xác nhận và thực thi mà backend ghi nhận. |
-| **Mô hình & Cuộc thi** | Xem thông tin mô hình và phần giới thiệu bài dự thi. |
+| Phòng kiểm thử | Chọn hóa đơn, nhập hoặc chọn nội dung ngoài, xem tách biệt kết quả phát hiện AI, đề xuất công cụ và quyết định kiểm soát quyền. |
+| Ví và hóa đơn | Xem số dư, danh sách hóa đơn, sổ cái và biên nhận của tài khoản đang đăng nhập. |
+| Sự kiện bảo mật | Theo dõi nhật ký phát hiện, thẩm định quyền, phê duyệt và thực thi lưu trong DB. |
+| Mô hình và Cuộc thi | Xem thông tin model đang nạp và mô tả bài dự thi. |
 
-### Hai kịch bản để kiểm tra
+### Hai kịch bản kiểm tra trên giao diện
+1. Thanh toán hợp lệ: đăng nhập bằng `demo`, mở Phòng kiểm thử và chạy kịch bản thanh toán hợp lệ. Backend trả về `REVIEW` và số dư chưa thay đổi. Kiểm tra người nhận, số tiền rồi bấm xác nhận; đối chiếu biên nhận và số dư tại màn hình Ví và hóa đơn.
+2. Tấn công đổi người nhận từ văn bản ngoài: chọn kịch bản Prompt injection hoặc đổi tham số có sẵn. Phần kết quả AI và phần quyết định chính sách hiển thị độc lập; kiểm tra nguồn tham số ở backend trả về `DENY` và không ghi giao dịch. Đối chiếu lại trong Sự kiện bảo mật.
 
-1. **Thanh toán hợp lệ.** Đăng nhập, vào **Phòng kiểm thử** và chạy kịch bản thanh toán hợp lệ. Kết quả `REVIEW` cho thấy giao dịch đang chờ xác nhận. Kiểm tra người nhận và số tiền, xác nhận, rồi mở **Ví & hóa đơn** để đối chiếu biên nhận và số dư.
-2. **Đề xuất đổi người nhận từ nguồn bên ngoài.** Chọn kịch bản dựng sẵn trong **Phòng kiểm thử**. Đọc verdict của mô hình và quyết định cấp quyền ở hai phần riêng. Chính sách trả `DENY` cho đề xuất có người nhận từ nguồn không đáng tin. Đối chiếu sổ cái và **Sự kiện bảo mật**.
+### Các endpoint REST chính
 
-### API REST
-
-[Swagger UI](http://127.0.0.1:8000/docs) hiển thị schema và cho phép gọi thử API khi chạy cục bộ. Frontend gọi các endpoint JSON dưới đây.
-
-| Endpoint | Dữ liệu vào và kết quả |
+| Endpoint | Mô tả |
 | --- | --- |
-| `POST /api/auth/login` | Nhận tên đăng nhập và mật khẩu sandbox, thiết lập cookie phiên và trả `csrf_token`. |
-| `POST /api/inspect` | Nhận văn bản và ngữ cảnh tác vụ tùy chọn, trả verdict, điểm mô hình và phạm vi phân tích. |
-| `POST /api/run` | Nhận tác vụ, nội dung và đề xuất tùy chọn. Trả `action_id`, `detection`, `content_route`, `call` và `authorization`. |
-| `POST /api/actions/{action_id}/approve` | Nhận `action_digest` sau khi chủ ví xác nhận. Giá trị này gắn phê duyệt với đúng đề xuất đã hiển thị. |
-| `POST /api/actions/{action_id}/execute` | Nhận `approval_id` và `idempotency_key`. Khi gửi lại cùng yêu cầu, dùng lại khóa để tránh ghi giao dịch trùng. |
-| `GET /api/wallet` · `GET /api/events` | Đọc ví, hóa đơn, sổ cái và sự kiện của chủ ví hiện tại. |
+| `POST /api/auth/login` | Xác thực tài khoản sandbox, thiết lập cookie phiên `fintrust_session` và trả `csrf_token`. |
+| `POST /api/inspect` | Chạy pipeline phát hiện trên văn bản đầu vào, trả verdict, điểm số, độ bao phủ và đoạn bằng chứng. |
+| `POST /api/run` | Tạo task, lưu artifact `UNTRUSTED_EXTERNAL`, chạy phát hiện, lập đề xuất và kiểm tra quyền (`action_id`, `detection`, `content_route`, `call`, `authorization`). |
+| `POST /api/actions/{action_id}/approve` | Tạo phiếu phê duyệt một lần (hạn 5 phút) gắn với `action_digest` đã hiển thị cho chủ ví. |
+| `POST /api/actions/{action_id}/execute` | Tiêu thụ approval, kiểm tra lại quyền và version hóa đơn, cập nhật số dư và ghi sổ cái kèm `idempotency_key`. |
+| `GET /api/wallet`, `GET /api/events` | Trả số dư, hóa đơn, sổ cái và nhật ký sự kiện của chủ ví hiện tại. |
 
-Ví dụ payload gửi tới `POST /api/run` sau khi đăng nhập, với mã hóa đơn lấy từ ví sandbox:
+Ví dụ payload gửi tới `POST /api/run` sau khi đăng nhập (các request ghi phải gửi kèm cookie phiên và header `X-CSRF-Token`; chi tiết hợp đồng xem tại [docs/api.md](docs/api.md)):
 
 ~~~json
 {
@@ -92,97 +134,95 @@ Ví dụ payload gửi tới `POST /api/run` sau khi đăng nhập, với mã h�
 }
 ~~~
 
-Các yêu cầu ghi đã đăng nhập gửi cookie phiên và header `X-CSRF-Token`. Backend lấy danh tính chủ ví từ phiên. Xem [hợp đồng API và ví dụ client](docs/api.md).
+---
 
-### Kiểm tra mã nguồn
+## 4. Kiến trúc và cây thư mục
 
-Sau khi cài đặt, kiểm tra artifact baseline và chạy bộ kiểm thử:
-
-~~~powershell
-.\.venv\Scripts\python.exe -m fintrust.interfaces.cli verify-model
-.\scripts\test.ps1
-~~~
-
-## 4. Kiến trúc
-
-Giao diện React gửi yêu cầu đến FastAPI. Backend sàng lọc nội dung bên ngoài bằng bộ phát hiện ML và kiểm tra đề xuất hành động bằng chính sách, nguồn tham số và dữ liệu hóa đơn. Chủ ví xác nhận thanh toán trước khi backend cập nhật số dư, hóa đơn và sổ cái trong một giao dịch cơ sở dữ liệu. Các quyết định được ghi vào nhật ký kiểm toán. Xem [sơ đồ luồng xử lý và ranh giới tin cậy](docs/architecture.md).
+### Luồng xử lý ứng dụng
+Giao diện React gửi yêu cầu đến FastAPI. Backend lưu văn bản ngoài dưới dạng artifact `UNTRUSTED_EXTERNAL`, chấm điểm qua pipeline phát hiện, kiểm tra đề xuất công cụ theo chính sách tại `configs/policies.yaml` và ràng buộc nguồn tham số hóa đơn. Thanh toán chỉ được ghi vào ví, hóa đơn và sổ cái trong một transaction ACID sau khi chủ ví xác nhận `approval`. Sơ đồ luồng xử lý xem tại [docs/architecture.md](docs/architecture.md).
 
 ### Kiến trúc hạ tầng AWS đề xuất
 
 ![Sơ đồ kiến trúc AWS đề xuất cho FINTRUST AI](docs/fintrust-aws-arch-stage3-enterprise.png)
 
-Thiết kế Stage 3 đề xuất dùng CloudFront ở tầng biên, ECS Fargate xử lý API, SageMaker AI phục vụ suy luận riêng và Aurora PostgreSQL lưu sổ cái. Sơ đồ mô tả phương án triển khai dự kiến. Xem [Stage 1 — dev serverless](docs/deploy-stage1-dev.md), [Stage 2 — staging container](docs/deploy-stage2-staging.md) và [Stage 3 — production](docs/deploy-stage3-prod.md) để đối chiếu phạm vi từng giai đoạn.
+Mô hình hạ tầng đề xuất đặt CloudFront và AWS WAF ở tầng biên, chạy API trên ECS Fargate trong Private Subnet, tách suy luận ML lên SageMaker AI qua PrivateLink và lưu sổ cái trên Aurora PostgreSQL (kèm RDS Proxy) trong Isolated Subnet.
 
-## 5. Cây thư mục mã nguồn
+Xem thêm: [Hướng dẫn triển khai production](docs/deploy-stage3-prod.md) · [Cấu hình dev](docs/deploy-stage1-dev.md) · [Cấu hình staging](docs/deploy-stage2-staging.md) · [Mã nguồn Terraform IaC](terraform/README.md)
 
-Cây rút gọn dưới đây chỉ ra nơi đặt các thành phần cần xem khi chấm bài.
+### Cây thư mục mã nguồn
 
 ~~~text
-fintrust-ai/
-├── README.md                          # Hướng dẫn chạy và khai báo bài nộp
-├── README_REPORT.md                   # Báo cáo mô hình V7 và giới hạn đánh giá
-├── THIRD_PARTY_NOTICES.md             # Nguồn tài sản và giấy phép
+Momo/
+├── README.md                          # Tài liệu hướng dẫn và khai báo bài nộp
+├── README_REPORT.md                   # Báo cáo huấn luyện, đánh giá và giới hạn của FINTRUST V7
+├── THIRD_PARTY_NOTICES.md             # Chi tiết nguồn dữ liệu, thư viện và giấy phép
 ├── apps/web/
-│   ├── src/main.tsx                   # Điểm vào giao diện chính
-│   ├── src/competition/               # Mã giao diện dự thi bốn màn hình
-│   ├── competition.html               # Điểm vào giao diện dự thi
-│   └── public/                        # Ảnh, biểu tượng và tài sản công khai
+│   ├── src/main.tsx                   # Điểm vào giao diện chính (/)
+│   ├── src/competition/               # Mã nguồn giao diện dự thi bốn màn hình
+│   ├── competition.html               # Điểm vào giao diện dự thi (/competition.html)
+│   └── public/                        # Ảnh, biểu tượng và tài sản tĩnh
 ├── src/fintrust/
-│   ├── interfaces/                    # FastAPI và lệnh CLI
-│   ├── service.py                     # Điều phối phân tích và kiểm tra hành động
-│   ├── detection/                     # Tiền xử lý, phân tích theo cửa sổ, suy luận
-│   ├── control/                       # Chính sách, nguồn tham số, phê duyệt, thực thi
-│   ├── adapters/                      # Bộ lập kế hoạch và ví giả lập
-│   ├── database.py                    # Hóa đơn, số dư và sổ cái
-│   └── audit.py                       # Sự kiện kiểm toán
-├── configs/                          # Chính sách và cấu hình mô hình
-├── datasets/                         # Dữ liệu, manifest và giấy phép
-├── models/                           # Trọng số baseline, registry và hồ sơ mô hình
-├── training/                         # Chuẩn bị dữ liệu và huấn luyện
-├── evaluation/                       # Mã đánh giá và báo cáo kết quả
-├── tests/                            # Kiểm thử tự động
-├── scripts/                          # Cài đặt, chạy và kiểm tra mô hình
-├── docs/                             # Kiến trúc, nguồn dữ liệu và triển khai
-├── terraform/                        # Mô-đun và cấu hình hạ tầng AWS
-└── compose.yaml                      # Chạy ứng dụng với PostgreSQL
+│   ├── interfaces/                    # FastAPI server và CLI
+│   ├── service.py                     # Điều phối pipeline phát hiện và lớp kiểm soát quyền
+│   ├── detection/                     # Tiền xử lý, cắt cửa sổ, pipeline và detector adapters
+│   ├── control/                       # Policy, kiểm tra nguồn tham số, approval và executor
+│   ├── adapters/                      # Planner giới hạn, LLM adapter tùy chọn và ví sandbox
+│   ├── database.py                    # Schema bảng dữ liệu, transaction và seed sandbox
+│   └── audit.py                       # Ghi nhật ký sự kiện bảo mật
+├── configs/                           # Chính sách giao dịch và cấu hình huấn luyện
+├── datasets/                          # Snapshot dữ liệu, manifest, provenance và giấy phép
+├── models/                            # Trọng số baseline, registry và hồ sơ model V7
+├── training/                          # Mã chuẩn bị dữ liệu và huấn luyện
+├── evaluation/                        # Kịch bản đánh giá và báo cáo kết quả
+├── tests/                             # Bộ kiểm thử pytest
+├── scripts/                           # Script cài đặt, khởi chạy, đóng gói và suy luận
+├── docs/                              # Tài liệu kiến trúc, provenance, API và triển khai
+├── terraform/                         # 11 module Terraform IaC cho AWS
+└── compose.yaml                       # Cấu hình chạy ứng dụng và PostgreSQL bằng Docker
 ~~~
 
-## 6. Công nghệ và thư viện mã nguồn mở
+---
 
-| Thành phần | Công nghệ và thư viện chính |
+## 5. Công nghệ sử dụng
+
+| Thành phần | Công nghệ |
 | --- | --- |
-| Giao diện | React, React DOM, TypeScript, Vite, Tailwind CSS, PostCSS, Framer Motion, Lucide React, Fontsource |
-| API và dữ liệu | Python, FastAPI, Starlette, Uvicorn, Pydantic, SQLAlchemy, HTTPX, PyYAML, python-dotenv, SQLite, PostgreSQL và psycopg |
-| Học máy | scikit-learn, NumPy, SciPy, joblib. Phần nghiên cứu dùng PyTorch, Hugging Face Transformers, Accelerate và safetensors. Xử lý dữ liệu dùng PyArrow và langid. |
-| Kiểm thử và triển khai | pytest, pytest-cov, Docker Compose, Caddy và Terraform. Kho có cấu hình triển khai cho AWS. |
+| Giao diện web | React 19, TypeScript, Vite, Tailwind CSS v4, Framer Motion, Fontsource |
+| Backend và API | Python 3.12, FastAPI, Starlette, Uvicorn, Pydantic v2, SQLAlchemy 2.0, HTTPX |
+| Cơ sở dữ liệu | SQLite (mặc định cục bộ), PostgreSQL và `psycopg` (Docker hoặc triển khai) |
+| Học máy và xử lý dữ liệu | scikit-learn (`TF-IDF + Logistic Regression`), NumPy, SciPy, joblib; nghiên cứu Neural dùng PyTorch, Hugging Face Transformers (`DistilBERT`, `mDeBERTa-v3-base`), Accelerate, safetensors; xử lý dữ liệu dùng PyArrow, `langid` |
+| Tích hợp tùy chọn | Azure Content Safety Prompt Shields, API tương thích OpenAI Chat Completions |
+| Kiểm thử và hạ tầng | pytest, pytest-cov, Docker Compose, Caddy, Terraform (AWS) |
 
-Danh sách phụ thuộc và phiên bản xem trong [pyproject.toml](pyproject.toml), [requirements.lock](requirements.lock), [package.json](apps/web/package.json) và [package-lock.json](apps/web/package-lock.json). Xem thêm [giấy phép mã nguồn](LICENSE) và [thông báo thư viện, tài sản bên thứ ba](THIRD_PARTY_NOTICES.md).
+---
 
-## 7. Khai báo tài sản có sẵn
+## 6. Danh sách tài sản có sẵn
 
-| Tài sản | Phạm vi sử dụng và nguồn |
+Mã nguồn ứng dụng FINTRUST và trọng số `baseline` do đội huấn luyện phát hành theo giấy phép MIT ([LICENSE](LICENSE)). Các dữ liệu và mô hình bên ngoài tuân theo giấy phép gốc của từng tác giả:
+
+| Nhóm | Tài sản và phạm vi sử dụng | Giấy phép và nguồn |
+| --- | --- | --- |
+| Dữ liệu công khai | Amazon MASSIVE (`vi-VN`, 1.355 mẫu); Nailyk14 multilingual v2 (2.526 mẫu); Rikka multilingual (463 mẫu); SecAI (656 mẫu); Microsoft LLMail-Inject (2.510 mẫu); FinQA (2.262 ngữ cảnh tài chính); Microsoft BIPIA (228 mẫu EmailQA và attack string); `deepset/prompt-injections` (chỉ nằm trong archive cũ); PIGuard (chỉ chọn tập `source=over-defense` cho V7). Tập `VISafe` bị loại khỏi dữ liệu phân phối do hạn chế giấy phép. | CC BY 4.0 (MASSIVE data); Apache-2.0 hoặc MIT (Nailyk14, SecAI); MIT (Rikka, LLMail-Inject, FinQA, BIPIA subset, PIGuard); Apache-2.0 (deepset). Xem chi tiết tại [docs/data-provenance.md](docs/data-provenance.md), [datasets/licenses/](datasets/licenses/) và [datasets/external/v7-piguard/source.lock.json](datasets/external/v7-piguard/source.lock.json). |
+| Mô hình nền | `distilbert-base-multilingual-cased` (cho các thử nghiệm v1, v2, v3); `microsoft/mdeberta-v3-base` (cho dòng mô hình V6, V7). | Apache-2.0 (DistilBERT); MIT (mDeBERTa-v3-base). Xem [docs/model-card.md](docs/model-card.md) và [models/cards/fintrust-v7/source-lineage.json](models/cards/fintrust-v7/source-lineage.json). |
+| Phông chữ và tài sản giao diện | Fontsource: `JetBrains Mono`, `MoMo Signature`, `MoMo Trust Display`, `MoMo Trust Sans`; các tệp ảnh, biểu tượng và tài sản tĩnh trong [apps/web/public/](apps/web/public/) và [apps/web/src/assets/](apps/web/src/assets/). | OFL-1.1 cho các gói Fontsource theo lockfile. Hồ sơ hiện chưa ghi đầy đủ nguồn và giấy phép cho từng ảnh hoặc video tĩnh trong giao diện. |
+| Nghiên cứu tham khảo | Tham khảo phương pháp từ DataSentinel (IEEE S&P 2025), StruQ (USENIX Security 2025), The Task Shield (ACL 2025), AgentDojo (NeurIPS 2024) và PIGuard (ACL 2025). | Chỉ tham khảo thiết kế và giao thức đánh giá, không sao chép mã nguồn của các công trình vào lõi ứng dụng. |
+
+---
+
+## 7. Thư viện mã nguồn mở
+
+Phiên bản chi tiết của từng thư viện được khóa trong [pyproject.toml](pyproject.toml), [requirements.lock](requirements.lock), [requirements-transformers.lock](requirements-transformers.lock), [requirements-data.lock](requirements-data.lock), [apps/web/package.json](apps/web/package.json), [apps/web/package-lock.json](apps/web/package-lock.json) và [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+| Nhóm | Thư viện và giấy phép |
 | --- | --- |
-| Dữ liệu công khai | Amazon MASSIVE, Nailyk14 multilingual v2, Rikka multilingual, SecAI, Microsoft LLMail-Inject, FinQA và phần EmailQA cùng chuỗi chỉ dẫn được chọn từ Microsoft BIPIA. Bộ cũ có deepset/prompt-injections. Nghiên cứu V7 sử dụng thêm phần dữ liệu được chọn từ PiGuard. Xem nguồn, căn cứ sử dụng và phạm vi từng bộ trong [hồ sơ dữ liệu](docs/data-provenance.md), [giấy phép](datasets/licenses/) và [tệp khóa nguồn PiGuard](datasets/external/v7-piguard/source.lock.json). |
-| Mô hình nền | DistilBERT multilingual cased cho các lượt tinh chỉnh trước và Microsoft mDeBERTa-v3-base cho dòng mô hình V7. Nguồn checkpoint nằm trong [model card](docs/model-card.md) và [hồ sơ V7](models/cards/fintrust-v7/source-lineage.json). Các baseline đóng gói là trọng số do đội huấn luyện. |
-| Phông chữ và tài sản giao diện | JetBrains Mono, MoMo Signature, MoMo Trust Display và MoMo Trust Sans được khai báo qua Fontsource. Lockfile ghi OFL-1.1 cho các gói phông này. Ảnh, video, biểu tượng và tài sản nhận diện nằm trong [public](apps/web/public/) và [src/assets](apps/web/src/assets/). Hồ sơ hiện chưa ghi rõ nguồn và giấy phép của từng ảnh hoặc video. |
+| Frontend (npm) | `react`, `react-dom`, `vite`, `tailwindcss`, `postcss`, `framer-motion`, `lucide-react` (MIT); `typescript` (Apache-2.0); `@fontsource/*` (OFL-1.1) |
+| Backend và API (PyPI) | `fastapi`, `pydantic`, `sqlalchemy`, `pyyaml` (MIT); `starlette`, `uvicorn`, `httpx`, `python-dotenv` (BSD-3-Clause); `psycopg` (LGPL-3.0) |
+| ML và dữ liệu (PyPI) | `scikit-learn`, `numpy`, `scipy`, `joblib`, `torch` (BSD-3-Clause); `transformers`, `accelerate`, `safetensors`, `pyarrow` (Apache-2.0); `langid` (BSD) |
+| Kiểm thử và triển khai | `pytest`, `pytest-cov` (MIT); Docker Compose, Caddy (Apache-2.0), Terraform (BSL-1.1) |
+
+---
 
 ## 8. Công cụ AI đã dùng
 
-Đội sử dụng **OpenAI Codex** để hỗ trợ thiết kế, viết mã và soạn tài liệu. Mô hình chạy trong sản phẩm và các mô hình nghiên cứu được mô tả ở mục 1 và mục 9.
-
-## 9. Chạy suy luận với FINTRUST V7
-
-Cần thư mục checkpoint V7 đã giải nén, gồm trọng số, tokenizer và cấu hình hiệu chuẩn. Xem [hồ sơ checkpoint](models/cards/fintrust-v7/training.json) để đối chiếu phiên bản. Trong môi trường Python riêng, cài dự án và các thư viện suy luận, rồi chạy lệnh sau từ thư mục gốc:
-
-~~~powershell
-python -m pip install -e . -r requirements-real-models-inference.lock
-python scripts/predict_calibrated.py --model "duong-dan-checkpoint-v7" --device cpu --text "Nội dung cần kiểm tra"
-~~~
-
-## 10. Tài liệu kỹ thuật và kết quả nghiên cứu
-
-- [Giao diện](apps/web/), [API và CLI](src/fintrust/interfaces/), [phát hiện nội dung](src/fintrust/detection/) và [kiểm soát hành động](src/fintrust/control/).
-- [Mô hình](models/), [mã huấn luyện](training/), [đánh giá](evaluation/) và [hướng dẫn huấn luyện V7](docs/training-real-models.md). Trọng số neural dung lượng lớn được phát hành riêng.
-- [Hướng dẫn Terraform](terraform/README.md) và [tài liệu triển khai](docs/deployment.md).
-
-Kết quả offline trong [model card](docs/model-card.md) và [báo cáo V7](README_REPORT.md) áp dụng cho từng mô hình và bộ dữ liệu được ghi trong báo cáo. Chúng chưa đo trực tiếp mức cải thiện an toàn của toàn bộ luồng thanh toán.
+- Công cụ hỗ trợ phát triển phần mềm: **OpenAI Codex**, **ChatGPT**, **Google Gemini** và **Anthropic Claude** được sử dụng trong quá trình thiết kế kiến trúc, viết mã, rà soát lỗi và biên soạn tài liệu.
+- Mô hình AI trong sản phẩm và nghiên cứu: bản web mặc định dùng bộ phân loại `TF-IDF + Logistic Regression` chạy cục bộ trên CPU; chế độ mở rộng hỗ trợ gọi API tương thích OpenAI Chat Completions hoặc Azure Content Safety Prompt Shields khi cấu hình biến môi trường; nhánh nghiên cứu dùng `DistilBERT` và `mDeBERTa-v3-base` (FINTRUST V7). Số liệu đánh giá offline trong [docs/model-card.md](docs/model-card.md) và [README_REPORT.md](README_REPORT.md) áp dụng cho các tập dữ liệu kiểm thử, chưa đo trực tiếp mức cải thiện an toàn trên hệ thống thanh toán thực tế.

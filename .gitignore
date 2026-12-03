@@ -36,8 +36,17 @@ override.tf.json
 .terraformrc
 terraform.rc
 
-# Editor / Draw.io temporary backups
-*.bkp
-.$*.bkp
-.DS_Store
-Thumbs.db
+# # Editor / Draw.io temporary backups
+# *.bkp
+# .$*.bkp
+# .DS_Store
+# Thumbs.db
+# Desktop.ini
+# .vscode/
+# .idea/
+# *.swp
+# *.swo
+
+# # Local AI / agent working state
+# .claude/
+# .gemini/
