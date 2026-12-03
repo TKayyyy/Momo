@@ -1,13 +1,53 @@
-# Terraform Environment: `staging` → `Stage 2 · Zero-Trust Container Pre-Prod`
+# Root Module: `environments/staging`
 
-> **Trạng thái**: Khung biến & cấu trúc chuẩn hóa cho môi trường container pre-production sau khi nghiệm thu `dev` (`Stage 1`). Xem sơ đồ chi tiết tại [`docs/fintrust-aws-arch-stage2-container.png`](../../../docs/fintrust-aws-arch-stage2-container.png) và hướng dẫn triển khai tại [`docs/deploy-stage2-staging.md`](../../../docs/deploy-stage2-staging.md).
+Khung root module cho môi trường `staging` (container Multi-AZ trên ECS Fargate). Hiện tại thư mục này mới khai báo cấu hình provider và bộ biến đầu vào (`variables.tf`), chưa gắn các block `module` hoặc `resource`.
 
-## Thành phần composition mục tiêu (`Stage 2`)
-Tái sử dụng trực tiếp các module đã có dưới `terraform/modules/`:
-- **`modules/network`** (`10.20.0.0/16`, `create_igw = true`, 2 Public + 2 Private Subnets, `enable_nat_gateway = false`).
-- **`modules/vpc-endpoints`**: 5 Interface Endpoints (`ecr.api`, `ecr.dkr`, `secretsmanager`, `bedrock-runtime`, `logs`) + 1 Gateway Endpoint (`s3`).
-- **`modules/security`** + **`modules/registry`** + **`modules/database`** (`multi_az = true`, `deletion_protection = true`) + **`modules/auth`** (`mfa_configuration = "OPTIONAL"`) + **`modules/ai`** + **`modules/edge`** (`web_acl_arn` + header `X-Origin-Verify`) + **`modules/observability`**.
-- **2 module container/biên mạng của `Stage 2`**:
-  - `modules/waf`: AWS WAF v2 `CLOUDFRONT`, đặt rule override `Count` cho `/api/run` & `/api/inspect` để bảo toàn luồng kiểm thử Prompt Injection.
-  - `modules/ecs-fargate`: ALB + ECS Fargate Private Multi-AZ (`0 cold-start`) + **Offline Cognito JWKS Verify** nạp khóa công khai từ **Secrets Manager VPCE** (không cần NAT Gateway để gọi Cognito công cộng).
-- **Chế độ đồng nhất môi trường (Stage 3 Parity Mode)**: Khi `prod` nâng lên `Stage 3`, `staging` bật chung topology của `Stage 3` (Aurora/RDS Proxy, ElastiCache, Outbox Worker, SQS, SageMaker Endpoint) ở quy mô single-node (`ecs_desired_count = 1`) để kiểm thử 1:1 trước mỗi đợt release.
+Điều hướng: [Quay lại Terraform README](../../README.md) · [What This Manages](#what-this-manages) · [Requirements](#requirements) · [Providers](#providers) · [Modules](#modules) · [Resources](#resources) · [Inputs](#inputs) · [Outputs](#outputs)
+
+## What This Manages
+
+- Khung biến đầu vào cho cấu hình mạng, khu vực triển khai và thông số chạy trước khi gắn các module ECS Fargate, WAF, ALB, RDS Multi-AZ và VPC Endpoints.
+- Xem sơ đồ tham khảo tại [`docs/fintrust-aws-arch-stage2-container.png`](../../../docs/fintrust-aws-arch-stage2-container.png) và tài liệu [`docs/deploy-stage2-staging.md`](../../../docs/deploy-stage2-staging.md).
+
+## Requirements
+
+| Name | Version |
+| --- | --- |
+| terraform | `>= 1.10, < 2.0` |
+| [aws](https://registry.terraform.io/providers/hashicorp/aws/latest/docs) | `~> 6.0` |
+| [random](https://registry.terraform.io/providers/hashicorp/random/latest/docs) | `~> 3.6` |
+
+## Providers
+
+| Name | Version |
+| --- | --- |
+| [aws](https://registry.terraform.io/providers/hashicorp/aws/latest/docs) | `~> 6.0` |
+| [random](https://registry.terraform.io/providers/hashicorp/random/latest/docs) | `~> 3.6` |
+
+## Modules
+
+No modules.
+
+## Resources
+
+No resources.
+
+## Inputs
+
+| Name | Description | Type | Default | Required |
+| --- | --- | --- | --- | --- |
+| `project_name` | n/a | `string` | `"fintrust"` | no |
+| `environment` | n/a | `string` | `"staging"` | no |
+| `aws_region` | Primary region for staging (us-east-1 recommended for single-region WAF+CloudFront; ap-southeast-1 for APAC) | `string` | `"us-east-1"` | no |
+| `vpc_cidr` | n/a | `string` | `"10.20.0.0/16"` | no |
+| `ecs_image_tag` | n/a | `string` | `"v0.1.0"` | no |
+| `ecs_cpu` | Fargate task CPU units (512 = 0.5 vCPU, 1024 = 1 vCPU for Transformer v3) | `number` | `512` | no |
+| `ecs_memory` | Fargate task memory in MiB (1024 for baseline, 2048-4096 for Transformer v3) | `number` | `1024` | no |
+| `ecs_desired_count` | n/a | `number` | `2` | no |
+| `rds_instance_class` | n/a | `string` | `"db.t4g.micro"` | no |
+| `rds_multi_az` | n/a | `bool` | `true` | no |
+| `bedrock_model_id` | n/a | `string` | `"us.amazon.nova-lite-v1:0"` | no |
+
+## Outputs
+
+No outputs.

@@ -1,52 +1,49 @@
-# Terraform Infrastructure — 3-Stage Cloud Maturity Architecture
+# Hạ tầng Terraform
 
-Deploy **FinTrust AI** on AWS using a **thin environment composition layer** (`terraform/environments/<env>`) backed by 11 cohesive, reusable modules (`terraform/modules/<domain>`), following [Terraform Best Practices](https://www.terraform-best-practices.com/).
+Triển khai FinTrust AI lên AWS thông qua lớp cấu hình môi trường tại `terraform/environments/<env>` và 11 module dùng lại tại `terraform/modules/<domain>`.
 
-## Architecture Layers & Environment Parity
+## Cấu trúc và các môi trường
 
-- **Resource & Infrastructure Modules (`terraform/modules/`)**: Encapsulate every AWS domain cleanly (`network`, `vpc-endpoints`, `security`, `registry`, `database`, `auth`, `ai`, `api-gateway`, `edge`, `serverless-compute`, `observability`) with pinned provider constraints (`versions.tf`) and isolated inputs/outputs.
-- **Environment Compositions (`terraform/environments/`)**: Contain **zero raw AWS resources** — only `backend.tf`, `providers.tf`, `versions.tf`, `locals.tf`, `variables.tf`, `outputs.tf`, and `main.tf` wiring modules together in an acyclic DAG across 3 ascending maturity stages:
-  - `dev` → **`Stage 1 · Lean Serverless Sandbox`** (`us-east-1`, active contest sandbox: CloudFront + S3 OAC + HTTP API v2 + ARM64 Lambda Container + Single-AZ RDS + 1 Bedrock VPCE, ~\$4.5–\$13 / 15 days)
-  - `staging` → **`Stage 2 · Zero-Trust Container Pre-Prod`** (2-Tier Multi-AZ VPC + WAF v2 + ALB + ECS Fargate `0 cold-start` + Offline JWKS via Secrets Manager VPCE + Multi-AZ RDS + 5 Interface VPCEs)
-  - `prod` → **`Stage 3 · Bank-Grade Enterprise HA`** (`ap-southeast-1` 3-Tier Multi-AZ VPC + Shield Adv. + WAF + ECS Auto Scaling + Outbox Worker in `Private App Subnet` + ElastiCache + RDS Proxy/Aurora in `Isolated Data Subnet` + SageMaker AI Endpoint + SQS/DLQ/SNS + KMS CMK)
+- `terraform/modules/`: chứa các module theo từng miền tài nguyên (`network`, `vpc-endpoints`, `security`, `registry`, `database`, `auth`, `ai`, `api-gateway`, `edge`, `serverless-compute`, `observability`), cố định phiên bản provider trong `versions.tf`.
+- `terraform/environments/`: chỉ ghép nối các module qua `backend.tf`, `providers.tf`, `versions.tf`, `locals.tf`, `variables.tf`, `outputs.tf` và `main.tf`, không khai báo tài nguyên AWS thô:
+  - `dev` (`us-east-1`): môi trường sandbox serverless gồm CloudFront, S3 OAC, HTTP API v2, ARM64 Lambda container, Single-AZ RDS và một Bedrock VPC endpoint.
+  - `staging`: VPC 2 lớp Multi-AZ gồm WAF v2, ALB, ECS Fargate, xác thực JWKS offline qua Secrets Manager VPCE, Multi-AZ RDS và 5 Interface VPC endpoints. Có thể bật cấu hình giống `prod` ở quy mô single-node (`min=1`, `db.t4g.medium`).
+  - `prod` (`ap-southeast-1`): VPC 3 lớp Multi-AZ gồm Shield Advanced, WAF v2, ECS Auto Scaling, Outbox Worker trong `Private App Subnet`, ElastiCache, RDS Proxy cùng Aurora PostgreSQL trong `Isolated Data Subnet`, SageMaker AI endpoint, SQS/DLQ/SNS và KMS CMK.
 
-> **Environment Parity Note (`staging` ↔ `prod`)**:
-> When operating at **Stage 2** scale, `staging` and `prod` share the same ECS Fargate + Multi-AZ RDS container topology. Once promoted to **Stage 3** Enterprise scale, `staging` mirrors Stage 3's exact module topology (including Outbox Worker, ElastiCache, RDS Proxy/Aurora, SQS, and SageMaker Endpoint) at **single-node / reduced instance sizing** (`min=1`, `db.t4g.medium`) to guarantee 100% pre-release parity without duplicating HA costs.
+## Yêu cầu
 
-## Requirements
+- Terraform `>= 1.10, < 2.0`
+- AWS CLI v2 đã cấu hình thông tin xác thực (`us-east-1` cho `dev`)
+- Docker Desktop có `buildx` hỗ trợ `linux/arm64`
 
-- Terraform `>= 1.10, < 2.0`.
-- AWS CLI v2 configured with valid credentials (`us-east-1` for `dev`).
-- Docker Desktop with `buildx` supporting `linux/arm64`.
+## Danh sách module
 
-## Modules
-
-| Module | Purpose |
+| Module | Chức năng |
 | --- | --- |
-| [network](modules/network/README.md) | Wraps `terraform-aws-modules/vpc/aws` (`v6.5.1`) for private-only (`Stage 1`), 2-tier (`Stage 2`), or 3-tier (`Stage 3`) VPC topologies with zero NAT Gateway. |
-| [vpc-endpoints](modules/vpc-endpoints/README.md) | Provisions PrivateLink Interface and Gateway VPC Endpoints (only `bedrock-runtime` in `dev` `Stage 1`). |
-| [security](modules/security/README.md) | Locks down VPC default SG (`default-sg.tf`), defines Zero-Trust SGs, and creates least-privilege IAM roles. |
-| [registry](modules/registry/README.md) | Creates private immutable Amazon ECR repository with image scanning and lifecycle retention. |
-| [database](modules/database/README.md) | Provisions isolated RDS PostgreSQL 16 with KMS encryption and mandatory TLS (`rds.force_ssl = 1`). |
-| [auth](modules/auth/README.md) | Provisions Amazon Cognito User Pool + SPA App Client (`custom:owner_id`, configurable MFA). |
-| [ai](modules/ai/README.md) | Provisions Amazon Bedrock Guardrails (`PROMPT_ATTACK = HIGH`, payment PII anonymization). |
-| [api-gateway](modules/api-gateway/README.md) | Provisions HTTP API v2, Native Cognito JWT Authorizer, stage throttling, and JSON access logs. |
-| [edge](modules/edge/README.md) | Provisions private S3 (OAC) + CloudFront (`/*` SPA rewrite function, `/api/*` `CachingDisabled` + `AllViewerExceptHostHeader`). |
-| [serverless-compute](modules/serverless-compute/README.md) | Provisions ARM64 Lambda Container functions (`api` + `db_init`) and wires API Gateway routes. |
-| [observability](modules/observability/README.md) | Provisions CloudTrail Management Trail (with S3 lifecycle) and AWS Budgets cost alerts. |
+| [network](modules/network/README.md) | Bọc `terraform-aws-modules/vpc/aws` (`v6.5.1`) để tạo VPC không dùng NAT Gateway cho `dev`, 2 lớp cho `staging` hoặc 3 lớp cho `prod`. |
+| [vpc-endpoints](modules/vpc-endpoints/README.md) | Tạo các PrivateLink Interface và Gateway VPC endpoints (môi trường `dev` chỉ bật `bedrock-runtime`). |
+| [security](modules/security/README.md) | Khóa default security group của VPC (`default-sg.tf`), tạo các security group và IAM role theo quyền tối thiểu. |
+| [registry](modules/registry/README.md) | Tạo Amazon ECR repository private, bật quét image và chính sách giữ phiên bản. |
+| [database](modules/database/README.md) | Tạo RDS PostgreSQL 16 trong subnet private, mã hóa KMS và bắt buộc TLS (`rds.force_ssl = 1`). |
+| [auth](modules/auth/README.md) | Tạo Amazon Cognito User Pool và SPA App Client (`custom:owner_id`, cấu hình MFA). |
+| [ai](modules/ai/README.md) | Tạo Amazon Bedrock Guardrails (`PROMPT_ATTACK = HIGH`, ẩn dữ liệu PII thanh toán). |
+| [api-gateway](modules/api-gateway/README.md) | Tạo HTTP API v2, Cognito JWT Authorizer, giới hạn tần suất và access log định dạng JSON. |
+| [edge](modules/edge/README.md) | Tạo S3 private (OAC) và CloudFront (rewrite route SPA cho `/*`, tắt cache và chuyển tiếp header cho `/api/*`). |
+| [serverless-compute](modules/serverless-compute/README.md) | Tạo các hàm ARM64 Lambda container (`api` và `db_init`) và gắn route vào API Gateway. |
+| [observability](modules/observability/README.md) | Tạo CloudTrail Management Trail (kèm vòng đời S3) và cảnh báo ngân sách AWS Budgets. |
 
-## Standard Workflow (`dev` / `Stage 1`)
+## Quy trình triển khai (`dev`)
 
-Run all commands from the repository root using `-chdir`:
+Chạy các lệnh sau từ thư mục gốc của repo với tham số `-chdir`:
 
-### 1. Prepare deployment values
+### 1. Chuẩn bị tệp biến
 
 ```powershell
 Copy-Item terraform/environments/dev/terraform.tfvars.example `
   terraform/environments/dev/terraform.tfvars
 ```
 
-### 2. Format, initialize, and validate
+### 2. Định dạng, khởi tạo và kiểm tra cấu hình
 
 ```powershell
 terraform fmt -recursive terraform
@@ -54,7 +51,7 @@ terraform -chdir=terraform/environments/dev init
 terraform -chdir=terraform/environments/dev validate
 ```
 
-### 3. Bootstrap ECR & push ARM64 Lambda image (Phase 1)
+### 3. Tạo ECR và đẩy image Lambda ARM64
 
 ```powershell
 terraform -chdir=terraform/environments/dev apply -target=module.registry
@@ -62,28 +59,28 @@ $ECR = terraform -chdir=terraform/environments/dev output -raw ecr_repository_ur
 .\scripts\build-and-push-dev.ps1 -AppRef main -Region us-east-1 -ImageTag v0.1.0 -EcrRepoUrl $ECR
 ```
 
-### 4. Review plan and apply full stack (Phase 2)
+### 4. Xem trước plan và triển khai toàn bộ
 
 ```powershell
 terraform -chdir=terraform/environments/dev plan -out=dev.tfplan
 terraform -chdir=terraform/environments/dev apply dev.tfplan
 ```
 
-### 5. Inspect outputs and verify
+### 5. Xem output và kiểm tra
 
 ```powershell
 terraform -chdir=terraform/environments/dev output inventory
 ```
 
-See [verification instructions](tests/README.md) and the full walkthrough in [`docs/deploy-stage1-dev.md`](../docs/deploy-stage1-dev.md).
+Xem các bước kiểm tra tại [hướng dẫn xác minh](tests/README.md) và tài liệu chi tiết tại [`docs/deploy-stage1-dev.md`](../docs/deploy-stage1-dev.md).
 
-## State and Local Files
+## State và tệp cục bộ
 
-- `dev` defaults to local Terraform state (`backend.tf`) for quick demo iteration; keep `terraform.tfstate` until all resources are destroyed.
-- Commit `.terraform.lock.hcl` (once initialized) and `terraform.tfvars.example`.
-- Never commit `.terraform/`, `*.tfstate*`, `*.tfplan`, or `terraform.tfvars`.
+- Môi trường `dev` dùng local Terraform state (`backend.tf`) để thử nghiệm nhanh; cần giữ lại `terraform.tfstate` cho đến khi hủy hết tài nguyên.
+- Chỉ commit `.terraform.lock.hcl` (sau khi chạy `init`) và `terraform.tfvars.example`.
+- Không commit `.terraform/`, `*.tfstate*`, `*.tfplan` hoặc `terraform.tfvars`.
 
-## Cleanup
+## Dọn dẹp tài nguyên
 
 ```powershell
 terraform -chdir=terraform/environments/dev plan -destroy

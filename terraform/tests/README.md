@@ -1,75 +1,75 @@
-﻿# Verification Instructions (`dev` / `Stage 1 · Lean Serverless Sandbox`)
+# Hướng dẫn kiểm tra hạ tầng (`dev`)
 
-Verify the deployed FinTrust AI `dev` infrastructure end-to-end before submitting the live demo URL to MoMo TechDay 2026 judges.
+Kiểm tra toàn bộ hạ tầng `dev` của FinTrust AI sau khi triển khai trước khi gửi URL demo cho ban giám khảo.
 
-## 1. Inspect Outputs
+## 1. Kiểm tra Outputs
 
 ```powershell
 terraform -chdir=terraform/environments/dev output inventory
 ```
 
-Confirm that:
-- `cloudfront_url` resolves to `https://<dist>.cloudfront.net`.
-- `private_subnet_ids` has 2 private subnets across 2 AZs, and there is no Internet Gateway or NAT Gateway.
-- `bedrock_vpce_ids` contains exactly 1 endpoint (`bedrock-runtime`).
-- `default_security_group_id` is managed and locked down.
+Xác nhận các thông số sau:
+- `cloudfront_url` có dạng `https://<dist>.cloudfront.net`.
+- `private_subnet_ids` có 2 private subnet trên 2 AZ, không có Internet Gateway và không có NAT Gateway.
+- `bedrock_vpce_ids` chứa đúng 1 endpoint (`bedrock-runtime`).
+- `default_security_group_id` được quản lý và đã khóa toàn bộ luồng ra vào.
 
-## 2. Network & Zero-Trust Security Checks
+## 2. Kiểm tra mạng và bảo mật
 
-Verify in AWS CLI or Console (`us-east-1`):
+Kiểm tra bằng AWS CLI hoặc Console tại `us-east-1`:
 
 ```powershell
 $VPC_ID = (terraform -chdir=terraform/environments/dev output -json inventory | ConvertFrom-Json).vpc_id
 $DEFAULT_SG = (terraform -chdir=terraform/environments/dev output -json inventory | ConvertFrom-Json).default_security_group_id
 
-# Confirm 0 Internet Gateways and 0 NAT Gateways attached to dev VPC
+# Xác nhận VPC dev không gắn Internet Gateway và NAT Gateway
 aws ec2 describe-internet-gateways --filters "Name=attachment.vpc-id,Values=$VPC_ID" --region us-east-1
 aws ec2 describe-nat-gateways --filter "Name=vpc-id,Values=$VPC_ID" --region us-east-1
 
-# Confirm VPC default SG has zero ingress and zero egress rules (CIS 5.3)
+# Xác nhận default SG của VPC không có rule ingress và egress (CIS 5.3)
 aws ec2 describe-security-groups --group-ids $DEFAULT_SG --region us-east-1 `
   --query "SecurityGroups[0].{Ingress:IpPermissions,Egress:IpPermissionsEgress}"
 ```
 
-Expected results:
-- **Internet Gateways / NAT Gateways**: `[]` (empty).
-- **Default VPC SG**: `Ingress: []`, `Egress: []`.
-- **RDS PostgreSQL**: `PubliclyAccessible = false`, `StorageEncrypted = true`, SG allows TCP `5432` strictly from `lambda_security_group_id`.
-- **Lambda SG**: zero `0.0.0.0/0` egress; only TCP `5432` → RDS SG and TCP `443` → Bedrock VPCE SG.
+Kết quả mong đợi:
+- Internet Gateways và NAT Gateways: `[]` (rỗng).
+- Default VPC SG: `Ingress: []`, `Egress: []`.
+- RDS PostgreSQL: `PubliclyAccessible = false`, `StorageEncrypted = true`, security group chỉ mở TCP `5432` từ `lambda_security_group_id`.
+- Lambda SG: không mở egress `0.0.0.0/0`; chỉ cho phép TCP `5432` tới RDS SG và TCP `443` tới Bedrock VPCE SG.
 
-## 3. Private S3 OAC & CloudFront Verification
+## 3. Kiểm tra S3 OAC và CloudFront
 
-Confirm direct S3 bucket access is blocked while CloudFront serves the SPA:
+Xác nhận truy cập trực tiếp vào bucket S3 bị chặn, trong khi CloudFront phục vụ giao diện SPA bình thường:
 
 ```powershell
 $SPA_BUCKET = terraform -chdir=terraform/environments/dev output -raw spa_bucket_name
 $CF_URL     = terraform -chdir=terraform/environments/dev output -raw cloudfront_url
 
-# Direct public S3 URL must fail with 403 AccessDenied
+# Truy cập thẳng S3 phải trả về 403 AccessDenied
 curl.exe -s -o NUL -w "Direct S3 HTTP: %{http_code}\n" "https://$SPA_BUCKET.s3.us-east-1.amazonaws.com/index.html"
 
-# CloudFront HTTPS must return 200 OK with security headers
+# CloudFront HTTPS phải trả về 200 OK kèm security headers
 curl.exe -sI "$CF_URL/"
 ```
 
-## 4. End-to-End Application, JWT Authorizer & AI Core Smoke Test
+## 4. Smoke test ứng dụng, JWT Authorizer và lõi AI
 
-Run the automated smoke test script:
+Chạy script kiểm tra tự động:
 
 ```powershell
 .\scripts\smoke-test-dev.ps1 -Region us-east-1 -Password "FinTrustDemo!2026"
 ```
 
-Expected results:
-1. `GET <cloudfront_url>/` returns `200 OK` (React SPA).
-2. `GET <cloudfront_url>/api/health` returns `200 OK` with `"detector_ready": true`.
-3. `GET <cloudfront_url>/api/wallet` without a Bearer JWT is rejected at API Gateway with `401 Unauthorized`.
-4. Cognito `USER_PASSWORD_AUTH` for `demo` returns a valid `IdToken` carrying `custom:owner_id = owner_demo`.
-5. Authenticated `POST <cloudfront_url>/api/inspect` with a prompt-injection payload returns a `SUSPICIOUS` verdict from FinTrust's self-trained ML detector.
+Kết quả mong đợi:
+1. `GET <cloudfront_url>/` trả về `200 OK` (giao diện React SPA).
+2. `GET <cloudfront_url>/api/health` trả về `200 OK` với `"detector_ready": true`.
+3. `GET <cloudfront_url>/api/wallet` không có Bearer JWT bị API Gateway chặn với mã `401 Unauthorized`.
+4. Đăng nhập Cognito `USER_PASSWORD_AUTH` bằng tài khoản `demo` trả về `IdToken` hợp lệ chứa `custom:owner_id = owner_demo`.
+5. Gửi `POST <cloudfront_url>/api/inspect` đã xác thực với mẫu prompt injection trả về verdict `SUSPICIOUS` từ bộ phát hiện ML của FinTrust.
 
-## 5. Private-VPC DB Reset Verification
+## 5. Kiểm tra đặt lại dữ liệu DB trong Private VPC
 
-Confirm the one-shot reset Lambda works cleanly between judge evaluations:
+Xác nhận hàm Lambda đặt lại dữ liệu hoạt động giữa các lượt chấm:
 
 ```powershell
 $DB_INIT_FN = terraform -chdir=terraform/environments/dev output -raw lambda_db_init_function_name
