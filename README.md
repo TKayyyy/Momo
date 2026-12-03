@@ -145,9 +145,23 @@ Giao diện React gửi yêu cầu đến FastAPI. Backend lưu văn bản ngoà
 
 ![Sơ đồ kiến trúc AWS đề xuất cho FINTRUST AI](docs/fintrust-aws-arch-stage3-enterprise.png)
 
-Mô hình hạ tầng đề xuất đặt CloudFront và AWS WAF ở tầng biên, chạy API trên ECS Fargate trong Private Subnet, tách suy luận ML lên SageMaker AI qua PrivateLink và lưu sổ cái trên Aurora PostgreSQL (kèm RDS Proxy) trong Isolated Subnet.
+#### Lý do thiết kế kiến trúc
+1. Phân tầng VPC 3 lớp và cô lập đường ra Internet (`0 NAT Gateway`): tách biệt mặt phẳng nhận kết nối biên (`Public Subnet`), mặt phẳng điều phối ứng dụng (`Private App Subnet`) và mặt phẳng lưu trữ tài chính (`Isolated Data Subnet`, chỉ đặt cơ sở dữ liệu, không đặt container ứng dụng và không có tuyến định tuyến ra ngoài). Toàn bộ kết nối tới dịch vụ AWS đi qua AWS PrivateLink (VPC Endpoints) nhằm triệt tiêu bề mặt rò rỉ dữ liệu ra ngoài ngay ở tầng mạng.
+2. Tách mặt phẳng suy luận ML khỏi mặt phẳng kiểm soát giao dịch: mô hình phân loại văn bản ngoài được tách riêng lên SageMaker AI, độc lập với cụm ECS Fargate thực thi kiểm tra chính sách, nguồn tham số và phê duyệt thanh toán. Tải suy luận văn bản lớn hoặc quá trình cập nhật phiên bản mô hình không ảnh hưởng đến độ trễ và độ sẵn sàng của giao dịch ví.
+3. Xác thực nội bộ độ trễ thấp và sổ cái ACID chịu lỗi Multi-AZ: ECS xác thực chữ ký JWT offline trong bộ nhớ kết hợp bộ đệm ElastiCache Multi-AZ (cùng lưu trạng thái rate-limit và idempotency), loại bỏ phụ thuộc kết nối từ Private Subnet ra Cognito công cộng. Tầng dữ liệu dùng RDS Proxy cùng Aurora PostgreSQL (Writer và Multi-AZ Read Replica) để gom kết nối, chịu lỗi tự động giữa 2 AZ và hỗ trợ xoay vòng mật khẩu từ Secrets Manager không gây gián đoạn.
+4. Xử lý biên lai và cảnh báo bất đồng bộ qua Transactional Outbox: giao dịch và sự kiện thông báo được ghi chung trong một transaction ACID trên Aurora; Outbox Worker tại tầng ứng dụng đọc qua RDS Proxy và đẩy sang SQS (kèm DLQ), Lambda và SNS, đảm bảo tính nhất quán sự kiện mà không giữ kết nối đồng bộ của người dùng.
 
-Xem thêm: [Hướng dẫn triển khai production](docs/deploy-stage3-prod.md) · [Cấu hình dev](docs/deploy-stage1-dev.md) · [Cấu hình staging](docs/deploy-stage2-staging.md) · [Mã nguồn Terraform IaC](terraform/README.md)
+#### Luồng xử lý đầu cuối (`1` đến `10`)
+- `1` đến `2` (Phân phối biên một nguồn): trình duyệt truy cập HTTPS (`1`) qua Route 53, AWS Shield Advanced (L3/L4), AWS WAF v2 (L7) và ACM TLS 1.3 vào CloudFront (`2`). Tài nguyên giao diện `/*` được đọc từ Amazon S3 qua Origin Access Control (OAC).
+- `3` (Định danh chủ ví): người dùng xác thực đa nhân tố trên Amazon Cognito (`MFA`, `OIDC/JWT`) (`3`) để nhận `IdToken` chứa định danh chủ ví (`custom:owner_id`).
+- `4` đến `5` (Điều phối API và kiểm soát hành động): yêu cầu `/api/*` kèm Bearer JWT đi từ CloudFront qua Internet Gateway (`4`) tới cặp Application Load Balancer Active-Active trên 2 AZ, chuyển xuống ECS Fargate (Auto Scaling) tại `Private App Subnet` (`5`) để kiểm tra rate-limit/idempotency trên ElastiCache, xác thực chữ ký JWT offline và thực thi luồng CaMeL cùng kiểm soát quyền và nguồn tham số.
+- `6` (Giao dịch sổ cái ACID): truy vấn đối chiếu hóa đơn, tiêu thụ phiếu xác nhận một lần (`approval`) và cập nhật số dư đi qua RDS Proxy Pool (`6`) vào cụm Aurora PostgreSQL trong `Isolated Data Subnet`.
+- `7a`, `7b`, `7c` (Suy luận AI qua PrivateLink): từ `Private App Subnet`, ECS gọi nội bộ qua AI PrivateLink tới SageMaker AI (`7a`, phân loại văn bản ngoài), Amazon Bedrock (`7b`, tách riêng hai ngữ cảnh `Planner` và `Reader`) và Bedrock Guardrails (`7c`, kiểm duyệt bổ trợ Lớp 2).
+- `8a`, `8b` (Cấp phát image, quản lý bí mật và mã hóa): ECS kéo image đã quét từ Amazon ECR (`8a`) và nạp thông tin kết nối xoay vòng tự động cùng khóa công khai `JWKS` từ Secrets Manager (`8b`) qua VPC Interface Endpoints. Toàn bộ dữ liệu lưu trữ được mã hóa bằng AWS KMS (CMK) và phân quyền tối thiểu qua AWS IAM.
+- `9` (Phát sự kiện sau giao dịch): Outbox Worker đọc các bản ghi sự kiện đã commit qua RDS Proxy, gửi qua SQS VPCE (`9`) vào Amazon SQS (Encrypted + DLQ) để AWS Lambda và Amazon SNS xử lý gửi biên lai, cảnh báo bất thường.
+- `10` (Quan sát và kiểm toán bảo mật): metrics, nhật ký kiểm toán bất biến và phát hiện mối đe dọa được đẩy qua VPC Endpoint (`10`) sang CloudWatch, CloudTrail, GuardDuty và Security Hub (OCSF).
+
+Xem thêm: [Hướng dẫn triển khai production](docs/deploy-stage3-prod.md) · [Cấu hình dev](docs/deploy-stage1-dev.md) · [Cấu hình staging](docs/deploy-stage2-staging.md) · [Mã nguồn Terraform IaC](terraform/README.md) · [Kiểm định bảo mật Terraform](terraform/tests/README.md)
 
 ### Cây thư mục mã nguồn
 
