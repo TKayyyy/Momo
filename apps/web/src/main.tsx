@@ -19,7 +19,6 @@ import { Footer } from './components/Footer'
 import { LoginModal } from './components/LoginModal'
 import { Navbar } from './components/Navbar'
 import type { ScenarioId } from './data/momoContent'
-import { AboutTeamScreen } from './screens/AboutTeamScreen'
 import { SecurityHomeScreen } from './screens/SecurityHomeScreen'
 import { type DemoSubPanel, UnifiedDemoScreen } from './screens/UnifiedDemoScreen'
 import type {
@@ -45,10 +44,10 @@ function resolveHashState(): {
   if (raw === '#/demo' || raw === '#/lab') return { page: 'demo', subPanel: 'wallet' }
   if (raw === '#/vi') return { page: 'demo', subPanel: 'wallet' }
   if (raw === '#/audit') return { page: 'demo', subPanel: 'events' }
-  if (raw === '#/bao-cao-lua-dao') return { page: 'demo', subPanel: 'scanner' }
+  if (raw === '#/bao-cao-lua-dao') return { page: 'demo', subPanel: 'wallet' }
   if (raw === '#/de-bai') return { page: 'home', subPanel: 'wallet', anchor: 'ba-chu-de' }
   if (raw === '#/cong-nghe') return { page: 'home', subPanel: 'wallet', anchor: 'thuc-nghiem' }
-  if (raw.startsWith('#/ve-chung-toi')) return { page: 'team', subPanel: 'wallet' }
+  if (raw.startsWith('#/ve-chung-toi')) return { page: 'home', subPanel: 'wallet' }
   return { page: 'home', subPanel: 'wallet' }
 }
 
@@ -334,22 +333,9 @@ function App() {
     }
   }
 
-  function openTeamPage() {
-    setError('')
-    setPage('team')
-    if (window.location.hash !== '#/ve-chung-toi') {
-      window.history.pushState(null, '', '#/ve-chung-toi')
-    }
-    window.scrollTo({ top: 0, behavior: 'auto' })
-  }
-
   function navigateCompat(nextTab: TabKey, nextScenario?: ScenarioId) {
-    if (nextTab === 'home') {
+    if (nextTab === 'home' || nextTab === 'about') {
       openHome()
-      return
-    }
-    if (nextTab === 'about') {
-      openTeamPage()
       return
     }
     if (nextTab === 'wallet') {
@@ -361,7 +347,7 @@ function App() {
       return
     }
     if (nextTab === 'report') {
-      openDemoPage(nextScenario || scenario, 'scanner')
+      openDemoPage(nextScenario || scenario, 'wallet')
       return
     }
     openDemoPage(nextScenario || 'injection', 'wallet')
@@ -614,14 +600,6 @@ function App() {
                 onNavigate={navigateCompat}
                 onStartGuidedTour={() => openDemoPage('injection')}
                 onOpenConfirm={() => setConfirmOpen(true)}
-              />
-            ) : page === 'team' ? (
-              <AboutTeamScreen
-                user={user}
-                meta={meta}
-                onQuickStartDemo={(_, sc) => openDemoPage(sc || 'injection')}
-                onSwitchAccount={switchAccount}
-                onNavigate={navigateCompat}
               />
             ) : user ? (
               <UnifiedDemoScreen

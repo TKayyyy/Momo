@@ -21,11 +21,6 @@ export function Footer({ onSelectTab, onOpenLab }: Props) {
     onOpenLab()
   }
 
-  function goAbout() {
-    onSelectTab('about')
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
-
   function scrollTop() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
@@ -65,16 +60,6 @@ export function Footer({ onSelectTab, onOpenLab }: Props) {
                 className="rounded-full px-3 py-1 transition-colors hover:bg-white/80 hover:text-[#A50064]"
               >
                 Demo
-              </button>
-              <span className="text-[#D4C5CE]" aria-hidden="true">
-                ·
-              </span>
-              <button
-                type="button"
-                onClick={goAbout}
-                className="rounded-full px-3 py-1 transition-colors hover:bg-white/80 hover:text-[#A50064]"
-              >
-                Về đội thi
               </button>
             </nav>
 

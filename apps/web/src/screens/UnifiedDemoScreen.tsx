@@ -794,22 +794,6 @@ export function UnifiedDemoScreen({
                 <ScrollText className="h-3.5 w-3.5 shrink-0" />
                 <span className="truncate">Nhật ký ({events.length})</span>
               </button>
-
-              <button
-                type="button"
-                role="tab"
-                aria-selected={subPanel === 'scanner'}
-                onClick={() => setSubPanel('scanner')}
-                className={
-                  'inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition-all ' +
-                  (subPanel === 'scanner'
-                    ? 'bg-[#D42A87] text-white shadow-xs'
-                    : 'text-[#574D53] hover:text-[#1C171A]')
-                }
-              >
-                <ScanSearch className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate">Quét tin nhắn lẻ</span>
-              </button>
             </div>
 
             <span className="text-xs text-[#796B73]">

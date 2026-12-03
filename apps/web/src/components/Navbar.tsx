@@ -99,13 +99,6 @@ export function Navbar({ activeTab, onSelectTab, onOpenLab }: Props) {
     }
   }
 
-  function goAbout() {
-    setMobileOpen(false)
-    if (activeTab !== 'about') {
-      onSelectTab('about')
-    }
-  }
-
   // =========================================================================
   // 1) LANDING PAGE (#/) — Minimalist MoMo-style centered 2-logo top bar
   // =========================================================================
@@ -139,19 +132,13 @@ export function Navbar({ activeTab, onSelectTab, onOpenLab }: Props) {
   }
 
   // =========================================================================
-  // 2) SHARED SUBPAGE TOP BAR (#/demo & #/ve-chung-toi)
+  // 2) SHARED SUBPAGE TOP BAR (#/demo)
   //    Borderless open-air horizontal links + pure GPU translate3d underline!
   // =========================================================================
-  const activeIdx = activeTab === 'about' ? 2 : 1
+  const activeIdx = 1
   const primaryTabs = [
     { key: 'home' as const, label: 'Câu chuyện', active: false, onClick: goHomeTop },
     { key: 'demo' as const, label: 'Demo', active: isDemoPage, onClick: goDemo },
-    {
-      key: 'about' as const,
-      label: 'Về đội thi',
-      active: activeTab === 'about',
-      onClick: goAbout,
-    },
   ]
 
   return (
@@ -172,11 +159,11 @@ export function Navbar({ activeTab, onSelectTab, onOpenLab }: Props) {
           </button>
         </div>
 
-        {/* Center Slot (auto): Borderless 3-Column Links w/ Pure GPU Sliding Underline */}
+        {/* Center Slot (auto): Borderless 2-Column Links w/ Pure GPU Sliding Underline */}
         <div
           role="tablist"
           aria-label="Chuyển trang"
-          className="relative hidden h-full w-[312px] grid-cols-3 items-center md:grid md:justify-self-center"
+          className="relative hidden h-full w-[208px] grid-cols-2 items-center md:grid md:justify-self-center"
         >
           {primaryTabs.map((tab) => (
             <button
